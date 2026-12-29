@@ -55,7 +55,7 @@
 
     const count = (n) => `${n} ${options.unit[n === 1 ? 0 : 1]}`;
     const bestOf = (n) => (progress.scores[n] ? progress.scores[n][0].moves : 0);
-    const hasStar = (n) => !!bestOf(n) && !!progress.target[n] && bestOf(n) <= progress.target[n];
+    const hasStar = (n) => !!bestOf(n) && !progress.scores[n][0].note && bestOf(n) <= progress.target[n];
 
     function save(state) {
       if (state) current = state;
@@ -75,10 +75,14 @@
       return el;
     }
 
-    /** Stores the score and opens the result panel. `target` is the computer's solution. */
-    function finish(target) {
+    /**
+     * Stores the score and opens the result panel. `target` is the computer's solution;
+     * `exact` says it is the proven minimum. A `note` marks a score that used outside help.
+     */
+    function finish(target, { exact = false, note = '' } = {}) {
       const old = bestOf(level);
       const score = { moves, at: Date.now() };
+      if (note) score.note = note;
       const list = (progress.scores[level] || []).concat(score).sort((a, b) => a.moves - b.moves).slice(0, TOP);
       progress.scores[level] = list;
       progress.target[level] = target;
@@ -88,7 +92,9 @@
       if (old && moves < old) parts.push(`New best! You beat your ${old}.`);
       else if (old && moves === old) parts.push('Same as your best.');
       else if (old) parts.push(`Your best is ${old}.`);
-      if (moves > target) parts.push(`It can be done in ${target}.`);
+      if (note) parts.push(`With ${note}. It can be done in ${target} without.`);
+      else if (moves > target) parts.push(`It can be done in ${target}.`);
+      else if (exact) parts.push('Perfect: it can’t be done in fewer.');
       else if (moves === target) parts.push('As short as the computer’s best.');
       else parts.push(`You beat the computer, which needed ${target}!`);
 
@@ -97,7 +103,7 @@
       $('scores').replaceChildren(...list.map((s) => {
         const row = document.createElement('li');
         const day = new Date(s.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-        row.append(span(count(s.moves)), span(s.moves <= target ? '★' : ''), span(s === score ? 'now' : day));
+        row.append(span(count(s.moves)), span(s.note || (s.moves <= target ? '★' : '')), span(s === score ? 'now' : day));
         row.classList.toggle('now', s === score);
         return row;
       }));

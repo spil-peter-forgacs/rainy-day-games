@@ -33,6 +33,13 @@ const FILES = [
   'games/2048/js/logic.js',
   'games/2048/js/main.js',
   'games/2048/icons/icon.svg',
+
+  'games/montana/index.html',
+  'games/montana/css/style.css',
+  'games/montana/js/deals.js',
+  'games/montana/js/logic.js',
+  'games/montana/js/main.js',
+  'games/montana/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,0 +1,60 @@
+:root { --s0: #12323b; --s1: #d62f36; --s2: #2b5ce0; --s3: #147a45; --card: #fff; --home: #cfe9e2; }
+@media (prefers-color-scheme: dark) {
+  :root { --s0: #e8f2f0; --s1: #ff7b7f; --s2: #86aaff; --s3: #5fd394; --card: #21434b; --home: #1d5a55; }
+}
+
+#suit-shapes { position: absolute; width: 0; height: 0; }
+.s0 { color: var(--s0); }
+.s1 { color: var(--s1); }
+.s2 { color: var(--s2); }
+.s3 { color: var(--s3); }
+#table svg { fill: currentColor; stroke: none; }
+
+#stage { display: grid; place-items: center; }
+#table { position: relative; }
+
+.card, .gap, .mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w);
+  height: var(--h);
+  transform: translate(var(--x), var(--y));
+  border-radius: calc(min(var(--w), var(--h)) * .16);
+}
+
+/* Upright phones: suits run downwards, so a card is a wide strip. Otherwise it stands. */
+.card, .gap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--f) * .16);
+  font-size: var(--f);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.05em;
+}
+.tall .card, .tall .gap { flex-direction: column; }
+.card svg, .gap svg { width: .82em; height: .82em; }
+
+.card {
+  background: var(--card);
+  box-shadow: 0 1px 0 var(--line), 0 0 0 1px var(--line);
+  transition: transform .24s cubic-bezier(.3, .7, .3, 1), background .2s;
+}
+.card.home { background: var(--home); box-shadow: none; }
+.card.moving { z-index: 3; }
+.card.next { cursor: pointer; }
+.card.hinted { z-index: 2; box-shadow: 0 0 0 3px var(--accent); }
+
+.gap { border: 2px dashed var(--muted); cursor: pointer; }
+.gap > * { opacity: .5; }
+.gap:disabled { border: 0; background: var(--line); opacity: .5; }
+.gap.hinted { border: 3px solid var(--accent); }
+.gap.hinted > * { opacity: 1; }
+@media (hover: hover) { .gap:hover:enabled { background: var(--panel); } }
+
+.mark { display: grid; place-items: center; }
+.mark svg { width: 20px; height: 20px; }
+.no-motion .card { transition: none; }
+#reshuffle-label { white-space: nowrap; }
