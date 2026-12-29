@@ -1,0 +1,10 @@
+{
+  "name": "rainy-day-games",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A collection of games for phones and desktop browsers",
+  "scripts": {
+    "start": "npx --yes http-server . -c-1",
+    "test": "node --test tests/collection.test.js games/water-sort/tests/logic.test.js"
+  }
+}

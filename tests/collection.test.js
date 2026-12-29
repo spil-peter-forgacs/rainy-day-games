@@ -1,0 +1,43 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const sandbox = {};
+new Function('window', read('games.js'))(sandbox);
+const ids = sandbox.GAMES.map((game) => game.id);
+
+test('the menu lists exactly the games that exist', () => {
+  assert.deepEqual([...ids].sort(), fs.readdirSync(path.join(root, 'games')).sort());
+  for (const id of ids) {
+    for (const file of ['index.html', 'icons/icon.svg']) {
+      assert.ok(fs.existsSync(path.join(root, 'games', id, file)), `${id}/${file}`);
+    }
+  }
+});
+
+test('every game links back to the menu', () => {
+  for (const id of ids) assert.match(read(`games/${id}/index.html`), /href="\.\.\/\.\.\/index\.html"/, id);
+});
+
+test('npm test covers every game that has tests', () => {
+  const { scripts } = JSON.parse(read('package.json'));
+  for (const id of ids) {
+    if (fs.existsSync(path.join(root, 'games', id, 'tests'))) assert.ok(scripts.test.includes(`games/${id}/tests/`), id);
+  }
+});
+
+test('sw.js caches every file the games need, and nothing that is gone', () => {
+  const listed = read('sw.js').match(/const FILES = \[([^\]]*)\]/)[1].match(/'[^']+'/g).map((s) => s.slice(1, -1));
+  for (const file of listed) assert.ok(fs.existsSync(path.join(root, file)), `${file} does not exist`);
+  for (const dir of ['games', 'shared']) {
+    for (const entry of fs.readdirSync(path.join(root, dir), { recursive: true, withFileTypes: true })) {
+      const file = path.relative(root, path.join(entry.parentPath || entry.path, entry.name)).split(path.sep).join('/');
+      if (entry.isDirectory() || file.includes('/tests/') || file.endsWith('.txt')) continue;
+      assert.ok(listed.includes(file), `${file} is missing from sw.js`);
+    }
+  }
+});

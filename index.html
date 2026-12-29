@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rainy Day Games</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A small collection of games for phone and desktop.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/menu.css">
+</head>
+<body>
+  <main>
+    <h1>Rainy Day Games</h1>
+    <ul id="games"></ul>
+    <noscript>These games need JavaScript.</noscript>
+  </main>
+  <script src="games.js"></script>
+  <script>
+    document.getElementById('games').append(...window.GAMES.map((game) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      const icon = document.createElement('img');
+      const text = document.createElement('span');
+      const name = document.createElement('strong');
+      // The full file name keeps links working when opened straight from a folder.
+      link.href = `games/${game.id}/index.html`;
+      icon.src = `games/${game.id}/icons/icon.svg`;
+      icon.alt = '';
+      name.textContent = game.name;
+      text.append(name, game.about);
+      link.append(icon, text);
+      item.append(link);
+      return item;
+    }));
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

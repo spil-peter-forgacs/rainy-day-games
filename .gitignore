@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+Thumbs.db
+android/build/
+android/.gradle/
+*.p12
+*.jks
+*secrets*.txt
+Claude outputs/

@@ -1,0 +1,49 @@
+/* Network first, so updates show up at once; the cache takes over when offline. */
+const CACHE = 'rainy-day-games-v1';
+// Every file the games need offline. `npm test` fails if one is missing here.
+const FILES = [
+  './',
+  'index.html',
+  'games.js',
+  'css/menu.css',
+  'manifest.webmanifest',
+  'icons/icon.svg',
+  'icons/icon-192.png',
+  'shared/fonts/bricolage-grotesque-latin.woff2',
+
+  'games/water-sort/index.html',
+  'games/water-sort/css/style.css',
+  'games/water-sort/js/logic.js',
+  'games/water-sort/js/render.js',
+  'games/water-sort/js/audio.js',
+  'games/water-sort/js/main.js',
+  'games/water-sort/icons/icon.svg',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('rainy-day-games-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  event.respondWith(
+    fetch(request)
+      .then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
+        }
+        return response;
+      })
+      .catch(() => caches.open(CACHE).then((cache) => cache.match(request, { ignoreSearch: true })).then((hit) => hit || Response.error()))
+  );
+});
