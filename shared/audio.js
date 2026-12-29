@@ -41,6 +41,13 @@
     pick() { if (ready()) tone(520, 0, 0.09, 0.09, { to: 700 }); },
     drop() { if (ready()) tone(480, 0, 0.09, 0.07, { to: 340 }); },
     nope() { if (ready()) tone(170, 0, 0.14, 0.12, { type: 'triangle', to: 120 }); },
+    /** Bubbly burst, a longer run for bigger groups. */
+    pop(size) {
+      if (!ready()) return;
+      for (let i = 0; i < Math.min(size, 8); i++) {
+        tone(360 + i * 70 + Math.random() * 40, i * 0.028, 0.09, 0.1, { to: 760 + i * 90 });
+      }
+    },
     /** Gurgle whose pitch climbs with the fill level, like a real bottle. */
     pour(seconds, fromLevel, toLevel) {
       if (!ready()) return;

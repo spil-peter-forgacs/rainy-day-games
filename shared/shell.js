@@ -1,0 +1,157 @@
+/*
+ * What every level-based game needs around the game itself: saved progress, top scores,
+ * status line, level list, settings and the result panel. The game owns the board.
+ *
+ * createShell({ store, unit: ['tap', 'taps'], done: 'Cleared', onLevel })
+ */
+(function (root) {
+  'use strict';
+
+  const TOP = 5; // scores kept per level
+  const $ = (id) => document.getElementById(id);
+
+  root.createShell = function (options) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(options.store)) || {}; } catch (e) { /* private mode */ }
+    const progress = {
+      unlocked: saved.unlocked || 1,
+      scores: saved.scores || {}, // level -> [{ moves, at }], best first
+      target: saved.target || {}, // level -> shortest solution the computer knows
+      settings: Object.assign({ sound: true, vibration: true, symbols: false }, saved.settings),
+    };
+    let current = saved.current || null;
+    let level = 1;
+    let moves = 0;
+    let message = '';
+
+    const count = (n) => `${n} ${options.unit[n === 1 ? 0 : 1]}`;
+    const bestOf = (n) => (progress.scores[n] ? progress.scores[n][0].moves : 0);
+    const hasStar = (n) => !!bestOf(n) && !!progress.target[n] && bestOf(n) <= progress.target[n];
+
+    function save(state) {
+      if (state) current = state;
+      try { localStorage.setItem(options.store, JSON.stringify(Object.assign({ current }, progress))); } catch (e) { /* private mode */ }
+    }
+
+    function render() {
+      const best = bestOf(level);
+      $('level').textContent = `Level ${level}`;
+      $('status').textContent = message || count(moves) + (best ? `, ${best} to beat` : '');
+      $('status').classList.toggle('strong', !!message);
+    }
+
+    const announce = (text) => { $('live').textContent = text; };
+
+    function span(text) {
+      const el = document.createElement('span');
+      el.textContent = text;
+      return el;
+    }
+
+    /** Stores the score and opens the result panel. `target` is the computer's solution. */
+    function finish(target) {
+      const old = bestOf(level);
+      const score = { moves, at: Date.now() };
+      const list = (progress.scores[level] || []).concat(score).sort((a, b) => a.moves - b.moves).slice(0, TOP);
+      progress.scores[level] = list;
+      progress.target[level] = target;
+      progress.unlocked = Math.max(progress.unlocked, level + 1);
+
+      const parts = [];
+      if (old && moves < old) parts.push(`New best! You beat your ${old}.`);
+      else if (old && moves === old) parts.push('Same as your best.');
+      else if (old) parts.push(`Your best is ${old}.`);
+      if (moves > target) parts.push(`It can be done in ${target}.`);
+      else if (moves === target) parts.push('As short as the computer’s best.');
+      else parts.push(`You beat the computer, which needed ${target}!`);
+
+      $('result').textContent = `${options.done} in ${count(moves)}`;
+      $('target').textContent = parts.join(' ');
+      $('scores').replaceChildren(...list.map((s) => {
+        const row = document.createElement('li');
+        const day = new Date(s.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+        row.append(span(count(s.moves)), span(s.moves <= target ? '★' : ''), span(s === score ? 'now' : day));
+        row.classList.toggle('now', s === score);
+        return row;
+      }));
+      $('next').textContent = `Play level ${level + 1}`;
+      message = '';
+      render();
+      save();
+      showResult(true);
+      announce(`${$('result').textContent}. ${parts.join(' ')}`);
+      $('next').focus({ preventScroll: true });
+    }
+
+    function showResult(on) {
+      $('done').hidden = !on;
+      $('tools').style.visibility = on ? 'hidden' : '';
+    }
+
+    function openLevels() {
+      const shown = Math.max(30, Math.ceil((progress.unlocked + 5) / 5) * 5);
+      $('level-grid').replaceChildren(...Array.from({ length: shown }, (_, k) => {
+        const n = k + 1;
+        const button = document.createElement('button');
+        const best = bestOf(n);
+        button.type = 'button';
+        button.textContent = n;
+        if (best) {
+          const small = document.createElement('small');
+          small.textContent = hasStar(n) ? `★ ${best}` : best;
+          button.append(small);
+        }
+        button.disabled = n > progress.unlocked;
+        button.classList.toggle('solved', !!best);
+        if (n === level) button.setAttribute('aria-current', 'true');
+        button.setAttribute('aria-label', `Level ${n}${best ? `, best ${count(best)}` : button.disabled ? ', locked' : ''}`);
+        button.addEventListener('click', () => {
+          $('levels').close();
+          if (n !== level || !$('done').hidden) options.onLevel(n);
+        });
+        return button;
+      }));
+      $('levels').showModal();
+      const now = $('level-grid').querySelector('[aria-current]');
+      if (now) { now.scrollIntoView({ block: 'center' }); now.focus({ preventScroll: true }); }
+    }
+
+    function applySettings() {
+      root.Sound.setEnabled(progress.settings.sound);
+      if (options.onSettings) options.onSettings(progress.settings);
+    }
+
+    $('level').addEventListener('click', openLevels);
+    $('open-settings').addEventListener('click', () => $('settings').showModal());
+    $('next').addEventListener('click', () => options.onLevel(level + 1));
+    $('again').addEventListener('click', () => options.onLevel(level));
+    for (const name of ['sound', 'vibration', 'symbols']) {
+      const box = $(`set-${name}`);
+      box.checked = progress.settings[name];
+      box.addEventListener('change', () => {
+        progress.settings[name] = box.checked;
+        applySettings();
+        save();
+      });
+    }
+    if (!navigator.vibrate) $('set-vibration').closest('label').hidden = true;
+    for (const dialog of document.querySelectorAll('dialog')) {
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog || e.target.closest('.close')) dialog.close();
+      });
+    }
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('../../sw.js').catch(() => {});
+    }
+
+    return {
+      progress, save, finish, announce, applySettings,
+      saved: current,
+      enter(n) { level = n; showResult(false); render(); },
+      setMoves(n) { moves = n; render(); },
+      say(text) { message = text; render(); },
+      buzz(pattern) { if (progress.settings.vibration && navigator.vibrate) navigator.vibrate(pattern); },
+      dialogOpen: () => !!document.querySelector('dialog[open]'),
+    };
+  };
+})(window);

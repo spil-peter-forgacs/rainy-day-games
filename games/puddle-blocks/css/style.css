@@ -1,0 +1,9 @@
+/* The canvas shows the blocks; this button on top of it takes taps and keys. */
+#stage { position: relative; }
+#board {
+  position: fixed;
+  z-index: 2;
+  border-radius: 14px;
+  outline-offset: 6px;
+  touch-action: manipulation;
+}

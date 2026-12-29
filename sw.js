@@ -10,14 +10,23 @@ const FILES = [
   'icons/icon.svg',
   'icons/icon-192.png',
   'shared/fonts/bricolage-grotesque-latin.woff2',
+  'shared/game.css',
+  'shared/audio.js',
+  'shared/shell.js',
 
   'games/water-sort/index.html',
   'games/water-sort/css/style.css',
   'games/water-sort/js/logic.js',
   'games/water-sort/js/render.js',
-  'games/water-sort/js/audio.js',
   'games/water-sort/js/main.js',
   'games/water-sort/icons/icon.svg',
+
+  'games/puddle-blocks/index.html',
+  'games/puddle-blocks/css/style.css',
+  'games/puddle-blocks/js/logic.js',
+  'games/puddle-blocks/js/render.js',
+  'games/puddle-blocks/js/main.js',
+  'games/puddle-blocks/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {

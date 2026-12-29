@@ -19,7 +19,11 @@ Plain HTML, CSS and JavaScript, no build step. Open `index.html` to play.
 3. Save progress in `localStorage` under a key that starts with the game's id.
 4. If it has tests, add them to `package.json`.
 
-`npm test` checks these steps. Move code to `shared/` once a second game needs it.
+`npm test` checks these steps.
+
+`shared/` has the common look (`game.css`), sounds (`audio.js`) and, for level-based games, saving,
+top scores, level list and settings (`shell.js`). Puddle Blocks shows how to use them; Water Sort still
+has its own copy of what is in `shell.js`.
 
 ## Releases
 
