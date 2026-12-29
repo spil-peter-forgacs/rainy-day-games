@@ -23,7 +23,7 @@ Plain HTML, CSS and JavaScript, no build step. Open `index.html` to play.
 
 `shared/` has the common look (`game.css`), sounds (`audio.js`) and, for level-based games, saving,
 top scores, level list and settings (`shell.js`). Puddle Blocks shows how to use them; Water Sort still
-has its own copy of what is in `shell.js`.
+has its own copy of what is in `shell.js`. 2048 has no levels and uses only `wirePage()` from it.
 
 ## Releases
 

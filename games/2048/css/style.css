@@ -1,0 +1,67 @@
+#stage { display: grid; place-items: center; touch-action: none; }
+#board { position: relative; }
+#cells, #tiles { position: absolute; inset: 0; }
+
+.cell, .tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  border-radius: calc(var(--s) * .2);
+  transform: translate(calc(var(--x) * var(--step)), calc(var(--y) * var(--step)));
+}
+.cell { background: var(--line); opacity: .5; }
+
+.tile { transition: transform .11s ease-in-out; }
+.tile > span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: inherit;
+  /* Same light edge on top as the blocks and the water in the other games. */
+  box-shadow: inset 0 calc(var(--s) * .06) 0 rgba(255, 255, 255, .28);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+.tile.new > span { animation: appear .16s ease-out; }
+.tile.merged > span { animation: pop .18s ease-out; }
+.tile.under { z-index: -1; }
+#tiles { isolation: isolate; }
+@keyframes appear { from { transform: scale(0); } }
+@keyframes pop { 45% { transform: scale(1.14); } }
+
+#arrow {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: calc(var(--s) * 1.3);
+  height: calc(var(--s) * 1.3);
+  padding: calc(var(--s) * .22);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--panel);
+  stroke-width: 3;
+  rotate: var(--turn);
+  animation: nudge .7s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes nudge { to { transform: translateX(-16%); } }
+
+#sizes { display: grid; gap: 8px; padding: 4px; }
+#sizes button {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr auto;
+  align-items: center;
+  min-height: 60px;
+  padding: 0 16px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  text-align: left;
+}
+#sizes strong { font-size: 1.35rem; font-weight: 800; }
+#sizes small { margin: 0; }
+#sizes small:last-child { font-variant-numeric: tabular-nums; }
+#sizes [aria-current] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+#sizes [aria-current] small { color: inherit; }

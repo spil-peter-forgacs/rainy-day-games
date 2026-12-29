@@ -41,6 +41,8 @@
     pick() { if (ready()) tone(520, 0, 0.09, 0.09, { to: 700 }); },
     drop() { if (ready()) tone(480, 0, 0.09, 0.07, { to: 340 }); },
     nope() { if (ready()) tone(170, 0, 0.14, 0.12, { type: 'triangle', to: 120 }); },
+    /** Soft note that climbs with the size of a merged tile. */
+    merge(step) { if (ready()) tone(220 * 2 ** (Math.min(step, 14) / 7), 0, 0.16, 0.13, { type: 'triangle' }); },
     /** Bubbly burst, a longer run for bigger groups. */
     pop(size) {
       if (!ready()) return;

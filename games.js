@@ -2,4 +2,5 @@
 window.GAMES = [
   { id: 'water-sort', name: 'Water Sort', about: 'Sort the colours into tubes' },
   { id: 'puddle-blocks', name: 'Puddle Blocks', about: 'Tap groups until the board is empty' },
+  { id: '2048', name: '2048', about: 'Slide and merge equal tiles' },
 ];

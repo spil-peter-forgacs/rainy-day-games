@@ -3,12 +3,41 @@
  * status line, level list, settings and the result panel. The game owns the board.
  *
  * createShell({ store, unit: ['tap', 'taps'], done: 'Cleared', onLevel })
+ *
+ * Games without levels can use wirePage() alone: settings, dialogs and offline support.
  */
 (function (root) {
   'use strict';
 
   const TOP = 5; // scores kept per level
   const $ = (id) => document.getElementById(id);
+
+  /** Connects the dialogs and settings switches found on the page. */
+  root.wirePage = function (settings, onChange) {
+    for (const box of document.querySelectorAll('#settings input')) {
+      const name = box.id.replace('set-', '');
+      box.checked = settings[name];
+      box.addEventListener('change', () => {
+        settings[name] = box.checked;
+        onChange();
+      });
+    }
+    if (!navigator.vibrate) $('set-vibration').closest('label').hidden = true;
+    $('open-settings').addEventListener('click', () => $('settings').showModal());
+    for (const dialog of document.querySelectorAll('dialog')) {
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog || e.target.closest('.close')) dialog.close();
+      });
+    }
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('../../sw.js').catch(() => {});
+    }
+    return {
+      announce(text) { $('live').textContent = text; },
+      buzz(pattern) { if (settings.vibration && navigator.vibrate) navigator.vibrate(pattern); },
+      dialogOpen: () => !!document.querySelector('dialog[open]'),
+    };
+  };
 
   root.createShell = function (options) {
     let saved = {};
@@ -39,8 +68,6 @@
       $('status').textContent = message || count(moves) + (best ? `, ${best} to beat` : '');
       $('status').classList.toggle('strong', !!message);
     }
-
-    const announce = (text) => { $('live').textContent = text; };
 
     function span(text) {
       const el = document.createElement('span');
@@ -122,27 +149,10 @@
     }
 
     $('level').addEventListener('click', openLevels);
-    $('open-settings').addEventListener('click', () => $('settings').showModal());
     $('next').addEventListener('click', () => options.onLevel(level + 1));
     $('again').addEventListener('click', () => options.onLevel(level));
-    for (const name of ['sound', 'vibration', 'symbols']) {
-      const box = $(`set-${name}`);
-      box.checked = progress.settings[name];
-      box.addEventListener('change', () => {
-        progress.settings[name] = box.checked;
-        applySettings();
-        save();
-      });
-    }
-    if (!navigator.vibrate) $('set-vibration').closest('label').hidden = true;
-    for (const dialog of document.querySelectorAll('dialog')) {
-      dialog.addEventListener('click', (e) => {
-        if (e.target === dialog || e.target.closest('.close')) dialog.close();
-      });
-    }
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('../../sw.js').catch(() => {});
-    }
+    const page = root.wirePage(progress.settings, () => { applySettings(); save(); });
+    const announce = page.announce;
 
     return {
       progress, save, finish, announce, applySettings,
@@ -150,8 +160,8 @@
       enter(n) { level = n; showResult(false); render(); },
       setMoves(n) { moves = n; render(); },
       say(text) { message = text; render(); },
-      buzz(pattern) { if (progress.settings.vibration && navigator.vibrate) navigator.vibrate(pattern); },
-      dialogOpen: () => !!document.querySelector('dialog[open]'),
+      buzz: page.buzz,
+      dialogOpen: page.dialogOpen,
     };
   };
 })(window);

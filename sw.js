@@ -27,6 +27,12 @@ const FILES = [
   'games/puddle-blocks/js/render.js',
   'games/puddle-blocks/js/main.js',
   'games/puddle-blocks/icons/icon.svg',
+
+  'games/2048/index.html',
+  'games/2048/css/style.css',
+  'games/2048/js/logic.js',
+  'games/2048/js/main.js',
+  'games/2048/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {
