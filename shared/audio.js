@@ -41,6 +41,12 @@
     pick() { if (ready()) tone(520, 0, 0.09, 0.09, { to: 700 }); },
     drop() { if (ready()) tone(480, 0, 0.09, 0.07, { to: 340 }); },
     nope() { if (ready()) tone(170, 0, 0.14, 0.12, { type: 'triangle', to: 120 }); },
+    /** Short metal click with a drip behind it. */
+    turn() {
+      if (!ready()) return;
+      tone(190, 0, 0.05, 0.16, { type: 'triangle', to: 130 });
+      tone(620, 0.05, 0.06, 0.04, { to: 900 });
+    },
     /** Soft note that climbs with the size of a merged tile. */
     merge(step) { if (ready()) tone(220 * 2 ** (Math.min(step, 14) / 7), 0, 0.16, 0.13, { type: 'triangle' }); },
     /** Bubbly burst, a longer run for bigger groups. */

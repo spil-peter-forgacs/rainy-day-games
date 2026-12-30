@@ -4,4 +4,5 @@ window.GAMES = [
   { id: 'puddle-blocks', name: 'Puddle Blocks', about: 'Tap groups until the board is empty' },
   { id: '2048', name: '2048', about: 'Slide and merge equal tiles' },
   { id: 'montana', name: 'Montana', about: 'Solitaire: put every suit in order' },
+  { id: 'rain-pipes', name: 'Rain Pipes', about: 'Turn the pipes, water the flowers' },
 ];

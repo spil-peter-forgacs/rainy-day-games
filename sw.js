@@ -40,6 +40,13 @@ const FILES = [
   'games/montana/js/logic.js',
   'games/montana/js/main.js',
   'games/montana/icons/icon.svg',
+
+  'games/rain-pipes/index.html',
+  'games/rain-pipes/css/style.css',
+  'games/rain-pipes/js/logic.js',
+  'games/rain-pipes/js/render.js',
+  'games/rain-pipes/js/main.js',
+  'games/rain-pipes/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {
