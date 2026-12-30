@@ -107,6 +107,13 @@ const FILES = [
   'games/mahjong/js/pictures.js',
   'games/mahjong/js/main.js',
   'games/mahjong/icons/icon.svg',
+
+  'games/night-train/index.html',
+  'games/night-train/css/style.css',
+  'games/night-train/js/logic.js',
+  'games/night-train/js/render.js',
+  'games/night-train/js/main.js',
+  'games/night-train/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {

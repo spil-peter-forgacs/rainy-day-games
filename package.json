@@ -5,6 +5,6 @@
   "description": "A collection of games for phones and desktop browsers",
   "scripts": {
     "start": "npx --yes http-server . -c-1",
-    "test": "node --test tests/collection.test.js games/water-sort/tests/logic.test.js games/puddle-blocks/tests/logic.test.js games/2048/tests/logic.test.js games/montana/tests/logic.test.js games/rain-pipes/tests/logic.test.js games/sun-shower/tests/logic.test.js games/mossy-stones/tests/logic.test.js games/rainy-rails/tests/logic.test.js games/sudoku/tests/logic.test.js games/cabbage-patrol/tests/logic.test.js games/duckling-march/tests/logic.test.js games/dry-feet/tests/logic.test.js games/rain-chain/tests/logic.test.js games/mahjong/tests/logic.test.js"
+    "test": "node --test tests/collection.test.js games/water-sort/tests/logic.test.js games/puddle-blocks/tests/logic.test.js games/2048/tests/logic.test.js games/montana/tests/logic.test.js games/rain-pipes/tests/logic.test.js games/sun-shower/tests/logic.test.js games/mossy-stones/tests/logic.test.js games/rainy-rails/tests/logic.test.js games/sudoku/tests/logic.test.js games/cabbage-patrol/tests/logic.test.js games/duckling-march/tests/logic.test.js games/dry-feet/tests/logic.test.js games/rain-chain/tests/logic.test.js games/mahjong/tests/logic.test.js games/night-train/tests/logic.test.js"
   }
 }

@@ -2,7 +2,7 @@
 window.GROUPS = {
   puzzle: 'Easy going',
   logic: 'Quiet thinking',
-  balls: 'Aim and shoot',
+  balls: 'Quick hands',
   cards: 'Cards and stones',
 };
 
@@ -21,4 +21,5 @@ window.GAMES = [
   { id: 'dry-feet', group: 'logic', name: 'Dry Feet', about: 'Cross the meadow, dodge the puddles' },
   { id: 'rain-chain', group: 'puzzle', name: 'Rain Chain', about: 'Link the drops, fill the jars' },
   { id: 'mahjong', group: 'cards', name: 'Mahjong', about: 'Clear the table two by two' },
+  { id: 'night-train', group: 'balls', name: 'Night Train', about: 'Set the points, bring trains home' },
 ];

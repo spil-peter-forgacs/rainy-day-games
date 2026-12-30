@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Night Train</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Tap the points in time so every train reaches the town of its own colour.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="canvas" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"><button type="button" id="board" aria-label="Railway line"></button></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg>Pause</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="0" y="0" width="132" height="72" rx="10" fill="#16263f"/><path d="M6 44H64M84 44H108" fill="none" stroke="#8fa3bd" stroke-width="4"/><path d="M70 30V22" fill="none" stroke="#8fa3bd" stroke-width="4"/><circle cx="70" cy="44" r="14" fill="#0d1829"/><path d="M56 44H84" fill="none" stroke="#3b4f70" stroke-width="3"/><path d="M56 44q14 0 14 -14" fill="none" stroke="#ffd98a" stroke-width="4"/><circle cx="70" cy="44" r="14" fill="none" stroke="#ffd98a" stroke-width="2"/><rect x="61" y="13" width="18" height="12" rx="1.5" fill="#e9dfc8"/><path d="M58 14L70 3L82 14z" fill="#2b5ce0"/><rect x="68" y="17" width="4" height="8" rx="1" fill="#2b5ce0"/><rect x="107" y="41" width="18" height="12" rx="1.5" fill="#e9dfc8"/><path d="M104 42L116 31L128 42z" fill="#e23b3f"/><rect x="114" y="45" width="4" height="8" rx="1" fill="#e23b3f"/><rect x="12" y="38" width="16" height="12" rx="3" fill="#2b5ce0"/><rect x="30" y="38" width="18" height="12" rx="4" fill="#2b5ce0"/><rect x="32" y="40" width="6" height="8" rx="1.5" fill="#0d1829"/><circle cx="48" cy="44" r="2" fill="#fff3cf"/></svg><p>Every train wants to go to the town of its own colour.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="0" y="0" width="132" height="72" rx="10" fill="#16263f"/><circle cx="34" cy="40" r="14" fill="#0d1829"/><path d="M20 40H48" fill="none" stroke="#3b4f70" stroke-width="3"/><path d="M20 40q14 0 14 -14" fill="none" stroke="#ffd98a" stroke-width="4"/><circle cx="34" cy="40" r="14" fill="none" stroke="#ffd98a" stroke-width="2"/><path d="M58 40L74 40M68.2 36L74 40L68.2 44" fill="none" stroke="#ff7aa8" stroke-width="3.5"/><circle cx="98" cy="40" r="14" fill="#0d1829"/><path d="M84 40q14 0 14 -14" fill="none" stroke="#3b4f70" stroke-width="3"/><path d="M84 40H112" fill="none" stroke="#ffd98a" stroke-width="4"/><circle cx="98" cy="40" r="14" fill="none" stroke="#ffd98a" stroke-width="2"/><circle cx="34" cy="40" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="34" cy="40" r="3.5" fill="var(--accent)"/></svg><p>Tap the round points to turn them. The yellow rails show where the next train goes.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="0" y="0" width="132" height="72" rx="10" fill="#16263f"/><circle cx="30" cy="36" r="11" fill="#e23b3f"/><circle cx="52" cy="36" r="8" fill="#ffd034"/><circle cx="74" cy="36" r="8" fill="#2b5ce0"/><circle cx="96" cy="36" r="8" fill="#2fd0bd"/><path d="M30 21a15 15 0 1 1-14 10" fill="none" stroke="#ffd98a" stroke-width="3"/></svg><p>The lamps by the tunnel show which trains come next.</p></li>
+      </ol>
+      <p class="note">Three lost trains close the line. Too fast? Turn on “Slow trains” in the settings.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+      <label><span>Slow trains<small>Half the speed</small></span><input type="checkbox" role="switch" id="set-slow"></label>
+      <label><span>Symbols on colours<small>Tells colours apart by shape</small></span><input type="checkbox" role="switch" id="set-symbols"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

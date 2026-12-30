@@ -86,8 +86,9 @@
     /**
      * Stores the score and opens the result panel. `target` is the computer's solution;
      * `exact` says it is the proven minimum. A `note` marks a score that used outside help.
+     * `say` replaces the sentence about the computer.
      */
-    function finish(target, { exact = false, note = '' } = {}) {
+    function finish(target, { exact = false, note = '', say = '' } = {}) {
       const old = bestOf(level);
       const score = { moves, at: Date.now() };
       if (note) score.note = note;
@@ -100,7 +101,8 @@
       if (old && beats(moves, old)) parts.push(`New best! You beat your ${old}.`);
       else if (old && moves === old) parts.push('Same as your best.');
       else if (old) parts.push(`Your best is ${old}.`);
-      if (options.timed) parts.push(note ? `With ${note}.` : 'And all by yourself, without hints.');
+      if (say) parts.push(note ? `${say} With ${note}.` : say);
+      else if (options.timed) parts.push(note ? `With ${note}.` : 'And all by yourself, without hints.');
       else if (note) parts.push(`With ${note}. It can be done in ${target} without.`);
       else if (beats(target, moves)) parts.push(options.higher ? `The computer got ${target}.` : `It can be done in ${target}.`);
       else if (exact) parts.push('Perfect: it can’t be done in fewer.');
