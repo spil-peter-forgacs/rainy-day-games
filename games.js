@@ -20,4 +20,5 @@ window.GAMES = [
   { id: 'duckling-march', group: 'puzzle', name: 'Duckling March', about: 'One step for all: lead them to the pond' },
   { id: 'dry-feet', group: 'logic', name: 'Dry Feet', about: 'Cross the meadow, dodge the puddles' },
   { id: 'rain-chain', group: 'puzzle', name: 'Rain Chain', about: 'Link the drops, fill the jars' },
+  { id: 'mahjong', group: 'cards', name: 'Mahjong', about: 'Clear the table two by two' },
 ];

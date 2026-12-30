@@ -100,6 +100,13 @@ const FILES = [
   'games/rain-chain/js/render.js',
   'games/rain-chain/js/main.js',
   'games/rain-chain/icons/icon.svg',
+
+  'games/mahjong/index.html',
+  'games/mahjong/css/style.css',
+  'games/mahjong/js/logic.js',
+  'games/mahjong/js/pictures.js',
+  'games/mahjong/js/main.js',
+  'games/mahjong/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {

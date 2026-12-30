@@ -1,0 +1,29 @@
+:root { --face: #fdfaf1; --edge: #d8c9a6; --base: #6fa39a; }
+@media (prefers-color-scheme: dark) { :root { --face: #ece5d3; --edge: #b5a67f; --base: #3c6f68; } }
+#stage { display: grid; place-items: center; }
+#board { position: relative; }
+.tile {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc(var(--w) - 1px);
+  height: calc(var(--h) - 1px);
+  border-radius: calc(var(--w) * .14);
+  background: var(--face);
+  /* The sides of the tile: ivory above, a coloured back below. */
+  box-shadow: inset 0 0 0 1px rgba(18, 50, 59, .2), calc(var(--d) * .5) calc(var(--d) * .5) 0 var(--edge), var(--d) var(--d) 0 var(--base), calc(var(--d) * 1.6) calc(var(--d) * 1.6) 5px rgba(6, 20, 24, .28);
+  transition: filter .15s;
+}
+.tile svg { width: 84%; height: 84%; stroke: none; }
+.show-free .tile.shut { filter: brightness(.74) saturate(.75); }
+.tile.picked { background: #ffe58a; transform: translate(-3px, -5px); }
+.tile.hinted { outline: 4px solid var(--accent); outline-offset: -2px; }
+.tile.nudge { animation: nudge .25s; }
+@keyframes nudge { 30% { transform: translateX(-4px); } 70% { transform: translateX(4px); } }
+.tile.going { pointer-events: none; transition: transform .24s cubic-bezier(.5, 0, .8, .5), opacity .12s .22s; opacity: 0; }
+.tile.laid { animation: lay .3s backwards; animation-delay: calc(var(--k) * 9ms); }
+@keyframes lay { from { transform: translateY(-26px); opacity: 0; } }
+.spark { position: absolute; width: calc(var(--w) * .9); height: calc(var(--w) * .9); border-radius: 50%; border: 5px solid var(--accent); pointer-events: none; animation: spark .4s .2s ease-out both; }
+@keyframes spark { from { transform: translate(-50%, -50%) scale(.2); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } }
+.all-gone { position: absolute; inset: 0; display: grid; place-items: center; animation: rise .5s .3s both; }
+.all-gone svg { width: 160px; height: 160px; stroke: none; }
