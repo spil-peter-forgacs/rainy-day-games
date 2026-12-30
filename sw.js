@@ -128,6 +128,12 @@ const FILES = [
   'games/rain-barrel/js/render.js',
   'games/rain-barrel/js/main.js',
   'games/rain-barrel/icons/icon.svg',
+
+  'games/lanterns/index.html',
+  'games/lanterns/css/style.css',
+  'games/lanterns/js/logic.js',
+  'games/lanterns/js/main.js',
+  'games/lanterns/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {

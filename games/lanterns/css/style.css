@@ -1,0 +1,40 @@
+:root { --wall: #101e30; --dark: #2f4a70; --dark-2: #35527b; --lit: #ffe08f; --lit-2: #ffe7a6; }
+#status { min-height: 2.6em; } /* room for the reason that comes with a hint */
+#stage { display: grid; place-items: center; }
+#board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--s));
+  gap: 2px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--wall);
+  touch-action: manipulation;
+}
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--s);
+  height: var(--s);
+  border-radius: calc(var(--s) * .12);
+  background: var(--dark);
+  transition: background .22s;
+  outline-offset: -3px;
+}
+.cell.odd { background: var(--dark-2); }
+.cell.lit { background: var(--lit); }
+.cell.lit.odd { background: var(--lit-2); }
+.cell.wall { background: var(--wall); color: #fff; font-size: calc(var(--s) * .54); font-weight: 800; line-height: 1; cursor: default; }
+.cell.wall.fine { color: #8fdc96; }
+.cell.wall.bad { color: #ff8086; }
+.cell svg { width: 80%; height: 80%; stroke: none; }
+.cell svg.put { animation: put .2s ease-out; }
+@keyframes put { from { transform: translateY(-30%) scale(.7); opacity: 0; } }
+.cell i { width: 20%; height: 20%; border-radius: 50%; background: #a9bad3; }
+.cell.lit i { background: #b98a2c; }
+.cell.look { box-shadow: 0 0 0 3px #fff; z-index: 1; }
+.cell.hinted { box-shadow: 0 0 0 4px var(--accent); z-index: 2; }
+.cell.nudge { animation: nudge .25s; }
+@keyframes nudge { 30% { transform: translateX(-3px); } 70% { transform: translateX(3px); } }
+.cell.wave svg { animation: swing 1.2s ease-in-out; transform-origin: 50% 0; }
+@keyframes swing { 20% { transform: rotate(16deg); } 50% { transform: rotate(-13deg); } 75% { transform: rotate(7deg); } }
