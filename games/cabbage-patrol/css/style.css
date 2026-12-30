@@ -1,0 +1,7 @@
+/* The canvas shows the garden; this button on top of it takes aim, taps and keys. */
+:root { --soil: #c9b9a0; --soil-edge: #b3a084; --leaf: #6fb35a; --leaf-dark: #4b8f45; --leaf-light: #a9d98c; --skin: #9bd14b; }
+@media (prefers-color-scheme: dark) {
+  :root { --soil: #3b3429; --soil-edge: #544a3a; --leaf: #4f9148; --leaf-dark: #356d38; --leaf-light: #86bd6c; --skin: #8cc63f; }
+}
+#stage { position: relative; }
+#board { position: absolute; inset: 0; z-index: 2; width: 100%; border-radius: 14px; touch-action: none; cursor: crosshair; }

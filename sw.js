@@ -73,6 +73,13 @@ const FILES = [
   'games/sudoku/js/logic.js',
   'games/sudoku/js/main.js',
   'games/sudoku/icons/icon.svg',
+
+  'games/cabbage-patrol/index.html',
+  'games/cabbage-patrol/css/style.css',
+  'games/cabbage-patrol/js/logic.js',
+  'games/cabbage-patrol/js/render.js',
+  'games/cabbage-patrol/js/main.js',
+  'games/cabbage-patrol/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {
