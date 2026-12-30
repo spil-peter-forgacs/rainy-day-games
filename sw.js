@@ -215,6 +215,14 @@ const FILES = [
   'games/rain-chain-deluxe/js/main.js',
   'games/rain-chain-deluxe/icons/icon.svg',
   'games/rain-chain-deluxe/icons/picture.webp',
+
+  'games/puddle-blocks-deluxe/index.html',
+  'games/puddle-blocks-deluxe/css/style.css',
+  'games/puddle-blocks-deluxe/js/logic.js',
+  'games/puddle-blocks-deluxe/js/render.js',
+  'games/puddle-blocks-deluxe/js/main.js',
+  'games/puddle-blocks-deluxe/icons/icon.svg',
+  'games/puddle-blocks-deluxe/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

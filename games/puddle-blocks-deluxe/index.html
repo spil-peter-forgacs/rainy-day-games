@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Puddle Blocks Deluxe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A mobile-friendly block game with rockets, bombs and suns that combine, boxes, bubbles, puddles and rubber ducks.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="canvas" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"><button type="button" id="board" aria-label="Blocks"></button></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg>Undo</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="34" y="38" width="15" height="15" rx="3.5" fill="#e23b3f"/><rect x="50" y="38" width="15" height="15" rx="3.5" fill="#e23b3f"/><rect x="50" y="22" width="15" height="15" rx="3.5" fill="#e23b3f"/><rect x="66" y="38" width="15" height="15" rx="3.5" fill="#2b5ce0"/><rect x="66" y="22" width="15" height="15" rx="3.5" fill="#ffd034"/><rect x="34" y="22" width="15" height="15" rx="3.5" fill="#2b5ce0"/><rect x="82" y="38" width="15" height="15" rx="3.5" fill="#ffd034"/><circle cx="58" cy="46" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="58" cy="46" r="3.5" fill="var(--accent)"/></svg><p>Tap two or more touching blocks of one colour. New ones fall in from above.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><g transform="translate(24 28)"><path d="M8-7l10 7-10 7zM-8-7l-10 7 10 7z" fill="#e23b3f"/><rect x="-8" y="-7" width="16" height="14" rx="2" fill="#f3f6f7" stroke="#12323b" stroke-width="1.5"/><rect x="-1.5" y="-7" width="3" height="14" rx="0" fill="#ffb12b"/></g><circle cx="66" cy="29" r="10" fill="#2a3a44"/><path d="M71 21q2-5 7-5" fill="none" stroke="#8a5f33" stroke-width="2.5"/><circle cx="79" cy="16" r="3.5" fill="#ffb12b"/><circle cx="62" cy="25" r="2.5" fill="#8fa3ad"/><path d="M118 28L122 28" fill="none" stroke="#ffb12b" stroke-width="3.5"/><path d="M115.1 35.1L117.9 37.9" fill="none" stroke="#ffb12b" stroke-width="3.5"/><path d="M108 38L108 42" fill="none" stroke="#ffb12b" stroke-width="3.5"/><path d="M100.9 35.1L98.1 37.9" fill="none" stroke="#ffb12b" stroke-width="3.5"/><path d="M98 28L94 28" fill="none" stroke="#ffb12b" stroke-width="3.5"/><path d="M100.9 20.9L98.1 18.1" fill="none" stroke="#ffb12b" stroke-width="3.5"/><path d="M108 18L108 14" fill="none" stroke="#ffb12b" stroke-width="3.5"/><path d="M115.1 20.9L117.9 18.1" fill="none" stroke="#ffb12b" stroke-width="3.5"/><circle cx="108" cy="28" r="10" fill="#ffb12b"/><circle cx="108" cy="28" r="7.5" fill="#8a3fd6"/><text x="24" y="62" font-size="13" fill="var(--ink)" font-weight="800" text-anchor="middle">5</text><text x="66" y="62" font-size="13" fill="var(--ink)" font-weight="800" text-anchor="middle">7</text><text x="108" y="62" font-size="13" fill="var(--ink)" font-weight="800" text-anchor="middle">9</text></svg><p>Big groups leave a present: a rocket, a bomb or a sun. Tap it when you like.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><g transform="translate(36 36)"><path d="M8-7l10 7-10 7zM-8-7l-10 7 10 7z" fill="#e23b3f"/><rect x="-8" y="-7" width="16" height="14" rx="2" fill="#f3f6f7" stroke="#12323b" stroke-width="1.5"/><rect x="-1.5" y="-7" width="3" height="14" rx="0" fill="#ffb12b"/></g><circle cx="60" cy="37" r="10" fill="#2a3a44"/><path d="M65 29q2-5 7-5" fill="none" stroke="#8a5f33" stroke-width="2.5"/><circle cx="73" cy="24" r="3.5" fill="#ffb12b"/><circle cx="56" cy="33" r="2.5" fill="#8fa3ad"/><path d="M80 36L94 36M88.2 32L94 36L88.2 40" fill="none" stroke="var(--accent)" stroke-width="3.5"/><path d="M112 22L115.7 30.9L125.3 31.7L118 37.9L120.2 47.3L112 42.3L103.8 47.3L106 37.9L98.7 31.7L108.3 30.9z" fill="#ffd034"/></svg><p>Presents that touch go off together, and that is much stronger. Try all pairs!</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="6" y="26" width="20" height="20" rx="3" fill="#cf9d62" stroke="#a87440" stroke-width="2"/><path d="M7 33h18M7 40h18" fill="none" stroke="#b98a52" stroke-width="1.5"/><rect x="42" y="30" width="11" height="11" rx="3.5" fill="#2fd0bd"/><circle cx="48" cy="36" r="12" fill="#cdeefc" fill-opacity=".45" stroke="#8fcdec" stroke-width="2"/><ellipse cx="80" cy="41" rx="12" ry="7" fill="#ffc021"/><circle cx="83" cy="32" r="7" fill="#ffd034"/><ellipse cx="91" cy="33" rx="4" ry="2.2" fill="#f07f23"/><circle cx="85" cy="30" r="1.6" fill="#12323b"/><ellipse cx="115" cy="38" rx="13" ry="8" fill="#5aa9e0"/><ellipse cx="111" cy="36" rx="4" ry="1.6" fill="#c4e5fa"/></svg><p>Pop beside boxes and bubbles, bring the ducks to the bottom, and dry puddles by popping what stands in them.</p></li>
+      </ol>
+      <p class="note">Small signs on the blocks show what a group would leave behind.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+      <label><span>Symbols on colours<small>Tells colours apart by shape</small></span><input type="checkbox" role="switch" id="set-symbols"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
