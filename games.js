@@ -8,4 +8,5 @@ window.GAMES = [
   { id: 'sun-shower', name: 'Sun Shower', about: 'Pop the cloud, let the sun out' },
   { id: 'mossy-stones', name: 'Mossy Stones', about: 'Match stones, grow a garden' },
   { id: 'rainy-rails', name: 'Rainy Rails', about: 'Work out where the track goes' },
+  { id: 'sudoku', name: 'Sudoku', about: 'No guessing, sometimes in puddles' },
 ];

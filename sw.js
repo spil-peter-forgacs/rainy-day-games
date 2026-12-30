@@ -67,6 +67,12 @@ const FILES = [
   'games/rainy-rails/js/render.js',
   'games/rainy-rails/js/main.js',
   'games/rainy-rails/icons/icon.svg',
+
+  'games/sudoku/index.html',
+  'games/sudoku/css/style.css',
+  'games/sudoku/js/logic.js',
+  'games/sudoku/js/main.js',
+  'games/sudoku/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {
