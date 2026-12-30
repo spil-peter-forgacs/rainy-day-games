@@ -26,6 +26,9 @@
       <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
       </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
       <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
       </button>
@@ -59,6 +62,18 @@
     <div class="sheet">
       <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
       <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="40" y="12" width="15.5" height="15.5" rx="3" fill="var(--line)"/><rect x="57" y="12" width="15.5" height="15.5" rx="3" fill="var(--line)"/><rect x="74" y="12" width="15.5" height="15.5" rx="3" fill="var(--line)"/><rect x="91" y="12" width="15.5" height="15.5" rx="3" fill="var(--line)"/><rect x="40" y="29" width="15.5" height="15.5" rx="3" fill="var(--line)"/><rect x="57" y="29" width="15.5" height="15.5" rx="3" fill="var(--line)"/><rect x="74" y="29" width="15.5" height="15.5" rx="3" fill="var(--line)"/><rect x="91" y="29" width="15.5" height="15.5" rx="3" fill="var(--line)"/><rect x="40" y="46" width="15.5" height="15.5" rx="3" fill="var(--line)"/><rect x="57" y="46" width="15.5" height="15.5" rx="3" fill="var(--line)"/><rect x="74" y="46" width="15.5" height="15.5" rx="3" fill="var(--line)"/><rect x="91" y="46" width="15.5" height="15.5" rx="3" fill="var(--line)"/><text x="48" y="9" font-size="10" fill="var(--ink)" font-weight="800" text-anchor="middle">2</text><text x="65" y="9" font-size="10" fill="var(--ink)" font-weight="800" text-anchor="middle">1</text><text x="33" y="24" font-size="11" fill="var(--ink)" font-weight="800" text-anchor="middle">3</text><text x="33" y="41" font-size="11" fill="var(--ink)" font-weight="800" text-anchor="middle">1</text><path d="M40 20H74" fill="none" stroke="#8b6a4a" stroke-width="9" stroke-dasharray="2.5 3.5" stroke-linecap="butt"/><path d="M40 20H74" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M74 20q8 0 8 8V46" fill="none" stroke="#8b6a4a" stroke-width="9" stroke-dasharray="2.5 3.5" stroke-linecap="butt"/><path d="M74 20q8 0 8 8V46" fill="none" stroke="var(--ink)" stroke-width="3"/></svg><p>Drag to lay track. A number says how many cells of that row or column have track.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="48" y="20" width="28.5" height="28.5" rx="3" fill="var(--line)"/><rect x="78" y="20" width="28.5" height="28.5" rx="3" fill="var(--line)"/><g transform="translate(62.5 34.5) scale(1.2)"><path d="M-5-5L5 5M5-5L-5 5" fill="none" stroke="var(--accent)" stroke-width="3.5"/></g><path d="M78 34.5h29" fill="none" stroke="#8b6a4a" stroke-width="9" stroke-dasharray="2.5 3.5" stroke-linecap="butt"/><path d="M78 34.5h29" fill="none" stroke="var(--ink)" stroke-width="3"/></svg><p>Tap a cell to cross it off when no track goes there. Tap again to mark that some does.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><path d="M6 50H126" fill="none" stroke="#8b6a4a" stroke-width="9" stroke-dasharray="2.5 3.5" stroke-linecap="butt"/><path d="M6 50H126" fill="none" stroke="var(--ink)" stroke-width="3"/><g transform="translate(66 34)"><rect x="-20" y="-8" width="28" height="16" rx="3" fill="#e23b3f"/><rect x="-20" y="-16" width="12" height="10" rx="2" fill="#e23b3f"/><rect x="2" y="-15" width="6" height="8" rx="1" fill="#12323b"/><circle cx="-12" cy="10" r="5" fill="#12323b"/><circle cx="2" cy="10" r="5" fill="#12323b"/></g></svg><p>Connect both ends with one line, without loose pieces, and the train rides.</p></li>
+      </ol>
+      <p class="note">Tap a finished number to cross off the rest of its line.</p>
     </div>
   </dialog>
 

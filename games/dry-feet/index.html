@@ -24,6 +24,9 @@
       <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
       </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
       <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
       </button>
@@ -58,6 +61,18 @@
     <div class="sheet">
       <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
       <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="38" y="8" width="17.5" height="17.5" rx="3" fill="#8cc37a"/><rect x="57" y="8" width="17.5" height="17.5" rx="3" fill="#8cc37a"/><rect x="76" y="8" width="17.5" height="17.5" rx="3" fill="#8cc37a"/><rect x="38" y="27" width="17.5" height="17.5" rx="3" fill="#8cc37a"/><rect x="57" y="27" width="17.5" height="17.5" rx="3" fill="#8cc37a"/><rect x="76" y="27" width="17.5" height="17.5" rx="3" fill="#8cc37a"/><rect x="38" y="46" width="17.5" height="17.5" rx="3" fill="#8cc37a"/><rect x="57" y="46" width="17.5" height="17.5" rx="3" fill="#8cc37a"/><rect x="76" y="46" width="17.5" height="17.5" rx="3" fill="#8cc37a"/><rect x="57" y="27" width="17.5" height="17.5" rx="3" fill="var(--bg)"/><text x="66" y="41" font-size="14" fill="#2b7a3d" font-weight="800" text-anchor="middle">2</text><g transform="translate(47 17) scale(0.8)"><path d="M0-8v2M0 0v6a2 2 0 0 0 4 0" fill="none" stroke="#12323b" stroke-width="2"/><path d="M-9 1a9 8.5 0 0 1 18 0q-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0z" fill="#ffd034"/></g><g transform="translate(85 55) scale(0.8)"><path d="M0-8v2M0 0v6a2 2 0 0 0 4 0" fill="none" stroke="#12323b" stroke-width="2"/><path d="M-9 1a9 8.5 0 0 1 18 0q-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0z" fill="#ffd034"/></g></svg><p>Tap a cell to step on it. Its number counts the puddles that touch it.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="28" y="20" width="32" height="32" rx="6" fill="#8cc37a"/><g transform="translate(44 37) scale(1.3)"><path d="M0-8v2M0 0v6a2 2 0 0 0 4 0" fill="none" stroke="#12323b" stroke-width="2"/><path d="M-9 1a9 8.5 0 0 1 18 0q-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0z" fill="#ffd034"/></g><circle cx="96" cy="36" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="96" cy="36" r="3.5" fill="var(--accent)"/><text x="96" y="64" font-size="12" fill="var(--ink)" font-weight="800" text-anchor="middle">hold</text></svg><p>Hold a cell to mark a puddle with an umbrella, or turn on Mark and tap.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="38" y="8" width="17.5" height="17.5" rx="3" fill="var(--bg)"/><rect x="57" y="8" width="17.5" height="17.5" rx="3" fill="var(--bg)"/><rect x="76" y="8" width="17.5" height="17.5" rx="3" fill="var(--bg)"/><rect x="38" y="27" width="17.5" height="17.5" rx="3" fill="var(--bg)"/><rect x="57" y="27" width="17.5" height="17.5" rx="3" fill="var(--bg)"/><rect x="76" y="27" width="17.5" height="17.5" rx="3" fill="var(--bg)"/><rect x="38" y="46" width="17.5" height="17.5" rx="3" fill="var(--bg)"/><rect x="57" y="46" width="17.5" height="17.5" rx="3" fill="var(--bg)"/><rect x="76" y="46" width="17.5" height="17.5" rx="3" fill="var(--bg)"/><text x="47" y="22" font-size="13" fill="#1f62b5" font-weight="800" text-anchor="middle">1</text><text x="66" y="41" font-size="14" fill="#1f62b5" font-weight="800" text-anchor="middle">1</text><rect x="76" y="8" width="17.5" height="17.5" rx="3" fill="#8cc37a"/><g transform="translate(85 17) scale(0.8)"><path d="M0-8v2M0 0v6a2 2 0 0 0 4 0" fill="none" stroke="#12323b" stroke-width="2"/><path d="M-9 1a9 8.5 0 0 1 18 0q-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0-1.5-1.5-3 0z" fill="#ffd034"/></g><rect x="38" y="46" width="17.5" height="17.5" rx="3" fill="#8cc37a"/><circle cx="66" cy="36" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="66" cy="36" r="3.5" fill="var(--accent)"/></svg><p>Tap a number whose puddles are all marked to open the rest around it.</p></li>
+      </ol>
+      <p class="note">You never have to guess. In six-sided meadows a cell has six neighbours.</p>
     </div>
   </dialog>
 

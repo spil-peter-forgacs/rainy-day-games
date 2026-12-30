@@ -23,6 +23,13 @@ test('every game links back to the menu', () => {
   for (const id of ids) assert.match(read(`games/${id}/index.html`), /href="\.\.\/\.\.\/index\.html"/, id);
 });
 
+test('every game is in a group and explains itself', () => {
+  for (const game of sandbox.GAMES) {
+    assert.ok(sandbox.GROUPS[game.group], game.id);
+    assert.match(read(`games/${game.id}/index.html`), /id="open-help"[^]*<dialog id="help"/, game.id);
+  }
+});
+
 test('npm test covers every game that has tests', () => {
   const { scripts } = JSON.parse(read('package.json'));
   for (const id of ids) {

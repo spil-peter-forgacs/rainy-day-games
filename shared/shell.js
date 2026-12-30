@@ -26,6 +26,7 @@
     }
     if (!navigator.vibrate) $('set-vibration').closest('label').hidden = true;
     $('open-settings').addEventListener('click', () => $('settings').showModal());
+    $('open-help').addEventListener('click', () => $('help').showModal());
     for (const dialog of document.querySelectorAll('dialog')) {
       dialog.addEventListener('click', (e) => {
         if (e.target === dialog || e.target.closest('.close')) dialog.close();

@@ -17,30 +17,48 @@
 <body>
   <main>
     <h1>Rainy Day Games</h1>
-    <ul id="games"></ul>
+    <div id="games"></div>
     <noscript>These games need JavaScript.</noscript>
   </main>
   <script src="games.js"></script>
   <script>
-    document.getElementById('games').append(...window.GAMES.map((game) => {
-      const item = document.createElement('li');
-      const link = document.createElement('a');
-      const icon = document.createElement('img');
-      const text = document.createElement('span');
-      const name = document.createElement('strong');
-      // The full file name keeps links working when opened straight from a folder.
-      link.href = `games/${game.id}/index.html`;
-      icon.src = `games/${game.id}/icons/icon.svg`;
-      icon.alt = '';
-      name.textContent = game.name;
-      text.append(name, game.about);
-      link.append(icon, text);
-      item.append(link);
-      return item;
-    }));
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    }
+    (function () {
+      const RECENT = 'rainy-day-games-recent'; // ids, last played first
+      const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+      const make = (tag, props, ...children) => { const el = Object.assign(document.createElement(tag), props); el.append(...children); return el; };
+
+      function link(game, about) {
+        const el = make('a', { href: `games/${game.id}/index.html` }, // the full file name also works straight from a folder
+          make('img', { src: `games/${game.id}/icons/icon.svg`, alt: '' }),
+          make('span', {}, make('strong', { textContent: game.name }), make('small', { textContent: about })));
+        el.addEventListener('click', () => {
+          const recent = [game.id].concat((read(RECENT) || []).filter((id) => id !== game.id));
+          try { localStorage.setItem(RECENT, JSON.stringify(recent)); } catch (e) { /* private mode */ }
+        });
+        return el;
+      }
+
+      function section(title, className, links) {
+        return make('section', {}, make('h2', { textContent: title }), make('ul', { className }, ...links.map((a) => make('li', {}, a))));
+      }
+
+      function show() {
+        const { GAMES, GROUPS } = window;
+        const last = GAMES.find((game) => game.id === (read(RECENT) || [])[0]);
+        const sections = Object.entries(GROUPS).map(([group, title]) => section(title, 'tiles',
+          GAMES.filter((game) => game.group === group).map((game) => link(game, game.about))));
+        if (last) {
+          const saved = read(`${last.id}-v1`) || {};
+          const level = (saved.current && saved.current.level) || saved.unlocked;
+          sections.unshift(section('Play on', 'last', [link(last, level ? `Level ${level}` : last.about)]));
+        }
+        document.getElementById('games').replaceChildren(...sections);
+      }
+
+      show();
+      window.addEventListener('pageshow', (e) => { if (e.persisted) show(); }); // back from a game
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+    })();
   </script>
 </body>
 </html>

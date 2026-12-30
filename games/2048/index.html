@@ -24,6 +24,9 @@
       <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
       </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
       <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
       </button>
@@ -63,6 +66,18 @@
     <div class="sheet">
       <div class="sheet-head"><h2 id="levels-title">Board size</h2><button type="button" class="close">Close</button></div>
       <div id="sizes"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="18" y="22" width="28" height="28" rx="6" fill="#5ba7e0"/><text x="32" y="41.5" font-size="15" fill="#fff" font-weight="800" text-anchor="middle">2</text><rect x="86" y="22" width="28" height="28" rx="6" fill="#5ba7e0"/><text x="100" y="41.5" font-size="15" fill="#fff" font-weight="800" text-anchor="middle">2</text><path d="M50 36L80 36M74.2 32L80 36L74.2 40" fill="none" stroke="var(--accent)" stroke-width="3.5"/></svg><p>Swipe to slide all tiles at once.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="12" y="22" width="28" height="28" rx="6" fill="#5ba7e0"/><text x="26" y="41.5" font-size="15" fill="#fff" font-weight="800" text-anchor="middle">2</text><text x="48" y="42" font-size="18" fill="var(--ink)" font-weight="800" text-anchor="middle">+</text><rect x="56" y="22" width="28" height="28" rx="6" fill="#5ba7e0"/><text x="70" y="41.5" font-size="15" fill="#fff" font-weight="800" text-anchor="middle">2</text><text x="92" y="42" font-size="18" fill="var(--ink)" font-weight="800" text-anchor="middle">=</text><rect x="100" y="22" width="28" height="28" rx="6" fill="#2b5ce0"/><text x="114" y="41.5" font-size="15" fill="#fff" font-weight="800" text-anchor="middle">4</text></svg><p>Two equal tiles that meet become one tile of double the value. A new tile appears after every move.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="44" y="12" width="48" height="48" rx="9" fill="#f0a800"/><text x="68" y="42" font-size="17" fill="#12323b" font-weight="800" text-anchor="middle">2048</text></svg><p>Reach 2048 before the board is full, then see how far you can go.</p></li>
+      </ol>
+      <p class="note">Tip: keep your biggest tile in a corner. Tap the title to choose another board size.</p>
     </div>
   </dialog>
 

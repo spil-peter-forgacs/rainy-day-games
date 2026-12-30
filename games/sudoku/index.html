@@ -24,6 +24,9 @@
       <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
       </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
       <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
       </button>
@@ -62,6 +65,18 @@
     <div class="sheet">
       <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
       <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="22" y="8" width="27.5" height="27.5" rx="3" fill="var(--line)"/><rect x="51" y="8" width="27.5" height="27.5" rx="3" fill="var(--line)"/><rect x="80" y="8" width="27.5" height="27.5" rx="3" fill="var(--line)"/><rect x="22" y="37" width="27.5" height="27.5" rx="3" fill="var(--line)"/><rect x="51" y="37" width="27.5" height="27.5" rx="3" fill="var(--line)"/><rect x="80" y="37" width="27.5" height="27.5" rx="3" fill="var(--line)"/><text x="36" y="28" font-size="17" fill="var(--ink)" font-weight="800" text-anchor="middle">1</text><text x="65" y="28" font-size="17" fill="var(--ink)" font-weight="800" text-anchor="middle">4</text><text x="94" y="28" font-size="17" fill="var(--ink)" font-weight="800" text-anchor="middle">2</text><text x="36" y="57" font-size="17" fill="var(--ink)" font-weight="800" text-anchor="middle">6</text><text x="65" y="57" font-size="17" fill="var(--ink)" font-weight="800" text-anchor="middle">3</text><text x="94" y="57" font-size="17" fill="#1f62b5" font-weight="800" text-anchor="middle">5</text></svg><p>Every row, column and box gets each digit once.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="20" y="20" width="32" height="32" rx="4" fill="#a9d3ec"/><circle cx="36" cy="36" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="36" cy="36" r="3.5" fill="var(--accent)"/><path d="M62 36L82 36M76.2 32L82 36L76.2 40" fill="none" stroke="var(--accent)" stroke-width="3.5"/><rect x="92" y="18" width="28" height="36" rx="7" fill="var(--line)"/><text x="106" y="43" font-size="19" fill="var(--ink)" font-weight="800" text-anchor="middle">7</text></svg><p>Tap a cell, then a digit. Tap it again to take it away.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="48" y="16" width="40" height="40" rx="5" fill="var(--line)"/><text x="58" y="31" font-size="11" fill="var(--ink)" font-weight="800" text-anchor="middle">2</text><text x="70" y="31" font-size="11" fill="var(--ink)" font-weight="800" text-anchor="middle">5</text><text x="82" y="51" font-size="11" fill="var(--ink)" font-weight="800" text-anchor="middle">9</text><path d="M98 50l3-10 16-16 7 7-16 16z" fill="none" stroke="var(--accent)" stroke-width="3"/></svg><p>Notes lets you write small digits, to remember what could go there.</p></li>
+      </ol>
+      <p class="note">In some levels the boxes are puddle-shaped. The rule stays the same.</p>
     </div>
   </dialog>
 

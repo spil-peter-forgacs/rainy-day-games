@@ -26,6 +26,9 @@
       <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
       </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
       <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
       </button>
@@ -67,6 +70,19 @@
     <div class="sheet">
       <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
       <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><g transform="translate(28 24)"><path d="M-3 11h0M4 11h0" fill="none" stroke="#f07f23" stroke-width="4"/><path d="M-12 0Q-10 10 1 10 10 10 10 2 4-1-3 1-9 2-12 0z" fill="#ffd034"/><ellipse cx="11" cy="-3" rx="3.5" ry="2" fill="#f07f23"/><circle cx="4" cy="-5" r="7" fill="#ffd034"/><circle cx="6" cy="-6" r="1.4" fill="#12323b"/></g><g transform="translate(28 52)"><path d="M-3 11h0M4 11h0" fill="none" stroke="#f07f23" stroke-width="4"/><path d="M-12 0Q-10 10 1 10 10 10 10 2 4-1-3 1-9 2-12 0z" fill="#ffd034"/><ellipse cx="11" cy="-3" rx="3.5" ry="2" fill="#f07f23"/><circle cx="4" cy="-5" r="7" fill="#ffd034"/><circle cx="6" cy="-6" r="1.4" fill="#12323b"/></g><path d="M46 24L64 24M58.2 20L64 24L58.2 28" fill="none" stroke="var(--accent)" stroke-width="3.5"/><path d="M46 52L64 52M58.2 48L64 52L58.2 56" fill="none" stroke="var(--accent)" stroke-width="3.5"/><rect x="92" y="42" width="17" height="17" rx="5" fill="#6fb35a"/><circle cx="100" cy="22" r="11" fill="#58b7e6"/></svg><p>Swipe, or use the arrows. All ducklings step together.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><g transform="translate(38 36)"><path d="M-3 11h0M4 11h0" fill="none" stroke="#f07f23" stroke-width="4"/><path d="M-12 0Q-10 10 1 10 10 10 10 2 4-1-3 1-9 2-12 0z" fill="#ffd034"/><ellipse cx="11" cy="-3" rx="3.5" ry="2" fill="#f07f23"/><circle cx="4" cy="-5" r="7" fill="#ffd034"/><circle cx="6" cy="-6" r="1.4" fill="#12323b"/></g><rect x="54" y="27" width="19" height="19" rx="5" fill="#6fb35a"/><g transform="translate(92 36)"><path d="M-3 11h0M4 11h0" fill="none" stroke="#f07f23" stroke-width="4"/><path d="M-12 0Q-10 10 1 10 10 10 10 2 4-1-3 1-9 2-12 0z" fill="#ffd034"/><ellipse cx="11" cy="-3" rx="3.5" ry="2" fill="#f07f23"/><circle cx="4" cy="-5" r="7" fill="#ffd034"/><circle cx="6" cy="-6" r="1.4" fill="#12323b"/></g><path d="M108 36L124 36M118.2 32L124 36L118.2 40" fill="none" stroke="var(--accent)" stroke-width="3.5"/></svg><p>Hedges hold a duckling back while the others walk on. That is how you bring them together.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="25" y="27" width="19" height="19" rx="3" fill="#0b1a1f"/><rect x="28" y="28" width="1.6" height="17" rx="0" fill="#8b9aa0"/><rect x="32" y="28" width="1.6" height="17" rx="0" fill="#8b9aa0"/><rect x="36" y="28" width="1.6" height="17" rx="0" fill="#8b9aa0"/><rect x="66" y="26" width="22" height="20" rx="9" fill="#a98d6d"/><circle cx="114" cy="36" r="11" fill="#58b7e6"/></svg><p>Drains swallow ducklings, and mud holds them for one step. Lead all of them into the pond.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><g transform="translate(40 36)"><path d="M-3 11h0M4 11h0" fill="none" stroke="#f07f23" stroke-width="4"/><path d="M-12 0Q-10 10 1 10 10 10 10 2 4-1-3 1-9 2-12 0z" fill="#ffd034"/><ellipse cx="11" cy="-3" rx="3.5" ry="2" fill="#f07f23"/><circle cx="4" cy="-5" r="7" fill="#ffd034"/><circle cx="6" cy="-6" r="1.4" fill="#12323b"/></g><path d="M56 36L70 36M64.2 32L70 36L64.2 40" fill="none" stroke="var(--accent)" stroke-width="3.5"/><g transform="translate(104 36)"><g transform="scale(-1 1)"><path d="M-3 11h0M4 11h0" fill="none" stroke="#f07f23" stroke-width="4"/><path d="M-12 0Q-10 10 1 10 10 10 10 2 4-1-3 1-9 2-12 0z" fill="#9aa7ae"/><ellipse cx="11" cy="-3" rx="3.5" ry="2" fill="#f07f23"/><circle cx="4" cy="-5" r="7" fill="#9aa7ae"/><circle cx="6" cy="-6" r="1.4" fill="#12323b"/></g></g><path d="M88 48L76 48M81.8 52L76 48L81.8 44" fill="none" stroke="var(--accent)" stroke-width="3.5"/></svg><p>The grumpy grey one goes the opposite way.</p></li>
+      </ol>
+      <p class="note">Undo fishes a duckling out of the drain.</p>
     </div>
   </dialog>
 

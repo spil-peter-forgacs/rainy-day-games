@@ -415,6 +415,7 @@
   $('again').addEventListener('click', () => startLevel(game.level));
   $('level').addEventListener('click', openLevels);
   $('open-settings').addEventListener('click', () => $('settings').showModal());
+  $('open-help').addEventListener('click', () => $('help').showModal());
 
   for (const name of ['sound', 'vibration', 'symbols']) {
     const box = $(`set-${name}`);

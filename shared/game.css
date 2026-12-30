@@ -98,7 +98,7 @@ svg {
 
 header {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr auto auto auto;
   align-items: center;
   width: 100%;
   max-width: 720px;
@@ -120,7 +120,7 @@ h1 { margin: 0; font-size: 2.1rem; line-height: 1; font-weight: 800; letter-spac
 }
 #status { grid-area: 2 / 1 / auto / -1; margin: 0; min-height: 1.3em; color: var(--muted); font-variant-numeric: tabular-nums; }
 #status.strong { color: var(--ink); font-weight: 700; }
-.icon-button { display: grid; place-items: center; width: 48px; height: 48px; color: inherit; }
+.icon-button { display: grid; place-items: center; width: 46px; height: 48px; color: inherit; }
 #open-settings { margin-right: -8px; }
 
 #stage { min-height: 0; min-width: 0; }
@@ -184,7 +184,7 @@ h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; color: var(--muted); }
 /* Phones held sideways: controls move to the edges so the tubes keep the height. */
 @media (orientation: landscape) and (max-height: 520px) {
   #app { grid-template: 1fr / 150px 1fr auto; column-gap: 10px; }
-  header { grid-template-columns: auto auto 1fr; align-content: start; justify-items: start; }
+  header { grid-template-columns: auto auto auto 1fr; align-content: start; justify-items: start; }
   h1 { grid-column: 1 / -1; }
   h1 { font-size: 1.6rem; }
   .icon-button { grid-row: 3; margin: 8px 0 0; }
@@ -235,6 +235,12 @@ h2 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
 #level-grid .solved { background: var(--line); }
 #level-grid [aria-current] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 #level-grid button:disabled { border-style: dashed; color: var(--muted); opacity: .6; }
+
+#help ol { margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+#help li { display: grid; grid-template-columns: 116px 1fr; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+#help li svg { width: 116px; height: auto; stroke: none; border-radius: 12px; font-family: inherit; }
+#help p { margin: 0; }
+#help .note { padding-top: 12px; border-top: 1px solid var(--line); font-size: .95rem; color: var(--muted); }
 
 #settings label {
   display: flex;
