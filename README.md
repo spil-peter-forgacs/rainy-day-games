@@ -27,9 +27,7 @@ has its own copy of what is in `shell.js`. 2048 has no levels and uses only `wir
 
 ## Releases
 
-- **Website:** GitHub Pages, from `main`, `/ (root)`.
-- **Android:** `.github/workflows/android.yml` builds an APK on every push to `main` and publishes it
-  as a release. It needs the repository secrets `SIGNING_KEY` (base64 PKCS12 keystore, alias
-  `watersort`) and `SIGNING_PASSWORD`. Never commit the key.
+Everything about publishing, for the website, the Android app and Google Play, is in
+[RELEASING.md](RELEASING.md). In short: a push to `main` updates the website and releases a new APK.
 
 The font is Bricolage Grotesque, under the SIL Open Font License (`shared/fonts/OFL.txt`).

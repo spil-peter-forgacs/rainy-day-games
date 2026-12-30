@@ -1,4 +1,4 @@
-name: Android APK
+name: Android
 
 on:
   workflow_dispatch:
@@ -34,15 +34,20 @@ jobs:
             export SIGNING_KEYSTORE="$RUNNER_TEMP/key.p12"
             echo "$SIGNING_KEY" | base64 -d > "$SIGNING_KEYSTORE"
           fi
-          gradle -p android assembleRelease
+          gradle -p android assembleRelease bundleRelease
           cp android/build/outputs/apk/release/*-release.apk rainy-day-games.apk
+          cp android/build/outputs/bundle/release/*-release.aab rainy-day-games.aab
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs rainy-day-games.apk
 
       - uses: actions/upload-artifact@v7
         with: { name: rainy-day-games-apk, path: rainy-day-games.apk }
+      - uses: actions/upload-artifact@v7 # the file for Google Play
+        with: { name: rainy-day-games-aab-for-google-play, path: rainy-day-games.aab, if-no-files-found: error }
 
       # Only properly signed builds are released, so every release can update the one before.
+      # Builds of other branches are for testing and stay in the Actions tab.
       - name: Release
+        if: github.ref == 'refs/heads/main'
         env:
           SIGNED: ${{ secrets.SIGNING_KEY != '' }}
           GH_TOKEN: ${{ github.token }}
@@ -51,5 +56,5 @@ jobs:
           if [ "$SIGNED" = true ]; then
             gh release create "$TAG" rainy-day-games.apk --target "$GITHUB_SHA" --title "Rainy Day Games $TAG" --generate-notes
           else
-            echo "::warning::No SIGNING_KEY secret, so no release was published. See README."
+            echo "::warning::No SIGNING_KEY secret, so no release was published. See RELEASING.md."
           fi
