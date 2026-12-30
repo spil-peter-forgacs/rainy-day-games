@@ -156,7 +156,7 @@
     + 'h 2z 3i u 3c 4 a9 c 46 5p 18 3 9q f 5p 1 48 u 14 57 4q 3o 1i b 4j 2j 3r 6g 49 m p 23 v 1 r d 7b 5j '
     + '42 8o bb 1q 1b 20 40 3s f 1h 83 60 1a 80 ap 1q 12 6p 3c 84 1d s 3j v 3m 2p 8z 14 11 11 33 3v 1b 1i '
     + '3a 5 3q 64 81 x 1i i 1f 39 0 z 14 y 4e 7d 5v 1e 2j 6c 1d 5w a 1q av 3j 3u 28 91 y q 65 1z 4x 1e 1e e '
-    + '2l 34 f 6b m 1c 5 4o 5w v 3 ef 58 3g 6g 1h l 22 23 z 6x i 2d u 4f 4x 5c 7t 2h b').split(' ').map((s) => parseInt(s, 36));
+    + '2l 34 f 6b m 1c 5 4o 5w 9 3 ef 58 3g 6g 1h l 22 23 z 6x i 2d u 4f 4x 5c 7t 2h b').split(' ').map((s) => parseInt(s, 36));
 
   /** Same level number, same garden, on every device. After level 200 come 101 to 200, turned over. */
   function createLevel(level) {
