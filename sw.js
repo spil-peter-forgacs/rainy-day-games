@@ -87,6 +87,12 @@ const FILES = [
   'games/duckling-march/js/render.js',
   'games/duckling-march/js/main.js',
   'games/duckling-march/icons/icon.svg',
+
+  'games/dry-feet/index.html',
+  'games/dry-feet/css/style.css',
+  'games/dry-feet/js/logic.js',
+  'games/dry-feet/js/main.js',
+  'games/dry-feet/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {

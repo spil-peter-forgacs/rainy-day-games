@@ -11,4 +11,5 @@ window.GAMES = [
   { id: 'sudoku', name: 'Sudoku', about: 'No guessing, sometimes in puddles' },
   { id: 'cabbage-patrol', name: 'Cabbage Patrol', about: 'Shoot berries, stop the caterpillar' },
   { id: 'duckling-march', name: 'Duckling March', about: 'One step for all: lead them to the pond' },
+  { id: 'dry-feet', name: 'Dry Feet', about: 'Cross the meadow, dodge the puddles' },
 ];

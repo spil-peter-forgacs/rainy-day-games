@@ -1,0 +1,59 @@
+:root {
+  --cell: #f3efe4; --cover: #8cc37a; --cover-edge: #69a45b; --cover-up: #9acd89; --water: #58b7e6; --ripple: #a5dcf6;
+  --n1: #1f62b5; --n2: #2b7a3d; --n3: #c2303a; --n4: #6b35b0; --n5: #9a5200; --n6: #0d7474;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cell: #1c3238; --cover: #4a7f4b; --cover-edge: #356137; --cover-up: #568e56; --water: #2f8fc4; --ripple: #7cc6ea;
+    --n1: #8cc8ff; --n2: #8fdc96; --n3: #ff9a9e; --n4: #cba6ff; --n5: #ffbf73; --n6: #7be3e0;
+  }
+}
+
+#status { min-height: 2.6em; } /* room for the reason that comes with a hint */
+#stage { display: grid; place-items: center; }
+#board { position: relative; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.cell {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--w);
+  height: var(--h);
+  border-radius: calc(var(--w) * .2);
+  background: var(--cell);
+  font-size: calc(var(--w) * .56);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.cell.closed { background: linear-gradient(var(--cover-up), var(--cover) 45% 86%, var(--cover-edge) 86%); }
+.hex .cell { border-radius: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.hex.turned .cell { clip-path: polygon(0 50%, 25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%); font-size: calc(var(--h) * .56); }
+.hex .cell.closed { background: linear-gradient(var(--cover-up), var(--cover) 60%); }
+@media (hover: hover) { .cell.closed:hover { filter: brightness(1.06); } }
+.cell:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 1; }
+.hex .cell:focus-visible { outline: none; box-shadow: inset 0 0 0 99px color-mix(in srgb, var(--accent) 35%, transparent); }
+
+.n1 { color: var(--n1); } .n2 { color: var(--n2); } .n3 { color: var(--n3); }
+.n4 { color: var(--n4); } .n5 { color: var(--n5); } .n6 { color: var(--n6); }
+
+.cell svg { width: 62%; height: 62%; overflow: visible; }
+.hex .cell svg { width: 54%; height: 54%; }
+.cell.wet { background: var(--water); }
+.cell.wet i { width: 62%; aspect-ratio: 1.6; border: 2.5px solid var(--ripple); border-radius: 50%; }
+.cell.new { animation: open .22s ease-out backwards; animation-delay: calc(var(--far) * 26ms); }
+@keyframes open { from { transform: scale(.6); opacity: 0; } }
+.cell.splash i { animation: ripple .5s ease-out; }
+@keyframes ripple { from { transform: scale(.1); } }
+.cell svg.put { animation: put .16s ease-out; }
+@keyframes put { from { transform: translateY(-40%); opacity: 0; } }
+.cell.wave { animation: wave .7s calc(var(--far) * 55ms) ease-in-out; }
+@keyframes wave { 40% { transform: translateY(-14%) scale(1.08); } }
+
+/* A hint: the numbers to look at, and the cells they say something about. */
+.cell.look::after, .cell.hinted::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--ink); }
+.cell.hinted::after { box-shadow: inset 0 0 0 4px var(--accent); }
+.hex .cell.look { background: color-mix(in srgb, var(--ink) 25%, var(--cell)); }
+.hex .cell.hinted { background: var(--accent); }
+.hex .cell.look::after, .hex .cell.hinted::after { box-shadow: none; }
+#mark[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+@media (hover: hover) { #mark[aria-pressed=true]:hover:enabled { background: var(--ink); } }
