@@ -121,6 +121,13 @@ const FILES = [
   'games/pinball/js/render.js',
   'games/pinball/js/main.js',
   'games/pinball/icons/icon.svg',
+
+  'games/rain-barrel/index.html',
+  'games/rain-barrel/css/style.css',
+  'games/rain-barrel/js/logic.js',
+  'games/rain-barrel/js/render.js',
+  'games/rain-barrel/js/main.js',
+  'games/rain-barrel/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {

@@ -23,4 +23,5 @@ window.GAMES = [
   { id: 'mahjong', group: 'cards', name: 'Mahjong', about: 'Clear the table two by two' },
   { id: 'night-train', group: 'balls', name: 'Night Train', about: 'Set the points, bring trains home' },
   { id: 'pinball', group: 'balls', name: 'Pinball', about: 'Three rainy tables' },
+  { id: 'rain-barrel', group: 'balls', name: 'Rain Barrel', about: 'Stack the falling blocks' },
 ];

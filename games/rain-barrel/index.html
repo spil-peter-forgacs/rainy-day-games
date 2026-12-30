@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rain Barrel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Falling blocks in a barrel. Fill rows, then let the rain fill the gaps.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="canvas" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a speed">Drizzle</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage" role="img" aria-label="Barrel"></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="rain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14a4 4 0 0 1 .3-8 5.5 5.5 0 0 1 10.2 1.5A3.3 3.3 0 0 1 17 14zM8 17.5L7 20M12.5 17.5l-1 2.5M17 17.5L16 20"/></svg>Rain</button>
+        <button type="button" id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg>Pause</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">How fast?</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="40" y="16" width="12" height="12" rx="3" fill="#8a3fd6"/><rect x="27" y="29" width="12" height="12" rx="3" fill="#8a3fd6"/><rect x="40" y="29" width="12" height="12" rx="3" fill="#8a3fd6"/><rect x="53" y="29" width="12" height="12" rx="3" fill="#8a3fd6"/><path d="M76 29L92 29M86.2 25L92 29L86.2 33" fill="none" stroke="var(--accent)" stroke-width="3.5"/><path d="M18 29L8 29M13.8 33L8 29L13.8 25" fill="none" stroke="var(--accent)" stroke-width="3.5"/><circle cx="110" cy="29" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="110" cy="29" r="3.5" fill="var(--accent)"/></svg><p>Drag left or right to move the piece. Tap to turn it.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="40" y="8" width="12" height="12" rx="3" fill="#2b5ce0"/><rect x="53" y="8" width="12" height="12" rx="3" fill="#2b5ce0"/><path d="M53 26L53 54M57 48.2L53 54L49 48.2" fill="none" stroke="var(--accent)" stroke-width="3.5"/><circle cx="92" cy="20" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="92" cy="20" r="3.5" fill="var(--accent)"/><path d="M92 34L92 54M96 48.2L92 54L88 48.2" fill="none" stroke="var(--accent)" stroke-width="3.5"/></svg><p>Flick down to drop it at once, or drag down slowly.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="22" y="12" width="5" height="52" rx="2" fill="#a0714a"/><rect x="105" y="12" width="5" height="52" rx="2" fill="#a0714a"/><rect x="22" y="64" width="88" height="5" rx="2" fill="#a0714a"/><rect x="27" y="12" width="78" height="52" rx="0" fill="#12323b"/><rect x="27" y="51" width="12" height="12" rx="3" fill="#e23b3f"/><rect x="40" y="51" width="12" height="12" rx="3" fill="#e23b3f"/><rect x="53" y="51" width="12" height="12" rx="3" fill="#ffd034"/><rect x="66" y="51" width="12" height="12" rx="3" fill="#ffd034"/><rect x="79" y="51" width="12" height="12" rx="3" fill="#2fd0bd"/><rect x="92" y="51" width="12" height="12" rx="3" fill="#2fd0bd"/><g transform="translate(66 34)"><path d="M-7 0l5 5 9-10" fill="none" stroke="var(--accent)" stroke-width="4"/></g></svg><p>A row without gaps drains away. Several at once are worth much more.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="22" y="12" width="5" height="52" rx="2" fill="#a0714a"/><rect x="105" y="12" width="5" height="52" rx="2" fill="#a0714a"/><rect x="22" y="64" width="88" height="5" rx="2" fill="#a0714a"/><rect x="27" y="12" width="78" height="52" rx="0" fill="#12323b"/><rect x="27" y="51" width="12" height="12" rx="3" fill="#8a3fd6"/><rect x="40" y="51" width="12" height="12" rx="3" fill="#8a3fd6"/><rect x="53" y="51" width="12" height="12" rx="3" fill="#58b7e6"/><rect x="66" y="51" width="12" height="12" rx="3" fill="#8a3fd6"/><rect x="79" y="51" width="12" height="12" rx="3" fill="#58b7e6"/><rect x="92" y="51" width="12" height="12" rx="3" fill="#8a3fd6"/><path d="M52 32a7 7 0 0 1 1-14 10 10 0 0 1 18 3 6 6 0 0 1 0 11z" fill="#fff"/><path d="M56 37l-2 6" fill="none" stroke="#58b7e6" stroke-width="2.5"/><path d="M63 37l-2 6" fill="none" stroke="#58b7e6" stroke-width="2.5"/><path d="M70 37l-2 6" fill="none" stroke="#58b7e6" stroke-width="2.5"/></svg><p>Eight rows fill the cloud. Then press Rain: water fills the gaps in the three lowest rows.</p></li>
+      </ol>
+      <p class="note">It gets a little faster every eight rows.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+      <label><span>Show landing place<small>An outline where the piece will land</small></span><input type="checkbox" role="switch" id="set-ghost"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+/* The canvas shows the barrel. Gestures work anywhere below the header. */
+#app { touch-action: none; }
+#tools button { touch-action: manipulation; }
+#rain.ready { background: #2f95ea; color: #fff; }
