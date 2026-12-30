@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Drip Drop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Drops fall into pots and pans. Remember the melody and play it back.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose how many pots">Four pots</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"><div id="board" role="group" aria-label="Pots"></div></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Start</button>
+        <button type="button" id="again-listen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6"/></svg>Hear again</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">How many pots?</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="22" y="42" width="28" height="18" rx="5" fill="#e23b3f"/><rect x="19" y="40" width="34" height="5" rx="2.5" fill="#12323b"/><path d="M51 49h7" fill="none" stroke="#12323b" stroke-width="4"/><rect x="78" y="42" width="28" height="18" rx="5" fill="#2b5ce0"/><rect x="75" y="40" width="34" height="5" rx="2.5" fill="#12323b"/><path d="M107 49h7" fill="none" stroke="#12323b" stroke-width="4"/><g transform="translate(36 20)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#58b7e6"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><path d="M36 33v4" fill="none" stroke="#58b7e6" stroke-width="2"/></svg><p>Watch and listen: drops fall into the pots, one after the other.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="22" y="38" width="28" height="18" rx="5" fill="#e23b3f"/><rect x="19" y="36" width="34" height="5" rx="2.5" fill="#12323b"/><path d="M51 45h7" fill="none" stroke="#12323b" stroke-width="4"/><rect x="78" y="38" width="28" height="18" rx="5" fill="#2b5ce0"/><rect x="75" y="36" width="34" height="5" rx="2.5" fill="#12323b"/><path d="M107 45h7" fill="none" stroke="#12323b" stroke-width="4"/><circle cx="36" cy="44" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="36" cy="44" r="3.5" fill="var(--accent)"/></svg><p>Then tap the pots in the same order.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><g transform="translate(20 36) scale(0.8)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#58b7e6"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><g transform="translate(43 36) scale(0.92)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#58b7e6"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><g transform="translate(66 36) scale(1.04)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#58b7e6"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><g transform="translate(89 36) scale(1.1600000000000001)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#58b7e6"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><g transform="translate(112 36) scale(1.28)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#58b7e6"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g></svg><p>Every round adds one drop. How long a melody can you remember?</p></li>
+      </ol>
+      <p class="note">You get one second chance in every game. More pots make it harder.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

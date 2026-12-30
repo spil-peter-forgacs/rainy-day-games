@@ -25,4 +25,6 @@ window.GAMES = [
   { id: 'pinball', group: 'balls', name: 'Pinball', about: 'Three rainy tables' },
   { id: 'rain-barrel', group: 'balls', name: 'Rain Barrel', about: 'Stack the falling blocks' },
   { id: 'lanterns', group: 'logic', name: 'Lanterns', about: 'Light up the whole house' },
+  { id: 'umbrella-code', group: 'logic', name: 'Umbrella Code', about: 'Crack the secret order' },
+  { id: 'drip-drop', group: 'balls', name: 'Drip Drop', about: 'Repeat the melody of the rain' },
 ];

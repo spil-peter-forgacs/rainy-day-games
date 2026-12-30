@@ -93,6 +93,13 @@
     tick() { if (ready()) tone(900, 0, 0.03, 0.025, { to: 600 }); },
     flip() { if (ready()) tone(150, 0, 0.05, 0.14, { type: 'triangle', to: 90 }); },
     whoosh() { if (ready()) tone(180, 0, 0.28, 0.1, { type: 'triangle', to: 620 }); },
+    /** A drop in a pan: pitch in hertz. */
+    plink(freq, length = 0.5) {
+      if (!ready()) return;
+      tone(freq, 0, length, 0.16, { type: 'triangle' });
+      tone(freq * 2.76, 0, length * 0.4, 0.04);
+      tone(1500, 0, 0.03, 0.03, { to: 700 });
+    },
     cork() { if (ready()) { tone(300, 0.18, 0.08, 0.25, { to: 760 }); tone(784, 0.27, 0.3, 0.07); } },
     win() { if (ready()) [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.5, 0.1, { type: 'triangle' })); },
   };

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#12323b"/>
+  <defs><g id="u"><path d="M0-52v12M0 4v52a18 18 0 0 0 36 0" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/></g></defs>
+  <use href="#u" x="146" y="150"/><path d="M70 160a76 72 0 0 1 152 0q-13-13-25.300 0-13-13-25.300 0-13-13-25.400 0-13-13-25.300 0-13-13-25.300 0-13-13-25.400 0z" fill="#e23b3f"/>
+  <use href="#u" x="362" y="150"/><path d="M286 160a76 72 0 0 1 152 0q-13-13-25.300 0-13-13-25.300 0-13-13-25.400 0-13-13-25.300 0-13-13-25.300 0-13-13-25.400 0z" fill="#2fd0bd"/>
+  <use href="#u" x="146" y="348"/><path d="M70 358a76 72 0 0 1 152 0q-13-13-25.300 0-13-13-25.300 0-13-13-25.400 0-13-13-25.300 0-13-13-25.300 0-13-13-25.400 0z" fill="#ffc021"/>
+  <text x="362" y="432" font-family="Arial, sans-serif" font-size="180" font-weight="700" fill="#fff" text-anchor="middle">?</text>
+</svg>

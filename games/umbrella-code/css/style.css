@@ -1,0 +1,33 @@
+#stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#stage.wide { flex-direction: row; gap: 34px; }
+#board { display: grid; gap: 4px; width: var(--wide); margin: 0; padding: 0; list-style: none; }
+#board li {
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--s)) 1fr;
+  align-items: center;
+  height: calc(var(--s) + 4px);
+  padding: 0 6px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel) 55%, transparent);
+}
+#board li.now { background: var(--panel); box-shadow: inset 0 0 0 2.5px var(--ink); }
+#board li.later { opacity: .55; }
+#board li.code { background: var(--panel); box-shadow: inset 0 0 0 3px var(--accent); }
+.spot { display: grid; place-items: center; width: var(--s); height: var(--s); border-radius: 50%; }
+.spot::before { content: ''; grid-area: 1 / 1; width: 34%; height: 34%; border-radius: 50%; background: var(--line); }
+.spot.full::before { display: none; }
+.spot.next::before { box-shadow: 0 0 0 4px var(--accent); }
+.spot svg, #palette svg { width: 88%; height: 88%; stroke: none; }
+.spot svg { animation: put .16s ease-out; }
+@keyframes put { from { transform: scale(.6); opacity: 0; } }
+.signs { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; padding-left: 4px; }
+.signs svg { width: calc(var(--s) * .5); height: calc(var(--s) * .5); stroke: none; animation: put .25s backwards; animation-delay: calc(var(--k) * 90ms); }
+#palette { display: flex; justify-content: center; gap: 4px; width: 100%; max-width: 460px; }
+#palette button { display: grid; place-items: center; flex: 1; max-width: 62px; height: 58px; border-radius: 14px; background: var(--panel); }
+#palette button:active { transform: scale(.94); }
+#palette button:disabled { opacity: .3; }
+.wide #palette { display: grid; grid-template-columns: repeat(2, 62px); width: auto; }
+#check.ready { background: var(--ink); color: var(--bg); }
+@media (hover: hover) { #check.ready:hover:enabled { background: var(--ink); } }
+li.won .spot svg { animation: hop .6s calc(var(--k) * 90ms) ease-in-out; }
+@keyframes hop { 40% { transform: translateY(-35%) rotate(8deg); } }

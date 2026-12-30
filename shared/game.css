@@ -107,7 +107,8 @@ header {
 }
 
 h1 { margin: 0; font-size: 2.1rem; line-height: 1; font-weight: 800; letter-spacing: -.03em; }
-#level { min-height: 44px; font-weight: 800; letter-spacing: inherit; text-align: left; }
+@media (max-width: 350px) { h1 { font-size: 1.75rem; } }
+#level { min-height: 44px; white-space: nowrap; font-weight: 800; letter-spacing: inherit; text-align: left; }
 #level::after {
   content: '';
   display: inline-block;

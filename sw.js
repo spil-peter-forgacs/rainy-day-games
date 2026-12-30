@@ -134,6 +134,18 @@ const FILES = [
   'games/lanterns/js/logic.js',
   'games/lanterns/js/main.js',
   'games/lanterns/icons/icon.svg',
+
+  'games/umbrella-code/index.html',
+  'games/umbrella-code/css/style.css',
+  'games/umbrella-code/js/logic.js',
+  'games/umbrella-code/js/main.js',
+  'games/umbrella-code/icons/icon.svg',
+
+  'games/drip-drop/index.html',
+  'games/drip-drop/css/style.css',
+  'games/drip-drop/js/logic.js',
+  'games/drip-drop/js/main.js',
+  'games/drip-drop/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {
