@@ -47,6 +47,13 @@ const FILES = [
   'games/rain-pipes/js/render.js',
   'games/rain-pipes/js/main.js',
   'games/rain-pipes/icons/icon.svg',
+
+  'games/sun-shower/index.html',
+  'games/sun-shower/css/style.css',
+  'games/sun-shower/js/logic.js',
+  'games/sun-shower/js/render.js',
+  'games/sun-shower/js/main.js',
+  'games/sun-shower/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {
