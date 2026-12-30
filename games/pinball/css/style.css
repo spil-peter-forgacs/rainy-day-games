@@ -1,0 +1,3 @@
+/* The canvas shows the table. Touches anywhere below the header work the flippers. */
+#app { touch-action: none; }
+#tools button { touch-action: manipulation; }

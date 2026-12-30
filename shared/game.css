@@ -231,6 +231,8 @@ h2 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
+#level-grid.named { grid-template-columns: 1fr; }
+#level-grid.named button { display: flex; justify-content: space-between; align-items: center; padding: 0 16px; }
 #level-grid small { font-size: .8rem; font-weight: 600; color: inherit; }
 #level-grid .solved { background: var(--line); }
 #level-grid [aria-current] { background: var(--ink); border-color: var(--ink); color: var(--bg); }

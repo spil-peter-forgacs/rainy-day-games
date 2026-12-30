@@ -89,6 +89,10 @@
     },
     /** A soft horn in the distance. */
     toot() { if (ready()) for (const f of [311, 370]) tone(f, 0, 0.28, 0.04, { type: 'triangle', to: f * 0.98 }); },
+    /** Small knocks for pinball. */
+    tick() { if (ready()) tone(900, 0, 0.03, 0.025, { to: 600 }); },
+    flip() { if (ready()) tone(150, 0, 0.05, 0.14, { type: 'triangle', to: 90 }); },
+    whoosh() { if (ready()) tone(180, 0, 0.28, 0.1, { type: 'triangle', to: 620 }); },
     cork() { if (ready()) { tone(300, 0.18, 0.08, 0.25, { to: 760 }); tone(784, 0.27, 0.3, 0.07); } },
     win() { if (ready()) [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.5, 0.1, { type: 'triangle' })); },
   };

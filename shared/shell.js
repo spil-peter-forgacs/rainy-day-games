@@ -4,6 +4,7 @@
  *
  * createShell({ store, unit: ['tap', 'taps'], done: 'Cleared in', onLevel })
  * Fewer is better, unless `higher` is set. `settings` adds switches with their start values.
+ * `names` replaces the endless levels by a few named ones that are all open.
  * With `timed` the shell runs a clock and the score is the time; a star means: without hints.
  *
  * Games without levels can use wirePage() alone: settings, dialogs and offline support.
@@ -46,7 +47,7 @@
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(options.store)) || {}; } catch (e) { /* private mode */ }
     const progress = {
-      unlocked: saved.unlocked || 1,
+      unlocked: options.names ? options.names.length : saved.unlocked || 1,
       scores: saved.scores || {}, // level -> [{ moves, at }], best first
       target: saved.target || {}, // level -> shortest solution the computer knows
       settings: Object.assign({ sound: true, vibration: true, symbols: false }, options.settings, saved.settings),
@@ -56,6 +57,9 @@
     let moves = 0;
     let message = '';
     let stopped = false;
+
+    const nameOf = (n) => (options.names ? options.names[n - 1] : `Level ${n}`);
+    const after = (n) => (options.names ? (n % options.names.length) + 1 : n + 1);
 
     /** Whether one result is better than another. */
     const beats = (a, b) => (options.higher ? a > b : a < b);
@@ -72,7 +76,7 @@
 
     function render() {
       const best = bestOf(level);
-      $('level').textContent = `Level ${level}`;
+      $('level').textContent = nameOf(level);
       $('status').textContent = (options.timed && message ? `${count(moves)}  ${message}` : message) || count(moves) + (best ? `, ${options.timed ? count(best) : best} to beat` : '');
       $('status').classList.toggle('strong', !!message);
     }
@@ -95,7 +99,7 @@
       const list = (progress.scores[level] || []).concat(score).sort((a, b) => (options.higher ? b.moves - a.moves : a.moves - b.moves)).slice(0, TOP);
       progress.scores[level] = list;
       if (target) progress.target[level] = target;
-      progress.unlocked = Math.max(progress.unlocked, level + 1);
+      if (!options.names) progress.unlocked = Math.max(progress.unlocked, level + 1);
 
       const parts = [];
       if (old && beats(moves, old)) parts.push(`New best! You beat your ${old}.`);
@@ -118,7 +122,7 @@
         row.classList.toggle('now', s === score);
         return row;
       }));
-      $('next').textContent = `Play level ${level + 1}`;
+      $('next').textContent = options.names ? `Play ${nameOf(after(level))}` : `Play level ${level + 1}`;
       message = '';
       render();
       save();
@@ -142,13 +146,14 @@
     }
 
     function openLevels() {
-      const shown = Math.max(30, Math.ceil((progress.unlocked + 5) / 5) * 5);
+      const shown = options.names ? options.names.length : Math.max(30, Math.ceil((progress.unlocked + 5) / 5) * 5);
+      $('level-grid').classList.toggle('named', !!options.names);
       $('level-grid').replaceChildren(...Array.from({ length: shown }, (_, k) => {
         const n = k + 1;
         const button = document.createElement('button');
         const best = bestOf(n);
         button.type = 'button';
-        button.textContent = n;
+        button.textContent = options.names ? nameOf(n) : n;
         if (best) {
           const small = document.createElement('small');
           small.textContent = hasStar(n) ? `★ ${best}` : best;
@@ -157,7 +162,7 @@
         button.disabled = n > progress.unlocked;
         button.classList.toggle('solved', !!best);
         if (n === level) button.setAttribute('aria-current', 'true');
-        button.setAttribute('aria-label', `Level ${n}${best ? `, best ${count(best)}` : button.disabled ? ', locked' : ''}`);
+        button.setAttribute('aria-label', `${nameOf(n)}${best ? `, best ${count(best)}` : button.disabled ? ', locked' : ''}`);
         button.addEventListener('click', () => {
           $('levels').close();
           if (n !== level || !$('done').hidden) options.onLevel(n);
@@ -175,7 +180,7 @@
     }
 
     $('level').addEventListener('click', openLevels);
-    $('next').addEventListener('click', () => options.onLevel(level + 1));
+    $('next').addEventListener('click', () => options.onLevel(after(level)));
     $('again').addEventListener('click', () => options.onLevel(level));
     const page = root.wirePage(progress.settings, () => { applySettings(); save(); });
     const announce = page.announce;

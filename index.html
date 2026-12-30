@@ -17,6 +17,9 @@
 <body>
   <main>
     <h1>Rainy Day Games</h1>
+    <div id="order" role="group" aria-label="Order">
+      <button type="button" value="kind">By kind</button><button type="button" value="new">Newest first</button>
+    </div>
     <div id="games"></div>
     <noscript>These games need JavaScript.</noscript>
   </main>
@@ -24,16 +27,28 @@
   <script>
     (function () {
       const RECENT = 'rainy-day-games-recent'; // ids, last played first
+      const KNOWN = 'rainy-day-games-known'; // games that don't need a "new" sign
+      const ORDER = 'rainy-day-games-order'; // 'kind' or 'new'
       const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
       const make = (tag, props, ...children) => { const el = Object.assign(document.createElement(tag), props); el.append(...children); return el; };
+
+      const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ } };
+      const { GAMES, GROUPS } = window;
+
+      /** Opened before, from this menu or any other way: then there is something saved. */
+      const isOpened = (game) => (read(RECENT) || []).includes(game.id) || !!read(`${game.id}-v1`);
+      // For somebody who has never been here everything is new, so nothing gets a sign yet.
+      if (!read(KNOWN)) write(KNOWN, GAMES.some(isOpened) ? [] : GAMES.map((game) => game.id));
+      const isNew = (game) => !(read(KNOWN) || []).includes(game.id) && !isOpened(game);
 
       function link(game, about) {
         const el = make('a', { href: `games/${game.id}/index.html` }, // the full file name also works straight from a folder
           make('img', { src: `games/${game.id}/icons/icon.svg`, alt: '' }),
           make('span', {}, make('strong', { textContent: game.name }), make('small', { textContent: about })));
+        if (isNew(game)) el.append(make('b', { textContent: 'New' }));
         el.addEventListener('click', () => {
           const recent = [game.id].concat((read(RECENT) || []).filter((id) => id !== game.id));
-          try { localStorage.setItem(RECENT, JSON.stringify(recent)); } catch (e) { /* private mode */ }
+          write(RECENT, recent);
         });
         return el;
       }
@@ -43,10 +58,12 @@
       }
 
       function show() {
-        const { GAMES, GROUPS } = window;
         const last = GAMES.find((game) => game.id === (read(RECENT) || [])[0]);
-        const sections = Object.entries(GROUPS).map(([group, title]) => section(title, 'tiles',
-          GAMES.filter((game) => game.group === group).map((game) => link(game, game.about))));
+        const tiles = (title, games) => section(title, 'tiles', games.map((game) => link(game, game.about)));
+        const byAge = read(ORDER) === 'new';
+        const sections = byAge ? [tiles('Newest first', GAMES.slice().reverse())]
+          : Object.entries(GROUPS).map(([group, title]) => tiles(title, GAMES.filter((game) => game.group === group)));
+        for (const button of document.querySelectorAll('#order button')) button.setAttribute('aria-pressed', String((button.value === 'new') === byAge));
         if (last) {
           const saved = read(`${last.id}-v1`) || {};
           const level = (saved.current && saved.current.level) || saved.unlocked;
@@ -55,6 +72,7 @@
         document.getElementById('games').replaceChildren(...sections);
       }
 
+      for (const button of document.querySelectorAll('#order button')) button.addEventListener('click', () => { write(ORDER, button.value); show(); });
       show();
       window.addEventListener('pageshow', (e) => { if (e.persisted) show(); }); // back from a game
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -114,6 +114,13 @@ const FILES = [
   'games/night-train/js/render.js',
   'games/night-train/js/main.js',
   'games/night-train/icons/icon.svg',
+
+  'games/pinball/index.html',
+  'games/pinball/css/style.css',
+  'games/pinball/js/logic.js',
+  'games/pinball/js/render.js',
+  'games/pinball/js/main.js',
+  'games/pinball/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {

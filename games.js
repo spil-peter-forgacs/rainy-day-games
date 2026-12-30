@@ -1,4 +1,4 @@
-/* The menu shows these games by group, in this order. `id` is the folder name under games/. */
+/* The menu shows these games by group, oldest first: add new ones at the end. `id` is the folder name under games/. */
 window.GROUPS = {
   puzzle: 'Easy going',
   logic: 'Quiet thinking',
@@ -22,4 +22,5 @@ window.GAMES = [
   { id: 'rain-chain', group: 'puzzle', name: 'Rain Chain', about: 'Link the drops, fill the jars' },
   { id: 'mahjong', group: 'cards', name: 'Mahjong', about: 'Clear the table two by two' },
   { id: 'night-train', group: 'balls', name: 'Night Train', about: 'Set the points, bring trains home' },
+  { id: 'pinball', group: 'balls', name: 'Pinball', about: 'Three rainy tables' },
 ];
