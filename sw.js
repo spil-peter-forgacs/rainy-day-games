@@ -153,6 +153,13 @@ const FILES = [
   'games/lettuce-watch/js/render.js',
   'games/lettuce-watch/js/main.js',
   'games/lettuce-watch/icons/icon.svg',
+
+  'games/marble-run/index.html',
+  'games/marble-run/css/style.css',
+  'games/marble-run/js/logic.js',
+  'games/marble-run/js/render.js',
+  'games/marble-run/js/main.js',
+  'games/marble-run/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {

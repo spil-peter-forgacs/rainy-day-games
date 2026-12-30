@@ -1,0 +1,5 @@
+/* The canvas shows the board; this button on top of it takes taps and keys. */
+#stage { position: relative; }
+#board { position: absolute; inset: 0; z-index: 2; width: 100%; border-radius: 14px; touch-action: manipulation; }
+#go:enabled { background: var(--ink); color: var(--bg); }
+@media (hover: hover) { #go:hover:enabled { background: var(--ink) !important; } }
