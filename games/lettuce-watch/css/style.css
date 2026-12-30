@@ -1,0 +1,38 @@
+/* The canvas shows the garden in the place that #stage keeps free. */
+#app { grid-template: auto auto 1fr auto / minmax(0, 1fr); touch-action: none; }
+#stage { margin: 8px 0; }
+#bar { display: flex; align-items: center; gap: 2px; width: 100%; max-width: 560px; padding-left: 4px; margin: 4px auto 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+#bar span { display: flex; align-items: center; gap: 4px; margin-right: 8px; white-space: nowrap; }
+#bar span svg { width: 24px; height: 24px; stroke: none; }
+#wave { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); font-weight: 600; }
+#wave i { font-style: normal; }
+@media (max-width: 350px) { #wave i { display: none; } }
+#bar button { display: grid; place-items: center; min-width: 46px; height: 46px; border-radius: 14px; }
+#bar #go { min-width: 72px; background: var(--ink); color: var(--bg); font-size: 1.1rem; font-weight: 800; }
+#bar #go[aria-pressed=true] { background: var(--accent); }
+#bar button:disabled { opacity: .35; }
+
+footer { max-width: 560px; min-height: 84px; }
+#tools button { height: 84px; gap: 0; background: var(--panel); }
+#tools button canvas { width: 44px; height: 44px; stroke: none; }
+#tools { grid-auto-columns: minmax(0, 1fr); }
+#tools button b { font-weight: 700; }
+#tools button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+#tools button.poor { opacity: .45; }
+#chosen { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; }
+#chosen button { min-height: 84px; padding: 8px 12px; border-radius: 16px; background: var(--panel); font-weight: 700; line-height: 1.2; }
+#chosen #train { background: var(--ink); color: var(--bg); }
+#chosen button:disabled { opacity: .45; }
+#chosen small { color: inherit; opacity: .85; }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  #app { grid-template: auto 1fr / 150px 1fr auto; }
+  header { grid-area: 1 / 1; }
+  #bar { grid-area: 2 / 1; flex-wrap: wrap; align-content: end; margin: 0; }
+  #wave { flex: 1 0 100%; }
+  #stage { grid-area: 1 / 2 / 3 / 3; margin: 0; }
+  footer { grid-area: 1 / 3 / 3 / 4; min-height: 0; }
+  #tools { grid-auto-columns: 78px; }
+  #chosen { grid-template-columns: 110px; }
+  #tools button, #chosen button { height: 78px; min-height: 0; }
+}

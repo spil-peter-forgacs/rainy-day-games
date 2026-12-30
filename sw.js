@@ -146,6 +146,13 @@ const FILES = [
   'games/drip-drop/js/logic.js',
   'games/drip-drop/js/main.js',
   'games/drip-drop/icons/icon.svg',
+
+  'games/lettuce-watch/index.html',
+  'games/lettuce-watch/css/style.css',
+  'games/lettuce-watch/js/logic.js',
+  'games/lettuce-watch/js/render.js',
+  'games/lettuce-watch/js/main.js',
+  'games/lettuce-watch/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {

@@ -27,4 +27,5 @@ window.GAMES = [
   { id: 'lanterns', group: 'logic', name: 'Lanterns', about: 'Light up the whole house' },
   { id: 'umbrella-code', group: 'logic', name: 'Umbrella Code', about: 'Crack the secret order' },
   { id: 'drip-drop', group: 'balls', name: 'Drip Drop', about: 'Repeat the melody of the rain' },
+  { id: 'lettuce-watch', group: 'balls', name: 'Lettuce Watch', about: 'Frogs against hungry snails' },
 ];
