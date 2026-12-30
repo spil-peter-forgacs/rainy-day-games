@@ -29,4 +29,5 @@ window.GAMES = [
   { id: 'drip-drop', group: 'balls', name: 'Drip Drop', about: 'Repeat the melody of the rain' },
   { id: 'lettuce-watch', group: 'balls', name: 'Lettuce Watch', about: 'Frogs against hungry snails' },
   { id: 'marble-run', group: 'puzzle', name: 'Marble Run', about: 'Set the ramps, let them roll' },
+  { id: 'table-tennis', group: 'balls', name: 'Table Tennis', about: 'Beat the snail, duck, frog and fox' },
 ];

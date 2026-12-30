@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Table Tennis</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Table tennis against four animals, from a slow snail to a clever fox.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="canvas" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose an opponent">Snail</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage" role="img" aria-label="Table"></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg>Pause</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Play against</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="0" y="0" width="132" height="72" rx="10" fill="#2a709b"/><path d="M0 34H132" fill="none" stroke="#fff" stroke-width="2"/><rect x="63.5" y="56" width="5" height="11" rx="2" fill="#a0714a"/><circle cx="66" cy="50" r="9" fill="#e23b3f"/><path d="M50 54L34 54M39.8 58L34 54L39.8 50" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M82 54L98 54M92.2 50L98 54L92.2 58" fill="none" stroke="#fff" stroke-width="3.5"/><circle cx="74" cy="20" r="5" fill="#fff"/></svg><p>Slide your finger to move your bat. Be where the ball comes, and it goes back by itself.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="0" y="0" width="132" height="72" rx="10" fill="#2a709b"/><path d="M0 34H132" fill="none" stroke="#fff" stroke-width="2"/><rect x="55.5" y="58" width="5" height="11" rx="2" fill="#a0714a"/><circle cx="58" cy="52" r="9" fill="#e23b3f"/><circle cx="65" cy="42" r="5" fill="#fff"/><path d="M70 36L96 14M89 14.7L96 14L94.1 20.7" fill="none" stroke="#ffd034" stroke-width="3.5"/></svg><p>Hit it with the side of the bat, or while moving sideways, to send the ball that way.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="0" y="0" width="132" height="72" rx="10" fill="#2a709b"/><path d="M0 34H132" fill="none" stroke="#fff" stroke-width="2"/><rect x="63.5" y="56" width="5" height="11" rx="2" fill="#a0714a"/><circle cx="66" cy="50" r="9" fill="#e23b3f"/><path d="M66 36L66 8M62 13.8L66 8L70 13.8" fill="none" stroke="#ffd034" stroke-width="3.5"/><path d="M56 44v-10M76 44v-10" fill="none" stroke="#ffd034" stroke-width="3"/></svg><p>Swipe up as you hit for a fast smash. Too wild, and the ball flies off the table.</p></li>
+      </ol>
+      <p class="note">Eleven points win, with at least two more than the other. Each animal has its own style.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+/* The canvas shows the table. Sliding anywhere below the header moves the bat. */
+#app { touch-action: none; }
+#tools button { touch-action: manipulation; }

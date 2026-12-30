@@ -160,6 +160,13 @@ const FILES = [
   'games/marble-run/js/render.js',
   'games/marble-run/js/main.js',
   'games/marble-run/icons/icon.svg',
+
+  'games/table-tennis/index.html',
+  'games/table-tennis/css/style.css',
+  'games/table-tennis/js/logic.js',
+  'games/table-tennis/js/render.js',
+  'games/table-tennis/js/main.js',
+  'games/table-tennis/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {
