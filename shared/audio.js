@@ -80,6 +80,13 @@
         tone(f, at, 0.07, 0.05, { to: f * 1.6 });
       }
     },
+    /** Steam whistle, two short and one long. */
+    whistle() {
+      if (!ready()) return;
+      for (const [at, length] of [[0, 0.16], [0.26, 0.16], [0.52, 0.6]]) {
+        for (const f of [622, 740, 932]) tone(f, at, length, 0.05, { type: 'triangle', to: f * 1.01 });
+      }
+    },
     cork() { if (ready()) { tone(300, 0.18, 0.08, 0.25, { to: 760 }); tone(784, 0.27, 0.3, 0.07); } },
     win() { if (ready()) [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.5, 0.1, { type: 'triangle' })); },
   };

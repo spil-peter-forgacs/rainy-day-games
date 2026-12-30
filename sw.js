@@ -60,6 +60,13 @@ const FILES = [
   'games/mossy-stones/js/logic.js',
   'games/mossy-stones/js/main.js',
   'games/mossy-stones/icons/icon.svg',
+
+  'games/rainy-rails/index.html',
+  'games/rainy-rails/css/style.css',
+  'games/rainy-rails/js/logic.js',
+  'games/rainy-rails/js/render.js',
+  'games/rainy-rails/js/main.js',
+  'games/rainy-rails/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {
