@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rain Chain Deluxe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A mobile-friendly chain game with boxes, ice, nuts, moss, rockets, bombs and five animal helpers.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="canvas" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"><button type="button" id="board" aria-label="Raindrops"></button></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg>Undo</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><path d="M20 52L44 30L68 30L92 48" fill="none" stroke="var(--ink)" stroke-width="7"/><g transform="translate(20 52)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#2fd0bd"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><g transform="translate(44 30)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#2fd0bd"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><g transform="translate(68 30)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#2fd0bd"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><g transform="translate(92 48)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#2fd0bd"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><g transform="translate(112 24)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#e23b3f"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g></svg><p>Draw a line through three or more touching drops of one colour, also diagonally.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><g transform="translate(24 28) scale(1.25)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#2fd0bd"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><path d="M15 31l5-5v3h8v-3l5 5-5 5v-3h-8v3z" fill="#fff"/><g transform="translate(66 28) scale(1.25)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#e23b3f"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><path d="M66 24L67.9 28.5L72.7 28.8L69 32L70.1 36.7L66 34.1L61.9 36.7L63 32L59.3 28.8L64.1 28.5z" fill="#fff"/><g transform="translate(108 28) scale(1.25)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#8a3fd6"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><circle cx="108" cy="31" r="3.5" fill="#fff"/><path d="M113.5 31L116 31" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M111.9 34.9L113.7 36.7" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M108 36.5L108 39" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M104.1 34.9L102.3 36.7" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M102.5 31L100 31" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M104.1 27.1L102.3 25.3" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M108 25.5L108 23" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M111.9 27.1L113.7 25.3" fill="none" stroke="#fff" stroke-width="1.6"/><text x="24" y="62" font-size="13" fill="var(--ink)" font-weight="800" text-anchor="middle">6</text><text x="66" y="62" font-size="13" fill="var(--ink)" font-weight="800" text-anchor="middle">8</text><text x="108" y="62" font-size="13" fill="var(--ink)" font-weight="800" text-anchor="middle">10</text></svg><p>Long chains leave a present: a rocket, a bomb or a sun. Put it in a later chain to set it off.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="6" y="26" width="20" height="20" rx="3" fill="#cf9d62" stroke="#a87440" stroke-width="2"/><path d="M7 33h18M7 40h18" fill="none" stroke="#b98a52" stroke-width="1.5"/><g transform="translate(48 36) scale(0.8)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#ffd034"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><rect x="37" y="25" width="22" height="22" rx="4" fill="rgba(190,230,250,.55)" stroke="#6fb2d6" stroke-width="2"/><ellipse cx="82" cy="37" rx="7" ry="8.5" fill="#c98b45"/><path d="M73.5 34a8.5 8 0 0 1 17 0z" fill="#7b5330"/><circle cx="121" cy="36" r="4" fill="#5a9a40"/><circle cx="118.4" cy="41.5" r="4" fill="#5a9a40"/><circle cx="112.4" cy="42.8" r="4" fill="#5a9a40"/><circle cx="107.7" cy="39" r="4" fill="#5a9a40"/><circle cx="107.7" cy="32.9" r="4" fill="#5a9a40"/><circle cx="112.5" cy="29.2" r="4" fill="#5a9a40"/><circle cx="118.4" cy="30.6" r="4" fill="#5a9a40"/><circle cx="114" cy="36" r="8" fill="#6fae4a"/><circle cx="111" cy="35" r="2.2" fill="#fff"/><circle cx="117" cy="35" r="2.2" fill="#fff"/><circle cx="111" cy="35" r="1.1" fill="#12323b"/><circle cx="117" cy="35" r="1.1" fill="#12323b"/></svg><p>Boxes, ice and moss break when you chain right beside them. Nuts have to reach the bottom.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><circle cx="66" cy="36" r="22" fill="#2fd0bd"/><circle cx="66" cy="36" r="19" fill="var(--line)"/><g transform="translate(66 36) scale(1.35)"><circle cx="-5" cy="-5" r="4" fill="#5aa83a"/><circle cx="5" cy="-5" r="4" fill="#5aa83a"/><ellipse cx="0" cy="2" rx="10" ry="7.5" fill="#5aa83a"/><circle cx="-5" cy="-5" r="2.6" fill="#fff"/><circle cx="5" cy="-5" r="2.6" fill="#fff"/><circle cx="-5" cy="-5" r="1.4" fill="#12323b"/><circle cx="5" cy="-5" r="1.4" fill="#12323b"/><path d="M-5 3q5 4 10 0" fill="none" stroke="#12323b" stroke-width="1.5"/></g><g transform="translate(18 24) scale(0.8)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#2fd0bd"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><g transform="translate(24 48) scale(0.8)"><path d="M0-11C1.7-7 9-2 9 3A9 8 0 0 1-9 3C-9-2-1.7-7 0-11z" fill="#2fd0bd"/><ellipse cx="-4.5" cy="2" rx="1.3" ry="3" fill="#fff" fill-opacity=".6" transform="rotate(26 -4.5 2)"/></g><path d="M34 36L42 36M36.2 32L42 36L36.2 40" fill="none" stroke="var(--accent)" stroke-width="3.5"/><circle cx="100" cy="46" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="100" cy="46" r="3.5" fill="var(--accent)"/></svg><p>Drops of its colour wake an animal. Then tap it for a free trick.</p></li>
+      </ol>
+      <p class="note">Moss grows whenever a chain leaves all of it alone. Tap a sleeping animal to read what it can do.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+      <label><span>Symbols on colours<small>Tells colours apart by shape</small></span><input type="checkbox" role="switch" id="set-symbols"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

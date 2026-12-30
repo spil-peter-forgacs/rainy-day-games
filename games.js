@@ -33,4 +33,5 @@ window.GAMES = [
   { id: 'table-tennis', group: 'balls', name: 'Table Tennis', about: 'Beat the snail, duck, frog and fox', like: 'ping pong balls sport', names: true },
   { id: 'stained-glass', group: 'cards', name: 'Stained Glass', about: 'Fit the panes, clear the cracked ones', like: 'passage ishido tiles' },
   { id: 'wizard-beads', group: 'balls', name: 'Wizard Beads', about: 'Swap the bead in your hand with one in the dragon and set it free', like: 'dynasty zuma marbles wizard dragon' },
+  { id: 'rain-chain-deluxe', group: 'puzzle', name: 'Rain Chain Deluxe', about: 'Chain drops, wake the animals, set off rockets', like: 'best fiends match link boxes ice bombs frog duck' },
 ];

@@ -207,6 +207,14 @@ const FILES = [
   'games/wizard-beads/js/main.js',
   'games/wizard-beads/icons/icon.svg',
   'games/wizard-beads/icons/picture.webp',
+
+  'games/rain-chain-deluxe/index.html',
+  'games/rain-chain-deluxe/css/style.css',
+  'games/rain-chain-deluxe/js/logic.js',
+  'games/rain-chain-deluxe/js/render.js',
+  'games/rain-chain-deluxe/js/main.js',
+  'games/rain-chain-deluxe/icons/icon.svg',
+  'games/rain-chain-deluxe/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
