@@ -6,4 +6,5 @@ window.GAMES = [
   { id: 'montana', name: 'Montana', about: 'Solitaire: put every suit in order' },
   { id: 'rain-pipes', name: 'Rain Pipes', about: 'Turn the pipes, water the flowers' },
   { id: 'sun-shower', name: 'Sun Shower', about: 'Pop the cloud, let the sun out' },
+  { id: 'mossy-stones', name: 'Mossy Stones', about: 'Match stones, grow a garden' },
 ];

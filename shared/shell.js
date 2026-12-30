@@ -2,7 +2,8 @@
  * What every level-based game needs around the game itself: saved progress, top scores,
  * status line, level list, settings and the result panel. The game owns the board.
  *
- * createShell({ store, unit: ['tap', 'taps'], done: 'Cleared', onLevel })
+ * createShell({ store, unit: ['tap', 'taps'], done: 'Cleared in', onLevel })
+ * Fewer is better, unless `higher` is set. `settings` adds switches with their start values.
  *
  * Games without levels can use wirePage() alone: settings, dialogs and offline support.
  */
@@ -46,16 +47,19 @@
       unlocked: saved.unlocked || 1,
       scores: saved.scores || {}, // level -> [{ moves, at }], best first
       target: saved.target || {}, // level -> shortest solution the computer knows
-      settings: Object.assign({ sound: true, vibration: true, symbols: false }, saved.settings),
+      settings: Object.assign({ sound: true, vibration: true, symbols: false }, options.settings, saved.settings),
     };
     let current = saved.current || null;
     let level = 1;
     let moves = 0;
     let message = '';
 
+    /** Whether one result is better than another. */
+    const beats = (a, b) => (options.higher ? a > b : a < b);
     const count = (n) => `${n} ${options.unit[n === 1 ? 0 : 1]}`;
     const bestOf = (n) => (progress.scores[n] ? progress.scores[n][0].moves : 0);
-    const hasStar = (n) => !!bestOf(n) && !progress.scores[n][0].note && bestOf(n) <= progress.target[n];
+    const hasStar = (n) => !!bestOf(n) && !progress.scores[n][0].note && !!progress.target[n]
+      && !beats(progress.target[n], bestOf(n));
 
     function save(state) {
       if (state) current = state;
@@ -83,27 +87,27 @@
       const old = bestOf(level);
       const score = { moves, at: Date.now() };
       if (note) score.note = note;
-      const list = (progress.scores[level] || []).concat(score).sort((a, b) => a.moves - b.moves).slice(0, TOP);
+      const list = (progress.scores[level] || []).concat(score).sort((a, b) => (options.higher ? b.moves - a.moves : a.moves - b.moves)).slice(0, TOP);
       progress.scores[level] = list;
       progress.target[level] = target;
       progress.unlocked = Math.max(progress.unlocked, level + 1);
 
       const parts = [];
-      if (old && moves < old) parts.push(`New best! You beat your ${old}.`);
+      if (old && beats(moves, old)) parts.push(`New best! You beat your ${old}.`);
       else if (old && moves === old) parts.push('Same as your best.');
       else if (old) parts.push(`Your best is ${old}.`);
       if (note) parts.push(`With ${note}. It can be done in ${target} without.`);
-      else if (moves > target) parts.push(`It can be done in ${target}.`);
+      else if (beats(target, moves)) parts.push(options.higher ? `The computer got ${target}.` : `It can be done in ${target}.`);
       else if (exact) parts.push('Perfect: it can’t be done in fewer.');
-      else if (moves === target) parts.push('As short as the computer’s best.');
-      else parts.push(`You beat the computer, which needed ${target}!`);
+      else if (moves === target) parts.push(`As ${options.higher ? 'good' : 'short'} as the computer’s best.`);
+      else parts.push(`You beat the computer, which ${options.higher ? 'got' : 'needed'} ${target}!`);
 
-      $('result').textContent = `${options.done} in ${count(moves)}`;
+      $('result').textContent = `${options.done} ${count(moves)}`;
       $('target').textContent = parts.join(' ');
       $('scores').replaceChildren(...list.map((s) => {
         const row = document.createElement('li');
         const day = new Date(s.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-        row.append(span(count(s.moves)), span(s.note || (s.moves <= target ? '★' : '')), span(s === score ? 'now' : day));
+        row.append(span(count(s.moves)), span(s.note || (beats(target, s.moves) ? '' : '★')), span(s === score ? 'now' : day));
         row.classList.toggle('now', s === score);
         return row;
       }));

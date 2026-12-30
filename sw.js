@@ -54,6 +54,12 @@ const FILES = [
   'games/sun-shower/js/render.js',
   'games/sun-shower/js/main.js',
   'games/sun-shower/icons/icon.svg',
+
+  'games/mossy-stones/index.html',
+  'games/mossy-stones/css/style.css',
+  'games/mossy-stones/js/logic.js',
+  'games/mossy-stones/js/main.js',
+  'games/mossy-stones/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {

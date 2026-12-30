@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Mossy Stones</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Lay stones side by side by colour and symbol, and let the garden grow.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <svg id="shapes" aria-hidden="true">
+    <symbol id="sign-0" viewBox="0 0 24 24"><path d="M12 2.500c3.600 5 6.500 8 6.500 11.900a6.500 6.500 0 0 1-13 0C5.500 10.500 8.400 7.500 12 2.500z"/></symbol>
+    <symbol id="sign-1" viewBox="0 0 24 24"><path d="M3.500 20.500C2 10 8.500 3 21 3c.5 12.500-7 18.500-15 15.500L3.500 20.500z"/></symbol>
+    <symbol id="sign-2" viewBox="0 0 24 24"><path d="M12 2l2 3.600L17.700 4l-.3 4 4.100.600L19 12l2.500 3.400-4.100.600.3 4-3.700-1.600L12 22l-2-3.600L6.300 20l.3-4-4.100-.6L5 12 2.500 8.600 6.600 8l-.3-4L10 5.600z"/></symbol>
+    <symbol id="sign-3" viewBox="0 0 24 24"><path d="M20 15.200A9 9 0 1 1 9.200 3.700a7.200 7.200 0 0 0 10.800 11.500z"/></symbol>
+    <symbol id="sign-4" viewBox="0 0 24 24"><path d="M7 19a4.600 4.600 0 0 1-.7-9.100 6 6 0 0 1 11.500-.4A4.800 4.800 0 0 1 17.500 19z"/></symbol>
+    <symbol id="sign-5" viewBox="0 0 24 24"><path d="M12 21C5 15 2.500 11.500 2.500 8 2.500 5.200 4.600 3.300 7 3.300c2.200 0 4 1.200 5 3.200 1-2 2.800-3.200 5-3.200 2.400 0 4.500 1.900 4.500 4.700 0 3.500-2.500 7-9.500 13z"/></symbol>
+  </svg>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage">
+      <div id="tray">
+        <div id="hand"></div>
+        <p id="left"></p>
+      </div>
+      <div id="board" role="grid" aria-label="Garden"></div>
+    </div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg>Undo</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+      <label><span>Show where a stone fits</span><input type="checkbox" role="switch" id="set-guides"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

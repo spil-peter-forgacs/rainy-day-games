@@ -1,0 +1,108 @@
+:root { --ground: #f6faf9; --moss1: #d9eecb; --moss2: #b4dc9f; --moss3: #86c270; }
+@media (prefers-color-scheme: dark) {
+  :root { --ground: #18343b; --moss1: #24493c; --moss2: #2f6343; --moss3: #41834a; }
+}
+
+#shapes { position: absolute; width: 0; height: 0; }
+#stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+#stage.wide { flex-direction: row; gap: 28px; }
+#board { display: grid; grid-template-columns: repeat(var(--cols), var(--s)); gap: 3px; }
+
+/* ---------- Pouch: the stone in hand and the ones after it ---------- */
+
+#tray { display: flex; align-items: center; gap: 14px; }
+.wide #tray { flex-direction: column; }
+#hand { display: flex; align-items: center; gap: 8px; }
+.wide #hand { flex-direction: column; }
+#hand .stone { position: relative; inset: auto; flex: none; width: 34px; height: 34px; opacity: .75; }
+#hand .stone:first-child { width: 58px; height: 58px; opacity: 1; animation: arrive .25s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes arrive { from { transform: scale(.55) translateX(30px); } }
+#left { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- Garden ---------- */
+
+.cell {
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+  border-radius: calc(var(--s) * .16);
+  background: var(--ground);
+  transition: background .5s;
+}
+.cell[data-moss="2"] { background: var(--moss1); }
+.cell[data-moss="3"] { background: var(--moss2); }
+.cell[data-moss="4"] { background: var(--moss3); }
+.cell.fits::before { /* a small dent where the stone fits */
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: .5;
+}
+.cell.fits[data-count="3"]::before, .cell.fits[data-count="4"]::before { background: var(--moss3); opacity: 1; width: 36%; height: 36%; }
+.cell.hinted { box-shadow: 0 0 0 3px var(--accent); z-index: 2; }
+.cell:disabled { cursor: default; }
+
+.stone {
+  position: absolute;
+  inset: 7%;
+  display: grid;
+  place-items: center;
+  border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%;
+  box-shadow: inset 0 calc(var(--s) * -.07) 0 rgba(0, 0, 0, .16), inset 0 calc(var(--s) * .05) 0 rgba(255, 255, 255, .3);
+}
+.cell:nth-child(3n) .stone { border-radius: 54% 46% 45% 55% / 48% 54% 46% 52%; }
+.cell:nth-child(5n) .stone { border-radius: 49% 51% 57% 43% / 55% 47% 53% 45%; }
+.stone svg { width: 58%; height: 58%; fill: currentColor; stroke: none; }
+.c0 { background: #e23b3f; color: #fff; }
+.c1 { background: #ffd034; color: #12323b; }
+.c2 { background: #2b5ce0; color: #fff; }
+.c3 { background: #39b07a; color: #0c2a22; }
+.c4 { background: #8a3fd6; color: #fff; }
+.c5 { background: #fff; color: #12323b; }
+.c5 { outline: 1.5px solid var(--line); outline-offset: -1px; }
+.stone.new { animation: set .22s ease-out; }
+@keyframes set { from { transform: translateY(-35%) scale(1.25); opacity: 0; } 70% { transform: scale(.94); } }
+
+/* Four neighbours: the moss flowers. */
+.bloom { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.bloom i {
+  position: absolute;
+  width: 34%;
+  height: 34%;
+  animation: open .5s calc(var(--n) * .08s) cubic-bezier(.3, 1.6, .5, 1) backwards;
+  background:
+    radial-gradient(circle, #ffb01f 24%, transparent 26%),
+    radial-gradient(circle at 50% 18%, var(--petal) 25%, transparent 27%),
+    radial-gradient(circle at 82% 50%, var(--petal) 25%, transparent 27%),
+    radial-gradient(circle at 50% 82%, var(--petal) 25%, transparent 27%),
+    radial-gradient(circle at 18% 50%, var(--petal) 25%, transparent 27%);
+  --petal: #ff86bf;
+}
+.bloom i:nth-child(1) { --n: 0; left: -14%; top: -14%; }
+.bloom i:nth-child(2) { --n: 1; right: -14%; top: -14%; --petal: #fff; }
+.bloom i:nth-child(3) { --n: 2; right: -14%; bottom: -14%; }
+.bloom i:nth-child(4) { --n: 3; left: -14%; bottom: -14%; --petal: #fff; }
+@keyframes open { from { transform: scale(0) rotate(-90deg); } }
+
+.gain {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+  color: var(--ink);
+  font-size: calc(var(--s) * .5);
+  font-weight: 800;
+  text-shadow: 0 0 6px var(--ground), 0 0 6px var(--ground), 0 0 3px var(--ground);
+  animation: rise-off .9s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes rise-off { from { opacity: 1; } to { opacity: 0; transform: translateY(-90%); } }
+
+.ghost { opacity: 0; }
+@media (hover: hover) { .cell.fits:hover .ghost { opacity: .6; } .cell.fits:hover::before { opacity: 0; } }

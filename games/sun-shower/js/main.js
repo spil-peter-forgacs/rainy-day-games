@@ -22,7 +22,7 @@
   const shell = window.createShell({
     store: 'sun-shower-v1',
     unit: ['shot', 'shots'],
-    done: 'Sky cleared',
+    done: 'Sky cleared in',
     onLevel: (number) => startLevel(number),
     onSettings: (settings) => view.setSymbols(settings.symbols),
   });

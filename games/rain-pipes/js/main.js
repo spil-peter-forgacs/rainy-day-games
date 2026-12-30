@@ -16,7 +16,7 @@
   const shell = window.createShell({
     store: 'rain-pipes-v1',
     unit: ['tap', 'taps'],
-    done: 'All watered',
+    done: 'All watered in',
     onLevel: (number) => startLevel(number),
   });
 

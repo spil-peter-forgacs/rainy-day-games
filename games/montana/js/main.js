@@ -22,7 +22,7 @@
   const shell = window.createShell({
     store: 'montana-v1',
     unit: ['move', 'moves'],
-    done: 'Solved',
+    done: 'Solved in',
     onLevel: (level) => startLevel(level),
   });
 

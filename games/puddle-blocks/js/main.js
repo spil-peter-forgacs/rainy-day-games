@@ -19,7 +19,7 @@
   const shell = window.createShell({
     store: 'puddle-blocks-v1',
     unit: ['tap', 'taps'],
-    done: 'Cleared',
+    done: 'Cleared in',
     onLevel: (level) => startLevel(level),
     onSettings: (settings) => view.setSymbols(settings.symbols),
   });
