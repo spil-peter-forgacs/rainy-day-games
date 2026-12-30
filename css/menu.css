@@ -52,7 +52,9 @@ ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
 .card span { padding: 9px 12px 12px; line-height: 1.2; }
 strong { display: block; color: var(--ink); font-size: 1.1rem; font-weight: 700; letter-spacing: -.01em; }
 small { display: block; margin-top: 2px; font-size: .92rem; }
-b { position: absolute; top: 8px; left: 8px; padding: 3px 9px; border-radius: 10px; background: var(--accent); color: var(--bg); font-size: .85rem; font-weight: 700; line-height: 1.2; }
+/* Fixed colours: this sign lies on pictures, which are the same in light and dark mode. */
+b { position: absolute; top: 9px; left: 9px; padding: 4px 11px; border: 2.5px solid #fff; border-radius: 14px; background: #12323b; color: #ffd034; box-shadow: 0 2px 7px rgba(8, 24, 30, .5); font-size: 1rem; font-weight: 800; line-height: 1.2; }
+.icons b { top: 5px; left: 5px; padding: 2px 8px; font-size: .88rem; }
 .heart { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink); }
 .heart svg { width: 34px; height: 34px; padding: 6px; border-radius: 50%; background: var(--panel); }
 .heart[aria-pressed=true] { color: var(--accent); }

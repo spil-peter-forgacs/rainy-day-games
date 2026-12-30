@@ -382,8 +382,8 @@
       ctx.lineWidth = 0.06;
       ctx.strokeStyle = '#8fcdec';
       ctx.stroke();
-      oval(-0.2, -0.24, 0.12, 0.065, 'rgba(255,255,255,.95)', -0.7);
-      disc(0.23, 0.22, 0.045, 'rgba(255,255,255,.85)');
+      oval(-0.27, -0.27, 0.1, 0.05, 'rgba(255,255,255,.95)', -0.8);
+      disc(0.29, 0.27, 0.035, 'rgba(255,255,255,.85)');
     }
 
     function drawPuddle(layers, seed = 0) {
