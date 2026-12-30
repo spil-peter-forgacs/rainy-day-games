@@ -80,6 +80,13 @@ const FILES = [
   'games/cabbage-patrol/js/render.js',
   'games/cabbage-patrol/js/main.js',
   'games/cabbage-patrol/icons/icon.svg',
+
+  'games/duckling-march/index.html',
+  'games/duckling-march/css/style.css',
+  'games/duckling-march/js/logic.js',
+  'games/duckling-march/js/render.js',
+  'games/duckling-march/js/main.js',
+  'games/duckling-march/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {

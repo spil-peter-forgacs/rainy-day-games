@@ -1,0 +1,29 @@
+/* The canvas shows the garden in the place that #board keeps free. */
+:root { --grass: #d3e6c3; --grass-2: #c8dfb6; --hedge: #4b8f45; --hedge-2: #6fb35a; --mud: #a98d6d; --mud-2: #8f7456; --pond: #58b7e6; --pond-2: #a5dcf6; }
+@media (prefers-color-scheme: dark) {
+  :root { --grass: #24443a; --grass-2: #1f3d34; --hedge: #4a8a4a; --hedge-2: #6ba960; --mud: #6f5a44; --mud-2: #574634; --pond: #2f8fc4; --pond-2: #7cc6ea; }
+}
+#stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; touch-action: none; }
+#stage.wide { flex-direction: row; gap: 32px; }
+#board { width: var(--side); height: var(--side); flex: none; }
+#pad { display: flex; gap: 10px; }
+#pad button {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 58px;
+  border-radius: 16px;
+  background: var(--panel);
+}
+#pad svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#pad [data-dir="1"] svg { transform: rotate(90deg); }
+#pad [data-dir="2"] svg { transform: rotate(180deg); }
+#pad [data-dir="3"] svg { transform: rotate(-90deg); }
+#pad button:active { transform: scale(.93); }
+#pad button.hinted { background: var(--accent); color: var(--bg); }
+.wide #pad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-areas: '. u .' 'l d r'; }
+.wide #pad button { width: 58px; height: 54px; }
+.wide #pad [data-dir="0"] { grid-area: u; }
+.wide #pad [data-dir="1"] { grid-area: r; }
+.wide #pad [data-dir="2"] { grid-area: d; }
+.wide #pad [data-dir="3"] { grid-area: l; }
