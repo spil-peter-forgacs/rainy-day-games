@@ -43,9 +43,14 @@
     };
   };
 
+  /** Testers get every level, and scores of their own, so they can't spoil their real ones. */
+  const testing = (() => { try { return localStorage.getItem('rainy-day-games-tester') === 'true'; } catch (e) { return false; } })();
+  const AHEAD = 2; // levels open beyond the first unsolved one, so nobody gets stuck
+
   root.createShell = function (options) {
+    const store = options.store + (testing ? '-test' : '');
     let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(options.store)) || {}; } catch (e) { /* private mode */ }
+    try { saved = JSON.parse(localStorage.getItem(store)) || {}; } catch (e) { /* private mode */ }
     const progress = {
       unlocked: options.names ? options.names.length : saved.unlocked || 1,
       scores: saved.scores || {}, // level -> [{ moves, at }], best first
@@ -71,7 +76,7 @@
 
     function save(state) {
       if (state) current = state;
-      try { localStorage.setItem(options.store, JSON.stringify(Object.assign({ current }, progress))); } catch (e) { /* private mode */ }
+      try { localStorage.setItem(store, JSON.stringify(Object.assign({ current }, progress))); } catch (e) { /* private mode */ }
     }
 
     function render() {
@@ -146,7 +151,7 @@
     }
 
     function openLevels() {
-      const shown = options.names ? options.names.length : Math.max(30, Math.ceil((progress.unlocked + 5) / 5) * 5);
+      const shown = options.names ? options.names.length : Math.max(testing ? 200 : 30, Math.ceil((progress.unlocked + 5) / 5) * 5);
       $('level-grid').classList.toggle('named', !!options.names);
       $('level-grid').replaceChildren(...Array.from({ length: shown }, (_, k) => {
         const n = k + 1;
@@ -159,7 +164,7 @@
           small.textContent = hasStar(n) ? `★ ${best}` : best;
           button.append(small);
         }
-        button.disabled = n > progress.unlocked;
+        button.disabled = !testing && n > progress.unlocked + AHEAD;
         button.classList.toggle('solved', !!best);
         if (n === level) button.setAttribute('aria-current', 'true');
         button.setAttribute('aria-label', `${nameOf(n)}${best ? `, best ${count(best)}` : button.disabled ? ', locked' : ''}`);

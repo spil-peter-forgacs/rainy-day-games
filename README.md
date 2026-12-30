@@ -10,12 +10,13 @@ Plain HTML, CSS and JavaScript, no build step. Open `index.html` to play.
 | `shared/` | Files used by more than one game |
 | `android/` | Android app that shows the same files |
 | `sw.js` | Offline support |
+| `tools/` | Takes the pictures for the menu |
 
 ## Add a game
 
 1. Create `games/<id>/` with an `index.html` and `icons/icon.svg`. Link back to the menu with
    `../../index.html`.
-2. Add it to `games.js`, and its files to the list in `sw.js`.
+2. Add it to `games.js`, and its files to the list in `sw.js`. `tools/pictures.py` takes its menu picture.
 3. Save progress in `localStorage` under a key that starts with the game's id.
 4. If it has tests, add them to `package.json`.
 
@@ -24,6 +25,8 @@ Plain HTML, CSS and JavaScript, no build step. Open `index.html` to play.
 `shared/` has the common look (`game.css`), sounds (`audio.js`) and, for level-based games, saving,
 top scores, level list and settings (`shell.js`). Puddle Blocks shows how to use them; Water Sort still
 has its own copy of what is in `shell.js`. 2048 has no levels and uses only `wirePage()` from it.
+
+Seven taps on the title of the menu show a switch for testers: it opens all levels and keeps separate scores.
 
 ## Releases
 

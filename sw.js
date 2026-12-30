@@ -13,6 +13,7 @@ const FILES = [
   'shared/game.css',
   'shared/audio.js',
   'shared/shell.js',
+  'shared/menu.js',
 
   'games/water-sort/index.html',
   'games/water-sort/css/style.css',
@@ -20,6 +21,7 @@ const FILES = [
   'games/water-sort/js/render.js',
   'games/water-sort/js/main.js',
   'games/water-sort/icons/icon.svg',
+  'games/water-sort/icons/picture.webp',
 
   'games/puddle-blocks/index.html',
   'games/puddle-blocks/css/style.css',
@@ -27,12 +29,14 @@ const FILES = [
   'games/puddle-blocks/js/render.js',
   'games/puddle-blocks/js/main.js',
   'games/puddle-blocks/icons/icon.svg',
+  'games/puddle-blocks/icons/picture.webp',
 
   'games/2048/index.html',
   'games/2048/css/style.css',
   'games/2048/js/logic.js',
   'games/2048/js/main.js',
   'games/2048/icons/icon.svg',
+  'games/2048/icons/picture.webp',
 
   'games/montana/index.html',
   'games/montana/css/style.css',
@@ -40,6 +44,7 @@ const FILES = [
   'games/montana/js/logic.js',
   'games/montana/js/main.js',
   'games/montana/icons/icon.svg',
+  'games/montana/icons/picture.webp',
 
   'games/rain-pipes/index.html',
   'games/rain-pipes/css/style.css',
@@ -47,6 +52,7 @@ const FILES = [
   'games/rain-pipes/js/render.js',
   'games/rain-pipes/js/main.js',
   'games/rain-pipes/icons/icon.svg',
+  'games/rain-pipes/icons/picture.webp',
 
   'games/sun-shower/index.html',
   'games/sun-shower/css/style.css',
@@ -54,12 +60,14 @@ const FILES = [
   'games/sun-shower/js/render.js',
   'games/sun-shower/js/main.js',
   'games/sun-shower/icons/icon.svg',
+  'games/sun-shower/icons/picture.webp',
 
   'games/mossy-stones/index.html',
   'games/mossy-stones/css/style.css',
   'games/mossy-stones/js/logic.js',
   'games/mossy-stones/js/main.js',
   'games/mossy-stones/icons/icon.svg',
+  'games/mossy-stones/icons/picture.webp',
 
   'games/rainy-rails/index.html',
   'games/rainy-rails/css/style.css',
@@ -67,12 +75,14 @@ const FILES = [
   'games/rainy-rails/js/render.js',
   'games/rainy-rails/js/main.js',
   'games/rainy-rails/icons/icon.svg',
+  'games/rainy-rails/icons/picture.webp',
 
   'games/sudoku/index.html',
   'games/sudoku/css/style.css',
   'games/sudoku/js/logic.js',
   'games/sudoku/js/main.js',
   'games/sudoku/icons/icon.svg',
+  'games/sudoku/icons/picture.webp',
 
   'games/cabbage-patrol/index.html',
   'games/cabbage-patrol/css/style.css',
@@ -80,6 +90,7 @@ const FILES = [
   'games/cabbage-patrol/js/render.js',
   'games/cabbage-patrol/js/main.js',
   'games/cabbage-patrol/icons/icon.svg',
+  'games/cabbage-patrol/icons/picture.webp',
 
   'games/duckling-march/index.html',
   'games/duckling-march/css/style.css',
@@ -87,12 +98,14 @@ const FILES = [
   'games/duckling-march/js/render.js',
   'games/duckling-march/js/main.js',
   'games/duckling-march/icons/icon.svg',
+  'games/duckling-march/icons/picture.webp',
 
   'games/dry-feet/index.html',
   'games/dry-feet/css/style.css',
   'games/dry-feet/js/logic.js',
   'games/dry-feet/js/main.js',
   'games/dry-feet/icons/icon.svg',
+  'games/dry-feet/icons/picture.webp',
 
   'games/rain-chain/index.html',
   'games/rain-chain/css/style.css',
@@ -100,6 +113,7 @@ const FILES = [
   'games/rain-chain/js/render.js',
   'games/rain-chain/js/main.js',
   'games/rain-chain/icons/icon.svg',
+  'games/rain-chain/icons/picture.webp',
 
   'games/mahjong/index.html',
   'games/mahjong/css/style.css',
@@ -107,6 +121,7 @@ const FILES = [
   'games/mahjong/js/pictures.js',
   'games/mahjong/js/main.js',
   'games/mahjong/icons/icon.svg',
+  'games/mahjong/icons/picture.webp',
 
   'games/night-train/index.html',
   'games/night-train/css/style.css',
@@ -114,6 +129,7 @@ const FILES = [
   'games/night-train/js/render.js',
   'games/night-train/js/main.js',
   'games/night-train/icons/icon.svg',
+  'games/night-train/icons/picture.webp',
 
   'games/pinball/index.html',
   'games/pinball/css/style.css',
@@ -121,6 +137,7 @@ const FILES = [
   'games/pinball/js/render.js',
   'games/pinball/js/main.js',
   'games/pinball/icons/icon.svg',
+  'games/pinball/icons/picture.webp',
 
   'games/rain-barrel/index.html',
   'games/rain-barrel/css/style.css',
@@ -128,24 +145,28 @@ const FILES = [
   'games/rain-barrel/js/render.js',
   'games/rain-barrel/js/main.js',
   'games/rain-barrel/icons/icon.svg',
+  'games/rain-barrel/icons/picture.webp',
 
   'games/lanterns/index.html',
   'games/lanterns/css/style.css',
   'games/lanterns/js/logic.js',
   'games/lanterns/js/main.js',
   'games/lanterns/icons/icon.svg',
+  'games/lanterns/icons/picture.webp',
 
   'games/umbrella-code/index.html',
   'games/umbrella-code/css/style.css',
   'games/umbrella-code/js/logic.js',
   'games/umbrella-code/js/main.js',
   'games/umbrella-code/icons/icon.svg',
+  'games/umbrella-code/icons/picture.webp',
 
   'games/drip-drop/index.html',
   'games/drip-drop/css/style.css',
   'games/drip-drop/js/logic.js',
   'games/drip-drop/js/main.js',
   'games/drip-drop/icons/icon.svg',
+  'games/drip-drop/icons/picture.webp',
 
   'games/lettuce-watch/index.html',
   'games/lettuce-watch/css/style.css',
@@ -153,6 +174,7 @@ const FILES = [
   'games/lettuce-watch/js/render.js',
   'games/lettuce-watch/js/main.js',
   'games/lettuce-watch/icons/icon.svg',
+  'games/lettuce-watch/icons/picture.webp',
 
   'games/marble-run/index.html',
   'games/marble-run/css/style.css',
@@ -160,6 +182,7 @@ const FILES = [
   'games/marble-run/js/render.js',
   'games/marble-run/js/main.js',
   'games/marble-run/icons/icon.svg',
+  'games/marble-run/icons/picture.webp',
 
   'games/table-tennis/index.html',
   'games/table-tennis/css/style.css',
@@ -167,6 +190,7 @@ const FILES = [
   'games/table-tennis/js/render.js',
   'games/table-tennis/js/main.js',
   'games/table-tennis/icons/icon.svg',
+  'games/table-tennis/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,0 +1,122 @@
+"""Takes the menu pictures from the games themselves. Needs Playwright and Pillow.
+
+    python3 tools/pictures.py              all games
+    python3 tools/pictures.py sudoku 2048  only these
+"""
+import http.server, io, json, pathlib, sys, threading
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+# id: level, presses on Hint, seconds to wait, extra script to run before the picture
+SHOTS = {
+    'water-sort': (9, 6, .8, ''), 'puddle-blocks': (6, 2, .8, ''), 'montana': (5, 8, .8, ''), 'rain-pipes': (9, 14, 1.2, ''),
+    '2048': (0, 0, .5, "KEYS:" + 'dl' * 140 + 'rdl' * 60), 'sun-shower': (12, 1, .6, ''), 'mossy-stones': (6, 40, .6, ''),
+    'rainy-rails': (8, 9, .6, ''), 'sudoku': (12, 24, .6, ''), 'cabbage-patrol': (14, 7, .5, ''), 'duckling-march': (24, 1, .4, ''),
+    'dry-feet': (12, 23, .6, ''), 'rain-chain': (24, 5, .9, ''), 'mahjong': (7, 5, .7, ''), 'night-train': (30, 0, 7, 'CLICK'),
+    'pinball': (1, 0, 2.4, 'HOLD'), 'rain-barrel': (1, 0, .4, 'BARREL'), 'lanterns': (14, 19, .6, ''),
+    'umbrella-code': (20, 0, .5, 'GUESS'), 'drip-drop': (2, 0, .6, "document.querySelectorAll('.pot')[2].classList.add('hit')"),
+    'lettuce-watch': (9, 0, 7, 'WATCH'), 'marble-run': (20, 0, 2.6, "document.getElementById('go').click()"), 'table-tennis': (3, 0, .7, 'CLICK'),
+}
+# Games wider than the picture: how far to zoom out.
+WIDE = {'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
+SIZE = (480, 360)
+
+
+def serve():
+    handler = lambda *a, **k: Quiet(*a, directory=str(ROOT), **k)
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def copyfile(self, source, outputfile):
+        try:
+            super().copyfile(source, outputfile)
+        except OSError:  # the browser has moved on
+            pass
+
+    def handle(self):
+        try:
+            super().handle()
+        except OSError:
+            pass
+
+
+def play(page, extra):
+    """Gets a game going that needs more than hints."""
+    box = page.locator('#stage').bounding_box()
+    x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
+    if extra.startswith('KEYS:'):
+        names = {'l': 'ArrowLeft', 'r': 'ArrowRight', 'u': 'ArrowUp', 'd': 'ArrowDown'}
+        for key in extra[5:]:
+            page.keyboard.press(names[key])
+    elif extra == 'CLICK':
+        page.mouse.click(x, y)
+        page.wait_for_timeout(100)
+        page.mouse.click(x, y)
+    elif extra == 'HOLD':
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.wait_for_timeout(500)
+        page.mouse.up()
+    elif extra == 'BARREL':
+        page.evaluate("""() => { const s = Logic.newGame(0, 12); for (let i = 0; i < 25; i++) { const b = Logic.bestPlace(s); s.piece.turn = b.turn; s.piece.x = b.x; Logic.drop(s, []); }
+          s.piece.y = 4; localStorage['rain-barrel-v1-test'] = JSON.stringify({ current: { level: 1, state: s } }); window.onpagehide = null; }""")
+        state = page.evaluate("localStorage['rain-barrel-v1-test']")
+        page.add_init_script(f"localStorage['rain-barrel-v1-test'] = {json.dumps(state)}")
+        page.reload()
+    elif extra == 'GUESS':
+        for guess in ([0, 1, 2, 3], [1, 0, 4, 2], [3, 2, 1, 5], [2, 4]):
+            for colour in guess:
+                page.locator('#palette button').nth(colour).click()
+            if len(guess) == 4:
+                page.click('#check')
+    elif extra == 'WATCH':
+        for _ in range(9):
+            page.click('#hint')
+        page.click('#go')
+    elif extra:
+        page.evaluate(extra)
+
+
+def main():
+    wanted = sys.argv[1:] or list(SHOTS)
+    server = serve()
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        for game in wanted:
+            level, hints, seconds, extra = SHOTS[game]
+            page = browser.new_context(viewport={'width': 940, 'height': 430}, device_scale_factor=1.5).new_page()
+            page.add_init_script(f"""localStorage['rainy-day-games-tester'] = 'true';
+              if (!localStorage['{game}-v1-test']) localStorage['{game}-v1-test'] = JSON.stringify({{ unlocked: {max(level, 1)}, current: {{ level: {max(level, 1)} }} }});""")
+            page.goto(f'http://127.0.0.1:{server.server_port}/games/{game}/index.html')
+            page.add_style_tag(content='#pad { display: none !important; }')
+            page.wait_for_timeout(1300)
+            for _ in range(hints):
+                page.click('#hint')
+                page.wait_for_timeout(330)
+            play(page, extra)
+            page.wait_for_timeout(int(seconds * 1000))
+            page.evaluate("document.activeElement.blur()")
+            box = page.locator('#stage').bounding_box()
+            height = box['height']
+            zoom = WIDE.get(game, 1)
+            width = min(box['width'], height * SIZE[0] / SIZE[1] * zoom)
+            clip = {'x': box['x'] + (box['width'] - width) / 2, 'y': box['y'], 'width': width, 'height': height}
+            shot = Image.open(io.BytesIO(page.screenshot(clip=clip))).convert('RGB')
+            shot = shot.resize((SIZE[0], round(SIZE[1] / zoom)), Image.LANCZOS)
+            picture = Image.new('RGB', SIZE, '#e4edeb')
+            picture.paste(shot, (0, (SIZE[1] - shot.height) // 2))
+            path = ROOT / 'games' / game / 'icons' / 'picture.webp'
+            picture.save(path, quality=74, method=6)
+            print(game, path.stat().st_size // 1024, 'KB')
+            page.close()
+    server.shutdown()
+
+
+main()

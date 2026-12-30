@@ -5,7 +5,8 @@
   const L = window.Logic;
   const { createRenderer, PALETTE } = window.Render;
   const $ = (id) => document.getElementById(id);
-  const STORE = 'water-sort-v1';
+  const testing = (() => { try { return localStorage.getItem('rainy-day-games-tester') === 'true'; } catch (e) { return false; } })();
+  const STORE = `water-sort-v1${testing ? '-test' : ''}`; // testers have scores of their own
   const TOP = 5; // scores kept per level
 
   /* ---------- Saved progress ---------- */
@@ -372,7 +373,7 @@
   }
 
   function openLevels() {
-    const shown = Math.max(30, Math.ceil((progress.unlocked + 5) / 5) * 5);
+    const shown = Math.max(testing ? 200 : 30, Math.ceil((progress.unlocked + 5) / 5) * 5);
     $('level-grid').replaceChildren(...Array.from({ length: shown }, (_, k) => {
       const level = k + 1;
       const button = document.createElement('button');
@@ -385,7 +386,7 @@
         small.textContent = perfect ? `★ ${best}` : best;
         button.append(small);
       }
-      button.disabled = level > progress.unlocked;
+      button.disabled = !testing && level > progress.unlocked + 2;
       button.classList.toggle('solved', !!best);
       if (level === game.level) button.setAttribute('aria-current', 'true');
       button.setAttribute('aria-label', `Level ${level}${best ? `, best ${count(best)}${perfect ? ', perfect' : ''}` : button.disabled ? ', locked' : ''}`);

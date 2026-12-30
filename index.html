@@ -16,67 +16,31 @@
 </head>
 <body>
   <main>
-    <h1>Rainy Day Games</h1>
-    <div id="order" role="group" aria-label="Order">
-      <button type="button" value="kind">By kind</button><button type="button" value="new">Newest first</button>
+    <header>
+      <h1>Rainy Day Games</h1>
+      <button type="button" id="open-settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+    <div id="home"></div>
+    <h2 id="all">All games</h2>
+    <div id="find">
+      <input type="search" id="search" placeholder="Search" aria-label="Search a game" autocomplete="off">
+      <div id="order" role="group" aria-label="Order">
+        <button type="button" value="kind">By kind</button><button type="button" value="new">Newest</button>
+      </div>
     </div>
     <div id="games"></div>
     <noscript>These games need JavaScript.</noscript>
   </main>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+    <label><span>Pictures<small>Shows every game as it looks. Off: small icons</small></span><input type="checkbox" role="switch" id="set-pictures"></label>
+    <label id="tester" hidden><span>Tester<small>Opens all levels. Your real scores stay as they are</small></span><input type="checkbox" role="switch" id="set-tester"></label>
+  </dialog>
+
   <script src="games.js"></script>
-  <script>
-    (function () {
-      const RECENT = 'rainy-day-games-recent'; // ids, last played first
-      const KNOWN = 'rainy-day-games-known'; // games that don't need a "new" sign
-      const ORDER = 'rainy-day-games-order'; // 'kind' or 'new'
-      const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
-      const make = (tag, props, ...children) => { const el = Object.assign(document.createElement(tag), props); el.append(...children); return el; };
-
-      const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ } };
-      const { GAMES, GROUPS } = window;
-
-      /** Opened before, from this menu or any other way: then there is something saved. */
-      const isOpened = (game) => (read(RECENT) || []).includes(game.id) || !!read(`${game.id}-v1`);
-      // For somebody who has never been here everything is new, so nothing gets a sign yet.
-      if (!read(KNOWN)) write(KNOWN, GAMES.some(isOpened) ? [] : GAMES.map((game) => game.id));
-      const isNew = (game) => !(read(KNOWN) || []).includes(game.id) && !isOpened(game);
-
-      function link(game, about) {
-        const el = make('a', { href: `games/${game.id}/index.html` }, // the full file name also works straight from a folder
-          make('img', { src: `games/${game.id}/icons/icon.svg`, alt: '' }),
-          make('span', {}, make('strong', { textContent: game.name }), make('small', { textContent: about })));
-        if (isNew(game)) el.append(make('b', { textContent: 'New' }));
-        el.addEventListener('click', () => {
-          const recent = [game.id].concat((read(RECENT) || []).filter((id) => id !== game.id));
-          write(RECENT, recent);
-        });
-        return el;
-      }
-
-      function section(title, className, links) {
-        return make('section', {}, make('h2', { textContent: title }), make('ul', { className }, ...links.map((a) => make('li', {}, a))));
-      }
-
-      function show() {
-        const last = GAMES.find((game) => game.id === (read(RECENT) || [])[0]);
-        const tiles = (title, games) => section(title, 'tiles', games.map((game) => link(game, game.about)));
-        const byAge = read(ORDER) === 'new';
-        const sections = byAge ? [tiles('Newest first', GAMES.slice().reverse())]
-          : Object.entries(GROUPS).map(([group, title]) => tiles(title, GAMES.filter((game) => game.group === group)));
-        for (const button of document.querySelectorAll('#order button')) button.setAttribute('aria-pressed', String((button.value === 'new') === byAge));
-        if (last) {
-          const saved = read(`${last.id}-v1`) || {};
-          const level = (saved.current && saved.current.level) || saved.unlocked;
-          sections.unshift(section('Play on', 'last', [link(last, level ? `Level ${level}` : last.about)]));
-        }
-        document.getElementById('games').replaceChildren(...sections);
-      }
-
-      for (const button of document.querySelectorAll('#order button')) button.addEventListener('click', () => { write(ORDER, button.value); show(); });
-      show();
-      window.addEventListener('pageshow', (e) => { if (e.persisted) show(); }); // back from a game
-      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-    })();
-  </script>
+  <script src="shared/menu.js"></script>
 </body>
 </html>

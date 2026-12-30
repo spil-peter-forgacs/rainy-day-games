@@ -5,7 +5,8 @@
   const L = window.Logic;
   const Sound = window.Sound;
   const $ = (id) => document.getElementById(id);
-  const STORE = '2048-v1';
+  const testing = (() => { try { return localStorage.getItem('rainy-day-games-tester') === 'true'; } catch (e) { return false; } })();
+  const STORE = `2048-v1${testing ? '-test' : ''}`; // testers have scores of their own
   const TOP = 5; // scores kept per size
   const UNDO = 40; // moves that can be taken back
   const SLIDE = 110; // ms, same as the transition in style.css

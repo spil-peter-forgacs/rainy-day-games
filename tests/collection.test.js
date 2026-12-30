@@ -13,7 +13,7 @@ const ids = sandbox.GAMES.map((game) => game.id);
 test('the menu lists exactly the games that exist', () => {
   assert.deepEqual([...ids].sort(), fs.readdirSync(path.join(root, 'games')).sort());
   for (const id of ids) {
-    for (const file of ['index.html', 'icons/icon.svg']) {
+    for (const file of ['index.html', 'icons/icon.svg', 'icons/picture.webp']) {
       assert.ok(fs.existsSync(path.join(root, 'games', id, file)), `${id}/${file}`);
     }
   }
