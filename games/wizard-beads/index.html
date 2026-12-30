@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Wizard Beads</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A mobile-friendly bead game: your wand swaps the bead in your hand with any bead in the dragon. Three alike pop.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="canvas" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"><button type="button" id="board" aria-label="Garden"></button></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg>Undo</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><circle cx="16" cy="18" r="8.5" fill="#ffd034"/><path d="M10.9 16.3A5.5 5.5 0 0 1 15.2 12.7" fill="none" stroke="#fff" stroke-width="1.7000000000000002" stroke-opacity=".6"/><circle cx="34" cy="18" r="8.5" fill="#2b5ce0"/><path d="M28.9 16.3A5.5 5.5 0 0 1 33.1 12.7" fill="none" stroke="#fff" stroke-width="1.7000000000000002" stroke-opacity=".6"/><circle cx="52" cy="18" r="8.5" fill="#e23b3f"/><path d="M46.9 16.3A5.5 5.5 0 0 1 51.1 12.7" fill="none" stroke="#fff" stroke-width="1.7000000000000002" stroke-opacity=".6"/><circle cx="70" cy="18" r="8.5" fill="#2b5ce0"/><path d="M64.9 16.3A5.5 5.5 0 0 1 69.2 12.7" fill="none" stroke="#fff" stroke-width="1.7000000000000002" stroke-opacity=".6"/><path d="M88 13l-9-5 3 7zM88 23l-9 5 3-7z" fill="#c9b48a"/><circle cx="90" cy="18" r="9" fill="#57c27a"/><circle cx="98" cy="18" r="6" fill="#57c27a"/><circle cx="92" cy="13.5" r="3" fill="#fff"/><circle cx="92" cy="22.5" r="3" fill="#fff"/><circle cx="93" cy="13.5" r="1.5" fill="#12323b"/><circle cx="93" cy="22.5" r="1.5" fill="#12323b"/><path d="M49 52h6l6 18h-18z" fill="#4656c9"/><circle cx="52" cy="52" r="5" fill="#f3c9a5"/><path d="M47 53h10q-1 9-5 13-4-4-5-13z" fill="#fff"/><path d="M46 49q5-7 2-15 8 5 10 15z" fill="#4656c9"/><path d="M43 49h18" fill="none" stroke="#313d9b" stroke-width="3"/><path d="M59 62l5-10" fill="none" stroke="#8a5a33" stroke-width="2"/><circle cx="72" cy="48" r="7.5" fill="#2b5ce0"/><path d="M67.5 46.5A4.9 4.9 0 0 1 71.2 43.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-opacity=".6"/><path d="M70 38Q66 32 58 28" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M52 28l6 0-1 6" fill="none" stroke="var(--accent)" stroke-width="3"/></svg><p>Tap a bead in the dragon. It swaps with the one in your hand.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><circle cx="12" cy="36" r="8.5" fill="#ffd034"/><path d="M6.9 34.3A5.5 5.5 0 0 1 11.2 30.7" fill="none" stroke="#fff" stroke-width="1.7000000000000002" stroke-opacity=".6"/><circle cx="30" cy="36" r="8.5" fill="#2b5ce0"/><path d="M24.9 34.3A5.5 5.5 0 0 1 29.1 30.7" fill="none" stroke="#fff" stroke-width="1.7000000000000002" stroke-opacity=".6"/><circle cx="48" cy="36" r="8.5" fill="#2b5ce0"/><path d="M42.9 34.3A5.5 5.5 0 0 1 47.1 30.7" fill="none" stroke="#fff" stroke-width="1.7000000000000002" stroke-opacity=".6"/><circle cx="66" cy="36" r="8.5" fill="#2b5ce0"/><path d="M60.9 34.3A5.5 5.5 0 0 1 65.2 30.7" fill="none" stroke="#fff" stroke-width="1.7000000000000002" stroke-opacity=".6"/><path d="M30 35.9L30 36L30.1 36L30 36L30.1 36.1L30 36L29.9 36.1L30 36L29.9 36L30 36z" fill="#ffd034"/><path d="M82 36L96 36M90.2 32L96 36L90.2 40" fill="none" stroke="var(--accent)" stroke-width="3.5"/><circle cx="114" cy="36" r="8.5" fill="#ffd034"/><path d="M108.9 34.3A5.5 5.5 0 0 1 113.2 30.7" fill="none" stroke="#fff" stroke-width="1.7000000000000002" stroke-opacity=".6"/><path d="M20 22h56" fill="none" stroke="var(--accent)" stroke-width="3"/></svg><p>Three alike in a row pop. When both sides of the gap match, they snap together and can pop again.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><circle cx="30" cy="30" r="12" fill="#2b5ce0"/><circle cx="30" cy="30" r="8" fill="#fff"/><circle cx="66" cy="30" r="12" fill="#ffd034"/><circle cx="66" cy="30" r="8" fill="#fff"/><circle cx="102" cy="30" r="12" fill="#e23b3f"/><circle cx="102" cy="30" r="8" fill="#fff"/><path d="M28 25a6 6 0 1 0 7 8 5 5 0 0 1-7-8z" fill="#12323b"/><path d="M71 28h-9M71 32h-10" fill="none" stroke="#12323b" stroke-width="2.2"/><path d="M102 23.5L103.7 27.6L108.2 28L104.8 30.9L105.8 35.3L102 32.9L98.2 35.3L99.2 30.9L95.8 28L100.3 27.6z" fill="#12323b"/><text x="30" y="62" font-size="12" fill="var(--ink)" font-weight="800" text-anchor="middle">nap</text><text x="66" y="62" font-size="12" fill="var(--ink)" font-weight="800" text-anchor="middle">back</text><text x="102" y="62" font-size="12" fill="var(--ink)" font-weight="800" text-anchor="middle">burst</text></svg><p>Beads with a sign do something extra when they pop.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><path d="M44 31l-9-5 3 7zM44 41l-9 5 3-7z" fill="#c9b48a"/><circle cx="46" cy="36" r="9" fill="#57c27a"/><circle cx="54" cy="36" r="6" fill="#57c27a"/><circle cx="48" cy="31.5" r="3" fill="#fff"/><circle cx="48" cy="40.5" r="3" fill="#fff"/><circle cx="49" cy="31.5" r="1.5" fill="#12323b"/><circle cx="49" cy="40.5" r="1.5" fill="#12323b"/><path d="M64 36L82 36M76.2 32L82 36L76.2 40" fill="none" stroke="var(--accent)" stroke-width="3.5"/><path d="M100 26h16v24h-16zM96 26l12-16 12 16z" fill="#7a3fc0"/></svg><p>Take off all beads before the dragon reaches the tower. Then it can fly again.</p></li>
+      </ol>
+      <p class="note">A colour with only one or two beads left turns into another one. Too fast? Turn on “Take your time” in the settings.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+      <label><span>Take your time<small>The dragon only walks when you swap</small></span><input type="checkbox" role="switch" id="set-calm"></label>
+      <label><span>Symbols on colours<small>Tells colours apart by shape</small></span><input type="checkbox" role="switch" id="set-symbols"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

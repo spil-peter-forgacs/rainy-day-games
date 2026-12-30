@@ -199,6 +199,14 @@ const FILES = [
   'games/stained-glass/js/main.js',
   'games/stained-glass/icons/icon.svg',
   'games/stained-glass/icons/picture.webp',
+
+  'games/wizard-beads/index.html',
+  'games/wizard-beads/css/style.css',
+  'games/wizard-beads/js/logic.js',
+  'games/wizard-beads/js/render.js',
+  'games/wizard-beads/js/main.js',
+  'games/wizard-beads/icons/icon.svg',
+  'games/wizard-beads/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

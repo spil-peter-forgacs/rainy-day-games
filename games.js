@@ -32,4 +32,5 @@ window.GAMES = [
   { id: 'marble-run', group: 'puzzle', name: 'Marble Run', about: 'Set the ramps, let them roll', like: 'balls ramps' },
   { id: 'table-tennis', group: 'balls', name: 'Table Tennis', about: 'Beat the snail, duck, frog and fox', like: 'ping pong balls sport', names: true },
   { id: 'stained-glass', group: 'cards', name: 'Stained Glass', about: 'Fit the panes, clear the cracked ones', like: 'passage ishido tiles' },
+  { id: 'wizard-beads', group: 'balls', name: 'Wizard Beads', about: 'Swap the bead in your hand with one in the dragon and set it free', like: 'dynasty zuma marbles wizard dragon' },
 ];

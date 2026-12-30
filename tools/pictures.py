@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'wizard-beads': (12, 5, .3, ''),
     'stained-glass': (18, 14, .7, ''),
     'water-sort': (9, 6, .8, ''), 'puddle-blocks': (6, 2, .8, ''), 'montana': (5, 8, .8, ''), 'rain-pipes': (9, 14, 1.2, ''),
     '2048': (0, 0, .5, "KEYS:" + 'dl' * 140 + 'rdl' * 60), 'sun-shower': (12, 1, .6, ''), 'mossy-stones': (6, 40, .6, ''),
@@ -20,7 +21,7 @@ SHOTS = {
     'lettuce-watch': (9, 0, 7, 'WATCH'), 'marble-run': (20, 0, 2.6, "document.getElementById('go').click()"), 'table-tennis': (3, 0, .7, 'CLICK'),
 }
 # Games wider than the picture: how far to zoom out.
-WIDE = {'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
+WIDE = {'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'wizard-beads': 1.14, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
 SIZE = (480, 360)
 
 
