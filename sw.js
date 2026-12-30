@@ -191,6 +191,14 @@ const FILES = [
   'games/table-tennis/js/main.js',
   'games/table-tennis/icons/icon.svg',
   'games/table-tennis/icons/picture.webp',
+
+  'games/stained-glass/index.html',
+  'games/stained-glass/css/style.css',
+  'games/stained-glass/js/logic.js',
+  'games/stained-glass/js/render.js',
+  'games/stained-glass/js/main.js',
+  'games/stained-glass/icons/icon.svg',
+  'games/stained-glass/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

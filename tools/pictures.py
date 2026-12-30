@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'stained-glass': (18, 14, .7, ''),
     'water-sort': (9, 6, .8, ''), 'puddle-blocks': (6, 2, .8, ''), 'montana': (5, 8, .8, ''), 'rain-pipes': (9, 14, 1.2, ''),
     '2048': (0, 0, .5, "KEYS:" + 'dl' * 140 + 'rdl' * 60), 'sun-shower': (12, 1, .6, ''), 'mossy-stones': (6, 40, .6, ''),
     'rainy-rails': (8, 9, .6, ''), 'sudoku': (12, 24, .6, ''), 'cabbage-patrol': (14, 7, .5, ''), 'duckling-march': (24, 1, .4, ''),
