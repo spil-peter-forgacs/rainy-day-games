@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#12323b"/>
+  <path d="M132 380L236 276L372 300L380 150" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs><path id="d" d="M0-74C11-48 60-13 60 21A60 53 0 0 1-60 21C-60-13-11-48 0-74z"/></defs>
+  <g fill="#2fd0bd"><use href="#d" x="132" y="380"/><use href="#d" x="236" y="270"/><use href="#d" x="372" y="304"/><use href="#d" x="380" y="146"/></g>
+  <use href="#d" x="136" y="146" fill="#e23b3f"/><use href="#d" x="262" y="412" fill="#ffd034"/>
+  <g fill="#fff" fill-opacity=".6"><ellipse cx="104" cy="386" rx="9" ry="19" transform="rotate(26 104 386)"/><ellipse cx="208" cy="276" rx="9" ry="19" transform="rotate(26 208 276)"/><ellipse cx="344" cy="310" rx="9" ry="19" transform="rotate(26 344 310)"/><ellipse cx="352" cy="152" rx="9" ry="19" transform="rotate(26 352 152)"/><ellipse cx="108" cy="152" rx="9" ry="19" transform="rotate(26 108 152)"/><ellipse cx="234" cy="418" rx="9" ry="19" transform="rotate(26 234 418)"/></g>
+</svg>

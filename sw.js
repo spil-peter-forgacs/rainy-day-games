@@ -93,6 +93,13 @@ const FILES = [
   'games/dry-feet/js/logic.js',
   'games/dry-feet/js/main.js',
   'games/dry-feet/icons/icon.svg',
+
+  'games/rain-chain/index.html',
+  'games/rain-chain/css/style.css',
+  'games/rain-chain/js/logic.js',
+  'games/rain-chain/js/render.js',
+  'games/rain-chain/js/main.js',
+  'games/rain-chain/icons/icon.svg',
 ];
 
 self.addEventListener('install', (event) => {
