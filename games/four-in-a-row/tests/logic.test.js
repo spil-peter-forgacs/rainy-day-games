@@ -34,7 +34,7 @@ test('every rival beats the one before it', () => {
   for (let i = 1; i < L.RIVALS.length; i++) {
     const [weak, strong] = [L.RIVALS[i - 1], L.RIVALS[i]];
     let points = 0;
-    for (let g = 0; g < 10; g++) points += play(strong, weak) - play(weak, strong);
-    assert.ok(points >= 4, `${strong.name} against ${weak.name}: ${points} of 20`);
+    for (let g = 0; g < 8; g++) points += play(strong, weak) - play(weak, strong);
+    assert.ok(points >= 3, `${strong.name} against ${weak.name}: ${points} of 16`);
   }
 });

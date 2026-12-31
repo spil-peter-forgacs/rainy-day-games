@@ -10,7 +10,7 @@ Plain HTML, CSS and JavaScript, no build step. Open `index.html` to play.
 | `shared/` | Files used by more than one game |
 | `android/` | Android app that shows the same files |
 | `sw.js` | Offline support |
-| `tools/` | Takes the pictures for the menu |
+| `tools/` | Takes the pictures for the menu (`pictures.py`) and draws the village (`village.js`) |
 
 ## Add a game
 
@@ -25,6 +25,10 @@ Plain HTML, CSS and JavaScript, no build step. Open `index.html` to play.
 `shared/` has the common look (`game.css`), sounds (`audio.js`) and, for level-based games, saving,
 top scores, level list and settings (`shell.js`). Puddle Blocks shows how to use them; Water Sort still
 has its own copy of what is in `shell.js`. 2048 has no levels and uses only `wirePage()` from it.
+
+The menu has two views: a village (`shared/village.js`, `shared/village*.svg`) and a list. The first opening is a short
+flight that uses the code of the game Umbrella Flight. Drawings for games and landscapes come from `shared/scenery.js`
+and `shared/landscape.js`.
 
 Seven taps on the title of the menu show a switch for testers: it opens all levels and keeps separate scores.
 
