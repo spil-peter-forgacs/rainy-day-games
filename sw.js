@@ -578,6 +578,30 @@ const FILES = [
   'games/snapszer/js/main.js',
   'games/snapszer/icons/icon.svg',
   'games/snapszer/icons/picture.webp',
+
+  'games/zsirozas/index.html',
+  'games/zsirozas/js/logic.js',
+  'games/zsirozas/js/main.js',
+  'games/zsirozas/icons/icon.svg',
+  'games/zsirozas/icons/picture.webp',
+
+  'games/makao/index.html',
+  'games/makao/js/logic.js',
+  'games/makao/js/main.js',
+  'games/makao/icons/icon.svg',
+  'games/makao/icons/picture.webp',
+
+  'games/hearts/index.html',
+  'games/hearts/js/logic.js',
+  'games/hearts/js/main.js',
+  'games/hearts/icons/icon.svg',
+  'games/hearts/icons/picture.webp',
+
+  'games/tarokk/index.html',
+  'games/tarokk/js/logic.js',
+  'games/tarokk/js/main.js',
+  'games/tarokk/icons/icon.svg',
+  'games/tarokk/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

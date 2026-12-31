@@ -79,4 +79,8 @@ window.GAMES = [
   { id: 'shogi', group: 'cards', name: 'Shogi', about: 'Taken pieces come back for you', like: 'japanese chess board two players drop promote', names: true },
   { id: 'go', group: 'cards', name: 'Go', about: 'Fence off more than the other one', like: 'baduk weiqi igo stones two players territory', names: true },
   { id: 'snapszer', group: 'cards', name: 'Snapszer', about: 'Call a card and find your secret partner', like: 'Snapszer with a called partner, Sixty-six', names: true },
+  { id: 'zsirozas', group: 'cards', name: 'Zsírozás', about: 'Two against two, hunting for fat cards', like: 'zsirozas fat Sedma', names: true },
+  { id: 'makao', group: 'cards', name: 'Makaó', about: 'Get rid of all your cards first', like: 'makao Crazy Eights sevens aces', names: true },
+  { id: 'hearts', group: 'cards', name: 'Hearts', about: 'Take no hearts, and beware of the queen', like: 'Black Lady trick taking', names: true },
+  { id: 'tarokk', group: 'cards', name: 'Tarokk', about: 'Call the twenty and find your partner', like: 'tarot tarock trumps called partner', names: true },
 ];

@@ -187,7 +187,10 @@
     for (let q = 0; q < 4; q++) if (hand.some((c) => suit(c) === q)) { const best = [0, 1, 2, 3, 4, 5].map((r) => q * 6 + r).filter((c) => !hand.includes(c)); out.push(best[0], best[1]); }
     return out;
   }
-  const ideas = (s) => (s.phase === 'call' ? calls(s.hands[s.turn]) : moves(s));
+  /** How strong a hand looks: trumps, aces, and best of all the ace of trumps. */
+  const power = (s) => { const hand = s.hands[s.turn]; const trumps = hand.filter((c) => suit(c) === s.trump); return trumps.length * 2 + hand.filter((c) => rank(c) === 0).length * 1.5 + (trumps.includes(s.trump * 6) ? 1.5 : 0); };
+  const NEED = { snap: 10, kontra: 6.5, re: 9.5 }; // nobody thinks about big words with less
+  const ideas = (s) => (s.phase === 'call' ? calls(s.hands[s.turn]) : NEED[s.phase] > power(s) ? [PASS] : moves(s));
 
   function quick(s, random) {
     const me = s.turn;
@@ -198,11 +201,9 @@
       return calls(hand).find((c) => suit(c) === q);
     }
     if (s.phase !== 'play') {
-      const trumps = hand.filter((c) => suit(c) === s.trump);
-      const power = trumps.length * 2 + hand.filter((c) => rank(c) === 0).length * 1.5 + (trumps.includes(s.trump * 6) ? 1.5 : 0);
-      if (s.phase === 'snap') return power > 14 ? SNAP : PASS;
-      if (s.phase === 'kontra') return moves(s).length > 1 && power > 8.5 ? KONTRA : PASS;
-      return power > 11 ? REKONTRA : PASS;
+      if (s.phase === 'snap') return power(s) > 14 ? SNAP : PASS;
+      if (s.phase === 'kontra') return moves(s).length > 1 && power(s) > 8.5 ? KONTRA : PASS;
+      return power(s) > 11 ? REKONTRA : PASS;
     }
     const can = allowed(hand, s.trick, s.trump);
     if (can.length === 1) return can[0];

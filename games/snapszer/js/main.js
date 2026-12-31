@@ -12,7 +12,7 @@
 
   window.Table = window.createCardTable({
     store: 'snapszer-v1',
-    goal: L.GOAL,
+    aim: `First to ${L.GOAL} points`,
     over: (scores) => { const top = Math.max(...scores); return top >= L.GOAL ? [0, 1, 2, 3].filter((p) => scores[p] === top) : null; },
     face: (c) => D.leaf(L.suit(c), L.rank(c)),
     name: card,

@@ -2,8 +2,9 @@
  * The table in the kitchen where the player sits down with three of the family. It deals, shows, waits for the player,
  * lets the others think beside the page and brings everybody to life. Rules, faces and words come from the game:
  *
- * createCardTable({ store, goal?, over(scores) -> winners or null, face(card), name(card), sort(hand, s),
+ * createCardTable({ store, aim, over(scores, deals) -> winners or null, face(card), name(card), sort(hand, s),
  *   lying(s) -> cards on the table, pause(before, m, after) -> { cards, to } a finished trick, ask(s) -> { text, options, grid },
+ *   aside(s) -> said without coming to the table, lifted(s), marked(s) -> cards in the hand, yours(s, table), rows: two rows of cards,
  *   quiet(s, m?) -> whether nothing is to be seen of it, events(before, m, after, seat, table), board(s), tell(s), tag(s, seat), result(s) -> { gains, title, text }, why(s, card) })
  * `Logic` brings deal(dealer, random), turn, moves, go, view, copy and what cardmind.js needs. Seat 0 is the player.
  * A place on the table counts in card widths from its middle.
@@ -35,9 +36,10 @@
 
     const shell = root.createShell({
       store: o.store,
-      unit: ['deal', 'deals'],
+      unit: o.unit || ['deal', 'deals'],
+      higher: !!o.higher,
       names: OUT.map((w) => `Without ${F.SHORT[w]}`),
-      done: 'You win in',
+      done: o.done || 'You win in',
       settings: { fast: false, ...o.settings },
       onLevel: (n) => begin(fresh(n)),
     });
@@ -52,6 +54,8 @@
       const dealer = Math.floor(Math.random() * 4);
       return { level, state: G.deal(dealer, Math.random, null), scores: [0, 0, 0, 0], deals: 0, dealer, past: [], helped: 0, before };
     }
+
+    const score = () => (o.score ? o.score(game.scores) : game.deals);
 
     /* ---------- The others think beside the page ---------- */
 
@@ -114,11 +118,12 @@
       const hw = Math.min(W / 5.3, H * (flat ? 0.27 : 0.19) / 1.42, 104);
       const hh = hw * 1.42;
       const side = flat ? Math.max(0.12 * W, P * 0.5) : P * 0.46;
-      const low = H - hh - 14;
+      const rows = o.rows && !flat ? 2 : 1;
+      const low = H - hh * (rows > 1 ? 1.56 : 1) - 14;
       const down = top + (flat ? P * 0.62 : Math.max(P * 0.72, (low - top) * 0.42));
       const seats = [[W / 2, H], [W - side, down], [W / 2, top], [side, down]];
       const tw = flat ? Math.min(W * 0.13, (low - top - 16) / 1.75, 92) : Math.min(W * 0.18, (low - top) / 3.1, 92);
-      size = { W, H, P, flat, top, hw, hh, tw, seats, low, side, middle: [W / 2, (top + 14 + low) / 2 + 4] };
+      size = { W, H, P, flat, rows, top, hw, hh, tw, seats, low, side, middle: [W / 2, (top + 14 + low) / 2 + 4] };
       const s = stage.style;
       for (const [k, v] of Object.entries({ P, top, hw, tw, low })) s.setProperty(`--${k}`, `${v.toFixed(1)}px`);
       s.setProperty('--sideY', `${seats[1][1].toFixed(1)}px`);
@@ -135,7 +140,7 @@
           p.el.classList.toggle('stove-side', !!away);
           p.bubble.classList.toggle('away', !!away);
         }
-        p.tag.style.transform = seat % 2 ? `translate(${seat === 1 ? size.W - 5 : 5}px, ${y - 4}px)${seat === 1 ? ' translate(-100%, 0)' : ''}` : seat ? `translate(${x}px, ${y - 4}px) translate(-50%, 0)` : size.flat ? `translate(5px, ${size.H - 6}px) translate(0, -100%)` : `translate(${size.W / 2}px, ${size.low}px) translate(-50%, -100%)`;
+        p.tag.style.transform = seat % 2 ? `translate(${seat === 1 ? size.W - 5 : 5}px, ${y - 4}px)${seat === 1 ? ' translate(-100%, 0)' : ''}` : seat ? `translate(${x}px, ${y - 4}px) translate(-50%, 0)` : size.flat ? `translate(${size.P * 1.2 + 8}px, ${size.low + 8}px) translate(0, -100%)` : `translate(${size.W / 2}px, ${size.low}px) translate(-50%, -100%)`;
       });
     }
 
@@ -211,7 +216,8 @@
       el.type = 'button';
       el.className = 'card fresh';
       el.innerHTML = (typeof id === 'number' ? o.face(id) : '') + root.Deck.back;
-      if (typeof id === 'number') { el.dataset.card = id; el.addEventListener('click', () => tap(id)); }
+      el.dataset.card = id;
+      el.addEventListener('click', () => tap(id));
       els.set(id, el);
       $('cards').append(el);
       return el;
@@ -223,6 +229,12 @@
     const seatPoint = (seat) => [size.seats[seat][0], size.seats[seat][1] - (seat ? size.P * 0.18 : size.hh * 0.6)];
     const tablePoint = (c) => (size.flat && c.flat ? [size.middle[0] + c.flat[0] * size.tw, size.middle[1] + 6 + c.flat[1] * size.tw] : [size.middle[0] + c.x * size.tw, size.middle[1] + c.y * size.tw]);
     function handPoint(i, n) {
+      if (size.rows > 1 && n > 6) { // the first half stands behind the second
+        const back = Math.floor(n / 2);
+        const [k, m] = i < back ? [i, back] : [i - back, n - back];
+        const step = Math.min(size.hw + 5, (size.W - size.hw - 4) / Math.max(1, m - 1));
+        return [size.W / 2 + (k - (m - 1) / 2) * step, size.H - size.hh * (i < back ? 1.06 : 0.5) - 4, step];
+      }
       const step = Math.min(size.hw + 5, (size.W - size.hw - 4) / Math.max(1, n - 1));
       const x = size.W / 2 + (i - (n - 1) / 2) * step;
       return [x, size.H - size.hh / 2 - 4, step];
@@ -235,6 +247,8 @@
       const yours = !busy && G.turn(s) === 0 && !(o.ask && o.ask(s) && !o.ask(s).cards);
       const can = yours ? new Set(G.moves(s)) : null;
       const later = [];
+      const lifted = o.lifted && !busy ? o.lifted(s) : [];
+      const pile = lying.find((c) => c.card === 'stock');
       const set = (id, x, y, r, w, z, start) => {
         wanted.add(id);
         const isNew = !els.has(id);
@@ -247,10 +261,10 @@
       };
       hand.forEach((id, i) => {
         const [x, y, step] = handPoint(i, hand.length);
-        const up = raised === id || hinted === id;
-        const el = set(id, x, y - (up ? size.hh * 0.16 : 0), 0, size.hw, 100 + i, seatPoint(game.dealer));
+        const up = raised === id || hinted === id || lifted.includes(id);
+        const el = set(id, x, y - (up ? size.hh * 0.16 : 0), 0, size.hw, 100 + i, pile ? tablePoint(pile) : seatPoint(game.dealer));
         el.style.setProperty('--delay', `${i * 35}ms`);
-        el.className = `card hand${el.classList.contains('fresh') ? ' fresh' : ''}${can && !can.has(id) ? ' dim' : ''}${hinted === id ? ' hint' : ''}${step < size.hw * 0.7 ? ' tight' : ''}`;
+        el.className = `card hand${el.classList.contains('fresh') ? ' fresh' : ''}${can && !can.has(id) ? ' dim' : ''}${hinted === id ? ' hint' : ''}${o.marked && o.marked(s).includes(id) ? ' mark' : ''}${step < size.hw * 0.7 ? ' tight' : ''}`;
         el.tabIndex = yours ? 0 : -1;
         el.setAttribute('aria-label', `${o.name(id)}${can && !can.has(id) ? ', not now' : ''}`);
         el.setAttribute('aria-hidden', 'false');
@@ -258,7 +272,8 @@
       lying.forEach((c, i) => {
         const [x, y] = tablePoint(c);
         const el = set(c.card, x, y, c.r || 0, size.tw * (c.w || 1), 10 + i, from === null ? null : seatPoint(from));
-        el.className = `card${el.classList.contains('fresh') ? ' fresh' : ''}${c.back ? ' back-up' : ''}${c.mark ? ' mark' : ''}${c.tap ? ' tap' : ''}`;
+        el.className = `card${el.classList.contains('fresh') ? ' fresh' : ''}${c.back ? ' back-up' : ''}${c.mark ? ' mark' : ''}${c.tap ? ' tap' : ''}${hinted !== null && o.moveOf && o.moveOf(s, c.card) === hinted ? ' hint' : ''}`;
+        if (c.text !== undefined) el.dataset.text = c.text;
         el.tabIndex = c.tap ? 0 : -1;
         el.setAttribute('aria-label', c.back ? c.label || 'Card' : o.name(c.card));
       });
@@ -289,7 +304,7 @@
       const s = game.state;
       arrange(o.lying(s), from);
       marks();
-      shell.setMoves(game.deals);
+      shell.setMoves(score());
       panel();
       $('undo').disabled = !game.past.length && !game.before;
       $('restart').disabled = !game.deals && !game.past.length;
@@ -311,7 +326,7 @@
       if (s.phase === 'done') return;
       box.hidden = !q;
       if (!q) return;
-      box.className = q.grid ? 'grid' : '';
+      box.className = `${q.grid ? 'grid' : ''}${q.low ? ' low' : ''}`;
       box.style.setProperty('--cols', q.grid || 1);
       box.innerHTML = q.text ? `<p>${q.text}</p>` : '';
       const row = document.createElement('div');
@@ -361,7 +376,7 @@
         save();
         tell();
         if (seat < 0) { await dealOver(mine); return; }
-        if (seat === 0) return;
+        if (seat === 0) { if (o.yours) o.yours(s, table); return; }
         const { who } = people[seat];
         let move = null;
         if (o.quiet && o.quiet(s)) { // nobody needs to come to the table just to say nothing
@@ -369,7 +384,7 @@
           if (token !== mine) return;
           if (o.quiet(s, move)) { G.go(s, move); continue; }
         }
-        await come(seat);
+        if (o.aside && o.aside(s)) look(seat); else await come(seat); // some things are said from the stove
         if (token !== mine) return;
         const start = performance.now();
         if (move === null) move = await think(seat, SKILL[who]);
@@ -388,7 +403,7 @@
       hinted = raised = null;
       busy = true;
       const pause = o.pause ? o.pause(before, move, after) : null;
-      if (seat) feel(seat, 'idle');
+      if (seat) feel(seat, rests(people[seat]));
       const words = o.words ? o.words(before, move, after, seat, nameOf) : '';
       arrange(pause ? pause.cards : o.lying(after), seat);
       marks();
@@ -435,14 +450,14 @@
       people.forEach((p, seat) => { if (seat) { p.here = true; clearTimeout(p.leaving); } });
       standAll();
       if (!game.counted) { game.counted = true; game.deals++; gains.forEach((g, i) => { game.scores[i] += g; }); }
-      const ends = o.over(game.scores);
+      const ends = o.over(game.scores, game.deals);
       const good = (seat) => (ends ? ends.includes(seat) : o.happy ? o.happy(s, seat) : gains[seat] > 0);
       [1, 2, 3].forEach((seat) => feel(seat, good(seat) ? 'happy' : people[seat].who === 'mouse' ? 'angry' : 'sad'));
       const talker = 1 + Math.floor(Math.random() * 3);
       say(talker, good(talker) ? 'win' : 'bad');
       if (good(0)) Sound.merge(9); else Sound.drop();
       marks();
-      shell.setMoves(game.deals);
+      shell.setMoves(score());
       save();
       await wait(1100);
       if (token !== mine) return;
@@ -452,13 +467,13 @@
         const with_ = ends.filter((x) => x).map(nameOf);
         const note = game.helped ? `${game.helped} ${game.helped === 1 ? 'hint' : 'hints'}` : '';
         $('ask').hidden = true;
-        shell.finish(0, { note, say: `${text} ${with_.length ? `You win the evening together with ${with_.join(' and ')}.` : `The evening is yours: ${game.scores[0]} points.`}` });
+        shell.finish(0, { note, say: `${text} ${with_.length ? `You win the evening together with ${with_.join(' and ')}.` : 'The evening is yours!'}` });
         return;
       }
       const box = $('ask');
       box.hidden = false;
       box.className = 'report';
-      const rows = [0, 1, 2, 3].map((seat) => `<li class="${gains[seat] > 0 !== !!o.low && gains[seat] ? 'up' : ''}"><span>${nameOf(seat)}</span><span>${gains[seat] ? `${gains[seat] > 0 ? '+' : ''}${gains[seat]}` : ''}</span><b>${game.scores[seat]}</b></li>`).join('');
+      const rows = [0, 1, 2, 3].map((seat) => `<li class="${good(seat) ? 'up' : ''}"><span>${nameOf(seat)}</span><span>${gains[seat] ? `${gains[seat] > 0 ? '+' : ''}${gains[seat]}` : ''}</span><b>${game.scores[seat]}</b></li>`).join('');
       box.innerHTML = `<h2>${ends ? `${ends.map(nameOf).join(' and ')} ${ends.length > 1 ? 'win' : 'wins'} the evening` : title}</h2><p>${text}</p><ul>${rows}</ul><div><button type="button" class="main">${ends ? 'New evening' : 'Next deal'}</button></div>`;
       const go = box.querySelector('.main');
       go.addEventListener('click', () => {
@@ -467,7 +482,7 @@
         begin({ ...game, state: G.deal(dealer, Math.random, s), dealer, past: [], counted: false, before: null });
       });
       go.focus({ preventScroll: true });
-      shell.say(ends ? `First to ${o.goal} points` : '');
+      shell.say(o.aim);
       shell.announce(`${title}. ${text}`);
     }
 
@@ -521,7 +536,7 @@
     shell.applySettings();
     begin(saved && saved.state ? { helped: 0, past: [], ...saved } : fresh(saved ? saved.level : 1));
     new ResizeObserver(relayout).observe(stage);
-    return { game: () => game, load: begin, pose: (moods) => { for (const seat of Object.keys(moods)) { people[seat].here = true; feel(+seat, moods[seat]); } standAll(); }, words: say, play, hint, busy: () => busy };
+    return { name: nameOf, refresh: () => { if (!busy) show(); }, game: () => game, load: begin, pose: (moods) => { for (const seat of Object.keys(moods)) { people[seat].here = true; feel(+seat, moods[seat]); } standAll(); }, words: say, play, hint, busy: () => busy };
   };
   /** Where the cards of a trick lie. */
   root.createCardTable.trick = (list) => list.map((t) => ({ card: t.card, x: SPOT[t.seat][0], y: SPOT[t.seat][1], flat: [[0.42, 0.14], [1.3, 0], [-0.42, -0.14], [-1.3, 0]][t.seat], r: [2, 7, -3, -8][t.seat] }));

@@ -16,10 +16,10 @@
   return function decide(G, view, seat, { games = 60, ms = 900, slip = 0, bold = 0, random = Math.random } = {}) {
     const all = G.moves(view);
     if (all.length === 1) return all[0];
-    if (random() < slip) return all[Math.floor(random() * all.length)];
-    if (!games) return G.quick(view, random);
     const list = G.ideas ? G.ideas(view) : all;
     if (list.length === 1) return list[0];
+    if (random() < slip) return list[Math.floor(random() * list.length)];
+    if (!games) return G.quick(view, random);
     const sum = list.map(() => 0);
     const end = Date.now() + ms;
     for (let n = 0; n < games && (n < 8 || Date.now() < end); n++) {

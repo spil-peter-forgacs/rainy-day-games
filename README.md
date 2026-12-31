@@ -35,7 +35,7 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
-**71 games** in 4 groups.
+**75 games** in 4 groups.
 
 ### Easy going
 
@@ -127,6 +127,10 @@ favourites and what you played last.
 | [Shogi](https://spil-peter-forgacs.github.io/rainy-day-games/games/shogi/) | Taken pieces come back for you |
 | [Go](https://spil-peter-forgacs.github.io/rainy-day-games/games/go/) | Fence off more than the other one |
 | [Snapszer](https://spil-peter-forgacs.github.io/rainy-day-games/games/snapszer/) | Call a card and find your secret partner |
+| [Zsírozás](https://spil-peter-forgacs.github.io/rainy-day-games/games/zsirozas/) | Two against two, hunting for fat cards |
+| [Makaó](https://spil-peter-forgacs.github.io/rainy-day-games/games/makao/) | Get rid of all your cards first |
+| [Hearts](https://spil-peter-forgacs.github.io/rainy-day-games/games/hearts/) | Take no hearts, and beware of the queen |
+| [Tarokk](https://spil-peter-forgacs.github.io/rainy-day-games/games/tarokk/) | Call the twenty and find your partner |
 <!-- /games -->
 
 The games in 3D need a browser with WebGL 2, which every current one has.

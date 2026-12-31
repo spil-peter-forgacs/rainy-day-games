@@ -10,6 +10,14 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'zsirozas': (1, 0, .9, '''() => { let k = 5; const luck = () => (k = (k * 48271) % 2147483647) / 2147483647; for (let n = 0; n < 9e4; n++) { const s = Logic.deal(3, luck); s.lead = s.turn = 1; for (let i = 0; i < 3; i++) Logic.go(s, Logic.quick(s, luck));
+        if (s.phase === 'play' && s.trick.some((t) => Logic.worth(t.card)) && Logic.winner(s.trick) !== 2 && s.hands[0].some((c) => Logic.rank(c) === 7) && s.hands[0].filter((c) => Logic.rank(c) < 5).length > 2) { s.points = [30, 20]; Table.load({ level: 1, state: s, scores: [3, 2, 3, 2], deals: 4, dealer: 3, past: [], helped: 0 }); Table.pose({ 1: 'happy', 2: 'wow', 3: 'happy' }); Table.words(2, 'Üss! Beat it!'); return; } } }'''),
+    'makao': (1, 0, .9, '''() => { let k = 11; const luck = () => (k = (k * 48271) % 2147483647) / 2147483647; const s = Logic.deal(3, luck); s.hands = [[0, 14, 19, 26], [7, 9], [21], [3, 4, 5]]; s.pile = [10, 12, 28, 31]; s.suit = 3; s.turn = 0; s.take = 0;
+        Table.load({ level: 1, state: s, scores: [12, 9, 17, 4], deals: 3, dealer: 3, past: [], helped: 0 }); Table.pose({ 1: 'sleep', 2: 'happy', 3: 'wow' }); Table.words(2, 'Makaó!'); }'''),
+    'hearts': (1, 0, .9, '''() => { const s = Logic.deal(3, Math.random); Object.assign(s, { phase: 'play', turn: 0, lead: 2, open: true, points: [2, 0, 5, 1], got: [[], [], [], []], hands: [[3, 9, 18, 24, 35, 49], [0, 1, 2, 4, 5], [14, 15, 16, 17, 19], [20, 21, 22, 23, 25]], trick: [{ seat: 2, card: 11 }, { seat: 3, card: 10 }], past: [{ seat: 0, card: 26 }] });
+        Table.load({ level: 1, state: s, scores: [8, 14, 21, 9], deals: 3, dealer: 3, past: [], helped: 0 }); Table.pose({ 1: 'sleep', 2: 'wow', 3: 'happy' }); Table.words(3, 'A lady for you!'); }'''),
+    'tarokk': (1, 0, .9, '''() => { const s = Logic.deal(3, Math.random); Object.assign(s, { phase: 'play', turn: 0, lead: 2, caller: 2, take: 2, called: 19, talon: [], out: [true, true, false, true], hands: [[19, 13, 8, 27, 34], [1, 2, 3, 4, 5], [6, 7, 9, 10], [11, 12, 14, 15]], trick: [{ seat: 2, card: 21 }, { seat: 3, card: 4 }], past: [{ seat: 0, card: 23 }], won: [[], [23, 24], [], []] });
+        Table.load({ level: 1, state: s, scores: [5, 2, -1, -6], deals: 2, dealer: 3, past: [], helped: 0 }); Table.pose({ 1: 'sleep', 2: 'happy', 3: 'wow' }); Table.words(2, 'Where is my partner?'); }'''),
     'snapszer': (1, 0, .9, '''() => { let k = 1; const luck = () => (k = (k * 48271) % 2147483647) / 2147483647; for (let n = 0; n < 9e4; n++) { const s = Logic.deal(3, luck); s.dealer = 1; s.caller = s.turn = 2; Logic.go(s, Logic.quick(s, luck)); for (let i = 0; i < 4; i++) Logic.go(s, -1); Logic.go(s, Logic.quick(s, luck));
         if (s.turn === 3) Logic.go(s, Logic.quick(s, luck)); if (s.turn === 0 && s.trick.length === 2 && s.hands[0].includes(s.called) && s.hands[0].filter((c) => [0, 2, 3].includes(c % 6)).length > 4) { Table.load({ level: 1, state: s, scores: [3, 1, 2, 4], deals: 4, dealer: 1, past: [], helped: 0 }); Table.pose({ 1: 'sleep', 2: 'happy', 3: 'wow' }); Table.words(2, 'Who has it?!'); return; } } }'''),
     'go': (6, 0, .6, 'GO'),
@@ -65,7 +73,7 @@ SHOTS = {
     'lettuce-watch': (9, 0, 7, 'WATCH'), 'marble-run': (20, 0, 2.6, "document.getElementById('go').click()"), 'table-tennis': (3, 0, .7, 'CLICK'),
 }
 # Games wider than the picture: how far to zoom out.
-WIDE = {'snapszer': 1.1, 'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'wizard-beads': 1.14, 'rain-chain-deluxe': 1.13, 'puddle-blocks-deluxe': 1.0, 'darts': 1.42, 'garden-cafe': 1.0, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
+WIDE = {'snapszer': 1.1, 'zsirozas': 1.1, 'makao': 1.1, 'hearts': 1.1, 'tarokk': 1.1, 'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'wizard-beads': 1.14, 'rain-chain-deluxe': 1.13, 'puddle-blocks-deluxe': 1.0, 'darts': 1.42, 'garden-cafe': 1.0, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
 SIZE = (480, 360)
 
 
