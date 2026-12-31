@@ -1,0 +1,6 @@
+#stage { position: relative; overflow: hidden; width: 100%; max-width: 900px; margin: 0 auto; border-radius: 22px; touch-action: none; user-select: none; -webkit-user-select: none; }
+#stage #canvas { position: absolute; inset: 0; z-index: 0; }
+#flat { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; }
+#knob { position: absolute; top: 0; left: 0; z-index: 2; width: 104px; height: 104px; border: 3px solid rgba(255, 255, 255, .75); border-radius: 50%; background: rgba(18, 50, 59, .16); pointer-events: none; }
+#knob i { position: absolute; inset: 29px; border-radius: 50%; background: rgba(255, 255, 255, .85); box-shadow: 0 2px 6px rgba(8, 24, 30, .35); }
+#tools [aria-pressed=true] { background: var(--line); }

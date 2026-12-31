@@ -86,4 +86,5 @@ window.GAMES = [
   { id: 'garden-guard', group: 'balls', name: 'Garden Guard', about: 'Plant flowers that guard your cabbages', like: 'tower defence defense snails plants' },
   { id: 'duck-bridge', group: 'logic', name: 'Duck Bridge', about: 'Build a bridge that holds the ducks', like: 'bridge building construction physics engineer' },
   { id: 'mole-crew', group: 'balls', name: 'Mole Crew', about: 'Give every mole a job and bring them home', like: 'crew jobs dig build rescue' },
+  { id: 'marble-maze', group: 'balls', name: 'Marble Maze 3D', about: 'Tilt the board, roll past the holes', like: 'labyrinth tilt ball board three dimensional' },
 ];

@@ -624,6 +624,13 @@ const FILES = [
   'games/mole-crew/js/main.js',
   'games/mole-crew/icons/icon.svg',
   'games/mole-crew/icons/picture.webp',
+  'games/marble-maze/index.html',
+  'games/marble-maze/css/style.css',
+  'games/marble-maze/js/logic.js',
+  'games/marble-maze/js/render.js',
+  'games/marble-maze/js/main.js',
+  'games/marble-maze/icons/icon.svg',
+  'games/marble-maze/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

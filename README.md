@@ -35,7 +35,7 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
-**78 games** in 4 groups.
+**79 games** in 4 groups.
 
 ### Easy going
 
@@ -113,6 +113,7 @@ favourites and what you played last.
 | [Honey Paws](https://spil-peter-forgacs.github.io/rainy-day-games/games/honey-paws/) | Sneak past wasps to flowers and honey |
 | [Garden Guard](https://spil-peter-forgacs.github.io/rainy-day-games/games/garden-guard/) | Plant flowers that guard your cabbages |
 | [Mole Crew](https://spil-peter-forgacs.github.io/rainy-day-games/games/mole-crew/) | Give every mole a job and bring them home |
+| [Marble Maze 3D](https://spil-peter-forgacs.github.io/rainy-day-games/games/marble-maze/) | Tilt the board, roll past the holes |
 
 ### Cards and stones
 
