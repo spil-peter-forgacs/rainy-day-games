@@ -61,4 +61,5 @@ window.GAMES = [
   { id: 'gone-fishing', group: 'balls', name: 'Gone Fishing', about: 'Bring fish home and fill your fish book', like: 'fish angling hook sea collect boat' },
   { id: 'checkers', group: 'cards', name: 'Checkers', about: 'Jump over the stones of your rival', like: 'draughts dame damspel board two players', names: true },
   { id: 'cloud-breaker', group: 'balls', name: 'Cloud Breaker', about: 'Bounce the sun until the sky is clear', like: 'brick breaker bricks paddle ball bounce' },
+  { id: 'garden-golf', group: 'balls', name: 'Garden Golf', about: 'Into the cup with as few hits as you can', like: 'mini golf minigolf putt ball hole' },
 ];

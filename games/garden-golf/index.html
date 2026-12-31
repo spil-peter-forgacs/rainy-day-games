@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Garden Golf</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A mobile-friendly mini golf game: 18 holes in the garden with ponds, windmills, mushrooms and mole holes.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="canvas" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="12" y="4" width="108" height="64" rx="8" fill="#9ed36f"/><rect x="13.5" y="5.5" width="105" height="61" rx="7" fill="none" stroke="#a9713f" stroke-width="3"/><circle cx="98" cy="34" r="5" fill="#23402c"/><path d="M98 34v-20" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M98 14q8 0 13 5-6 3-13 4z" fill="#d6336c"/><path d="M58 40L82 35M76 31l6 4-5 6" fill="none" stroke="#3aa76d" stroke-width="4"/><circle cx="50" cy="42" r="5" fill="#ffffff"/><path d="M46 44L30 50" fill="none" stroke="#ffffff" stroke-width="1.5"/><circle cx="28" cy="51" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="28" cy="51" r="3.5" fill="var(--accent)"/></svg><p>Pull your finger back anywhere, like a slingshot. The further you pull, the harder the hit. Let go to play.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="12" y="4" width="108" height="64" rx="8" fill="#9ed36f"/><rect x="13.5" y="5.5" width="105" height="61" rx="7" fill="none" stroke="#a9713f" stroke-width="3"/><ellipse cx="42" cy="34" rx="18" ry="13" fill="#5fb2df" stroke="#e6d9b0" stroke-width="2"/><ellipse cx="92" cy="34" rx="18" ry="13" fill="#ecd596" stroke="#d9bd77" stroke-width="2"/><path d="M36 28l12 12M48 28L36 40" fill="none" stroke="var(--accent)" stroke-width="3"/></svg><p>Water costs one extra hit. Sand holds the ball. On dark grass it rolls the way the arrows point.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="12" y="4" width="108" height="64" rx="8" fill="#9ed36f"/><rect x="13.5" y="5.5" width="105" height="61" rx="7" fill="none" stroke="#a9713f" stroke-width="3"/><circle cx="34" cy="34" r="11" fill="#8a5f3c"/><circle cx="34" cy="34" r="7.5" fill="#3a2516"/><circle cx="66" cy="34" r="11" fill="#c9333a"/><circle cx="66" cy="34" r="9.5" fill="#e8474c"/><circle cx="66" cy="34" r="2.5" fill="#fff"/><circle cx="71" cy="38" r="2" fill="#fff"/><circle cx="61" cy="31" r="2" fill="#fff"/><rect x="98" y="32.5" width="16" height="3" fill="#fffaf0" stroke="#e23b3f" stroke-width=".8" transform="rotate(30 98 34)"/><rect x="98" y="32.5" width="16" height="3" fill="#fffaf0" stroke="#e23b3f" stroke-width=".8" transform="rotate(120 98 34)"/><rect x="98" y="32.5" width="16" height="3" fill="#fffaf0" stroke="#e23b3f" stroke-width=".8" transform="rotate(210 98 34)"/><rect x="98" y="32.5" width="16" height="3" fill="#fffaf0" stroke="#e23b3f" stroke-width=".8" transform="rotate(300 98 34)"/><circle cx="98" cy="34" r="4" fill="#e2504a"/></svg><p>A mole hole takes the ball to the other one. Mushrooms throw it off, and sails push it away.</p></li>
+      </ol>
+      <p class="note">To give up a shot, slide back to where you began. Par is what a good player needs.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="../../shared/scenery.js"></script>
+  <script src="js/holes.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

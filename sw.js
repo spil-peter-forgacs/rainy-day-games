@@ -428,6 +428,15 @@ const FILES = [
   'games/cloud-breaker/js/main.js',
   'games/cloud-breaker/icons/icon.svg',
   'games/cloud-breaker/icons/picture.webp',
+
+  'games/garden-golf/index.html',
+  'games/garden-golf/css/style.css',
+  'games/garden-golf/js/holes.js',
+  'games/garden-golf/js/logic.js',
+  'games/garden-golf/js/render.js',
+  'games/garden-golf/js/main.js',
+  'games/garden-golf/icons/icon.svg',
+  'games/garden-golf/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
