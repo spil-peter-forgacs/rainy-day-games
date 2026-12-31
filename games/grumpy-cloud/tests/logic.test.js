@@ -7,7 +7,7 @@ const C = require('../../cloudburst/js/comb.js');
 const until = (s, events, stop) => { for (let i = 0; i < 600 && !stop(); i++) L.tick(s, 1 / 60, events); };
 
 test('a shot through a hole hits the cloud, one beside it brings a new row in time', () => {
-  const s = L.newGame(1);
+  const s = L.newGame(3);
   for (const row of s.rows) row.cells.fill(C.NONE);
   s.rows[0].cells[0] = 1;
   while (Math.abs(L.cloudAt(s, 0.45).x - 4.5) > 0.2) L.tick(s, 1 / 60, []);
@@ -15,6 +15,8 @@ test('a shot through a hole hits the cloud, one beside it brings a new row in ti
   L.shoot(s, 0);
   until(s, events, () => !s.ball);
   assert.equal(events[0].type, 'hit');
+  assert.equal(s.added, 1); // its revenge: a row without a gap
+  assert.ok(s.rows[0].cells.every((v) => v !== C.NONE));
   const t = L.newGame(1);
   for (const row of t.rows) row.cells.fill(C.NONE);
   t.rows[0].cells[0] = 1;

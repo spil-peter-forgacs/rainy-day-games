@@ -5,3 +5,7 @@
 @keyframes rise { 70% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -170%); } }
 @media (prefers-reduced-motion: reduce) { @keyframes rise { to { opacity: 0; } } }
 #sorry { margin: auto; padding: 20px; text-align: center; }
+#meter { position: absolute; z-index: 1; top: 10px; left: 50%; width: min(46%, 220px); height: 14px; border: 3px solid #12323b; border-radius: 9px; background: #fff; transform: translateX(-50%); pointer-events: none; }
+#meter[hidden] { display: none; }
+#meter i { display: block; height: 100%; border-radius: 6px; background: #ffc021; transition: width .4s; }
+#meter svg { position: absolute; top: -11px; right: -20px; width: 32px; height: 32px; stroke: none; }

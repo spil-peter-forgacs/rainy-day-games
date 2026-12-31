@@ -114,6 +114,30 @@
       for (let i = 0; i < n; i++) drops.push({ x, y, fill, vx: (Math.random() - 0.5) * 7 * force, vy: (-1 - Math.random() * 4) * force, r: 0.05 + Math.random() * 0.07, life: 0.35 + Math.random() * 0.25 });
     }
 
+    /** The sun that comes out after winning, `k` from 0 to 1. */
+    function sunshine(x, y, k) {
+      const r = 1.9 * k;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.save();
+      ctx.rotate(reduced.matches ? 0 : clock * 0.3);
+      ctx.fillStyle = '#ffc021';
+      for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.moveTo(-0.36, -r - 0.14); ctx.lineTo(0, -r - 1.1 * k); ctx.lineTo(0.36, -r - 0.14); ctx.fill(); }
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, 7);
+      ctx.fill();
+      ctx.restore();
+      ctx.scale(k, k);
+      ctx.fillStyle = ctx.strokeStyle = INK;
+      for (const side of [-1, 1]) { ctx.beginPath(); ctx.arc(side * 0.65, -0.3, 0.15, 0, 7); ctx.fill(); }
+      ctx.beginPath();
+      ctx.arc(0, 0.1, 0.85, 0.5, Math.PI - 0.5);
+      ctx.lineWidth = 0.14;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.restore();
+    }
+
     /** Moves everything on and draws it. */
     function effects(dt, ink, panel) {
       clock += dt;
@@ -173,7 +197,7 @@
     }
 
     return {
-      ball, aim, hand, burst, splash, effects,
+      ball, aim, hand, sunshine, burst, splash, effects,
       word(text, x, y) { words.push({ text, x, y, t: 0 }); },
       busy: () => pops.length + falls.length + drops.length + words.length > 0,
       clear() { pops = []; falls = []; drops = []; words = []; },

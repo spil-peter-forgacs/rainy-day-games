@@ -1,6 +1,7 @@
 /*
  * Rules of Cloudburst: a cloud of balls sinks without a break. Three of a colour burst, what hangs on nothing falls,
- * and falling balls make the cloud lighter, so it goes up a little. The honeycomb itself is in comb.js.
+ * and falling balls make the cloud lighter, so it goes up a little. A level has only so many rows: when all are gone the
+ * sun comes out. The endless modes go on until a ball comes too low. The honeycomb itself is in comb.js.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./comb.js'));
@@ -20,28 +21,44 @@
     { name: 'Storm', colors: 6, start: 6, pace: 0.12, more: 0.0017 },
   ];
 
-  function newGame(mode, seed) {
-    const s = { mode, seed: seed | 0, rows: [], top: 0.5, added: 0, score: 0, burst: 0, chain: 0, balls: [], now: 0, next: 0, wait: 0, lift: 0, over: false };
-    for (let i = 0; i < MODES[mode].start; i++) row(s);
+  /** What a level is made of; `rows` counts all rows that will come. */
+  const levelOf = (n) => ({
+    colors: n < 4 ? 3 : n < 16 ? 4 : n < 36 ? 5 : 6, start: Math.min(6, 4 + Math.floor(n / 6)), rows: Math.min(36, 5 + Math.floor(n * 0.7)),
+    pace: Math.min(0.13, 0.07 + n * 0.0013), more: 0, sun: n < 5 ? 0 : 0.025, full: 0.95,
+  });
+  const shapeOf = (s) => (s.level ? levelOf(s.level) : MODES[s.mode]);
+
+  /** An endless game in one of the modes, or level `level`, which is the same for everybody. */
+  function newGame(mode, seed, level = 0) {
+    const s = { mode, level, left: level ? levelOf(level).rows : 0, won: false, seed: seed | 0, rows: [], top: 0.5, added: 0, score: 0, burst: 0, chain: 0, balls: [], now: 0, next: 0, wait: 0, lift: 0, over: false };
+    for (let i = 0; i < shapeOf(s).start; i++) row(s);
     s.now = draw(s);
     s.next = draw(s);
     return s;
   }
   function row(s) {
-    const { colors } = MODES[s.mode];
-    Comb.addRow(s, colors, { full: s.added < 5 ? 1 : 0.94, sun: s.added < 5 ? 0 : 0.022 });
+    const { colors, sun = 0.022, full = 0.94 } = shapeOf(s);
+    Comb.addRow(s, colors, { full: s.added < 5 ? 1 : full, sun: s.added < 5 ? 0 : sun });
     s.added++;
+    if (s.level) s.left--;
   }
   /** The next colour, always one that hangs low enough to be of use. */
   function draw(s) {
-    const can = Comb.left(s.rows.slice(1));
+    const low = Comb.left(s.rows.slice(1));
+    const can = low.length ? low : Comb.left(s.rows);
     const list = can.length ? can : [0, 1, 2];
     return list[Math.floor(Comb.roll(s) * list.length)];
   }
 
+  /** Whether no more rows will come. */
+  const allOut = (s) => s.level > 0 && s.left <= 0;
+  /** Part of a level that is done, 0 to 1. */
+  const done = (s) => (s.won ? 1 : Math.max(0, 1 - (s.left + Comb.lowest(s.rows) + 1) / levelOf(s.level).rows));
+
   /** Units the cloud sinks per second. With much free sky it hurries. */
   function pace(s) {
-    const { pace: base, more } = MODES[s.mode];
+    const { pace: base, more } = shapeOf(s);
+    if (allOut(s)) return base;
     const low = s.top + Comb.lowest(s.rows) * HIGH;
     return (base + s.added * more) * (low < 4 ? 7 : low < 6 ? 2.2 : 1);
   }
@@ -60,14 +77,15 @@
   function tick(s, dt, events) {
     if (s.over) return;
     s.wait = Math.max(0, s.wait - dt);
-    if (s.lift > 0) { const d = Math.min(s.lift, dt * 2.4); s.lift -= d; s.top -= d; } else s.top += pace(s) * dt;
-    while (s.top > 0.5) { row(s); s.top -= HIGH; events.push({ type: 'row' }); }
+    if (s.lift > 0) { const d = Math.min(s.lift, dt * 2.4); s.lift -= d; s.top = allOut(s) ? Math.max(0.5, s.top - d) : s.top - d; } else s.top += pace(s) * dt;
+    while (s.top > 0.5 && !allOut(s)) { row(s); s.top -= HIGH; events.push({ type: 'row' }); }
     s.balls = s.balls.filter((ball) => {
       if (!Comb.fly(ball, SPEED * dt, s.rows, s.top) && ball.y > s.top) return true;
       settle(s, ball, events);
       return false;
     });
     const low = Comb.lowest(s.rows);
+    if (low < 0 && allOut(s)) { s.over = s.won = true; s.balls = []; events.push({ type: 'won' }); return; }
     if (low >= 0 && s.top + low * HIGH > LINE) { s.over = true; events.push({ type: 'over' }); }
   }
 
@@ -127,5 +145,5 @@
     return best;
   }
 
-  return { MODES, LINE, SHOOTER, FLATTEST, SPEED, NONE, COLS, HIGH, newGame, pace, shoot, swap, tick, trace, robot };
+  return { MODES, LINE, SHOOTER, FLATTEST, SPEED, NONE, COLS, HIGH, levelOf, newGame, done, pace, shoot, swap, tick, trace, robot };
 });

@@ -1,6 +1,7 @@
 /*
  * Rules of Grumpy Cloud: balls hang on a rope, and a cloud in a bad mood floats above them. One shoots a hole and hits
- * the cloud through it. Shots that do nothing are counted, and after some of them a new row comes at the top.
+ * the cloud through it. It takes revenge for every hit with a full new row, which closes the hole. Shots that do nothing
+ * are counted, and after some of them a new row comes too.
  * The honeycomb is the one of Cloudburst.
  */
 (function (root, factory) {
@@ -87,7 +88,7 @@
     s.misses = 0;
     s.daze = 1.1;
     events.push({ type: 'hit', x, y, color });
-    if (s.hits < shapeOf(s.level).need) return;
+    if (s.hits < shapeOf(s.level).need) { newRow(s, events, 1); return; }
     s.won = true;
     const fallen = [];
     s.rows.forEach((row, r) => row.cells.forEach((v, c) => { if (v !== Comb.NONE) fallen.push([Comb.xOf(row, c), ROPE + r * HIGH, v]); }));
@@ -111,9 +112,12 @@
     if (can.length) { if (!can.includes(s.now)) s.now = draw(s); if (!can.includes(s.next)) s.next = draw(s); }
   }
   function miss(s, events) {
-    const { patience, colors, full } = shapeOf(s.level);
+    const { patience, full } = shapeOf(s.level);
     s.misses++;
-    if (s.misses < patience) return;
+    if (s.misses >= patience) newRow(s, events, full);
+  }
+  function newRow(s, events, full) {
+    const { colors } = shapeOf(s.level);
     s.misses = 0;
     s.added++;
     Comb.addRow(s, colors, { full });

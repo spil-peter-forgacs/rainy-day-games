@@ -16,11 +16,13 @@
   const STEEPEST = Math.PI / 2 - L.FLATTEST;
   const START = 'Drag to aim, let go to shoot. Tap to start';
 
+  const ENDLESS = 1000; // numbers of the endless modes begin after this
   let state = null;
   let waiting = false;
   let aim = null; // angle
   let slide = 1;
   let shake = 0;
+  let joy = 0; // after winning the sun comes out
   let clock = 0;
   let box = { unit: 40, left: 0, top: 0, w: 1, h: 1 };
   let [last, frame] = [0, 0];
@@ -28,18 +30,25 @@
   const shell = window.createShell({
     store: 'cloudburst-v1',
     unit: ['point', 'points'],
-    names: L.MODES.map((m) => m.name),
+    extra: L.MODES.map((m) => `Endless: ${m.name}`),
+    renewed: { mark: 'levels', levels: (n) => n < 4, to: (n) => ENDLESS + n },
     done: 'You scored',
     higher: true,
-    onLevel: (number) => { begin(L.newGame(number - 1, Date.now()), number); wait(true, START); },
+    onLevel: open,
     onSettings: (settings) => { paint.setSymbols(settings.symbols); wake(); },
   });
 
+  function open(number) {
+    begin(number > ENDLESS ? L.newGame(number - ENDLESS - 1, Date.now()) : L.newGame(0, number * 977, number), number);
+    wait(true, number === 1 ? START : number < 4 ? 'Clear them all. Tap to start' : 'Tap to start');
+  }
+  const numberOf = () => state.level || ENDLESS + 1 + state.mode;
   function begin(next, number) {
     state = next;
     waiting = false;
     aim = null;
     slide = 1;
+    joy = 0;
     paint.clear();
     shell.enter(number);
     refresh();
@@ -47,7 +56,9 @@
   }
   function refresh() {
     shell.setMoves(state.score);
-    $('restart').disabled = !state.score;
+    $('restart').disabled = !state.score && !state.over;
+    $('meter').hidden = !state.level;
+    if (state.level) { const k = L.done(state); $('meter').firstChild.style.width = `${Math.round(k * 100)}%`; $('meter').setAttribute('aria-label', `${Math.round(k * 100)} per cent done`); }
     $('pause').disabled = waiting || state.over;
     wake();
   }
@@ -58,7 +69,7 @@
     shell.say(on ? text : '');
     refresh();
   }
-  const save = () => shell.save({ level: state.mode + 1, state: state.over ? null : { ...state, balls: [] } });
+  const save = () => shell.save({ level: numberOf() + (state.won ? 1 : 0), state: state.over ? null : { ...state, balls: [] } });
 
   /* ---------- Playing ---------- */
 
@@ -75,9 +86,10 @@
     }
     slide = Math.min(1, slide + dt * 7);
     shake = Math.max(0, shake - dt);
+    if (state.won) joy = Math.min(1, joy + dt);
     if (!reduced.matches) clock += dt;
     draw(dt);
-    if (going() || paint.busy() || slide < 1 || shake > 0) frame = requestAnimationFrame(tick);
+    if (going() || paint.busy() || slide < 1 || shake > 0 || (state.won && $('done').hidden)) frame = requestAnimationFrame(tick);
   }
   function happen(event) {
     if (event.type === 'stick') { Sound.drop(); refresh(); }
@@ -98,7 +110,17 @@
       const mine = state;
       refresh();
       save();
-      setTimeout(() => { if (state === mine) shell.finish(0, { say: `${state.burst} balls burst or fell.` }); }, 900);
+      if (state.level) shell.say('Too low. Restart to try again');
+      else setTimeout(() => { if (state === mine) shell.finish(0, { say: `${state.burst} balls burst or fell.` }); }, 900);
+    }
+    if (event.type === 'won') {
+      const mine = state;
+      Sound.win();
+      shell.buzz([20, 40, 60]);
+      shell.say('All clear!');
+      refresh();
+      save();
+      setTimeout(() => { if (state === mine) shell.finish(0, { say: `All ${state.burst} balls are gone.` }); }, 2300);
     }
   }
   function shoot(angle) {
@@ -147,7 +169,7 @@
     ctx.stroke();
     // Hills with the mole.
     for (const [y, c, bend] of [[13.1, dark ? '#33584c' : '#b7d99a', 0.5], [13.75, dark ? '#27473d' : '#93c374', -0.35]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x0, HEIGHT); ctx.lineTo(x0, y); ctx.quadraticCurveTo(C.COLS / 2, y - bend, x1, y); ctx.lineTo(x1, HEIGHT); ctx.fill(); }
-    S.draw(ctx, 'mole', 7.4, 13.5, 1.9, 0);
+    S.draw(ctx, 'mole', 7.4, 13.5 - (joy > 0 && !reduced.matches ? Math.abs(Math.sin(clock * 7)) * 0.4 : 0), 1.9, 0);
     S.draw(ctx, 'mushroom', 0.6, 14, 0.9, 0);
     S.draw(ctx, 'mushroom', 8.6, 14.15, 0.7, 0);
     // Beside the field it is a little darker, so one sees where balls bounce.
@@ -165,10 +187,13 @@
     ctx.setLineDash([]);
 
     state.rows.forEach((row, r) => row.cells.forEach((v, c) => { if (v !== C.NONE) paint.ball(C.xOf(row, c), state.top + r * C.HIGH, v); }));
-    // The cloud that everything comes out of.
+    if (joy > 0) paint.sunshine(C.COLS / 2, 5, joy);
+    // The cloud that everything comes out of. When the last row is out, it comes down with it.
+    const sunk = Math.max(0, state.top - 0.5) * (state.level ? 1 : 0);
     ctx.fillStyle = dark ? '#7f90b5' : '#ffffff';
+    if (sunk > 0 && !joy) ctx.fillRect(x0, y0 - 1, x1 - x0, sunk + 1);
     ctx.beginPath();
-    for (let i = -8; i < 24; i++) { const x = i * 0.95 + 0.2; const y = y0 - 0.15 + Math.sin(i * 2.3 + clock * 0.6) * 0.07; ctx.moveTo(x, y); ctx.arc(x, y, 0.62 + ((i * 7 + 70) % 4) * 0.07, 0, 7); }
+    for (let i = -8; i < 24; i++) { const x = i * 0.95 + 0.2; const y = y0 - 0.15 + sunk - joy * 2 + Math.sin(i * 2.3 + clock * 0.6) * 0.07; ctx.moveTo(x, y); ctx.arc(x, y, 0.62 + ((i * 7 + 70) % 4) * 0.07, 0, 7); }
     ctx.fill();
     const ink = dark ? '#eaf4f4' : '#12323b';
     if (aim !== null && !state.over) paint.aim(L.trace(state, aim), state.now, ink, ink);
@@ -226,7 +251,7 @@
     else { if (aim === null) aim = 0; shoot(aim); }
   });
 
-  $('restart').addEventListener('click', () => { Sound.drop(); begin(L.newGame(state.mode, Date.now()), state.mode + 1); });
+  $('restart').addEventListener('click', () => { Sound.drop(); open(numberOf()); wait(false); });
   $('pause').addEventListener('click', () => wait(true));
   $('swap').addEventListener('click', swap);
   const rest = () => { if (state && !state.over && !waiting) wait(true); };
@@ -239,9 +264,6 @@
   shell.applySettings();
   const { saved } = shell;
   layout();
-  if (saved && saved.state) { begin(saved.state, saved.level); wait(true); } else {
-    begin(L.newGame(saved ? saved.level - 1 : 0, Date.now()), saved ? saved.level : 1);
-    wait(true, START);
-  }
+  if (saved && saved.state && 'level' in saved.state) { begin(saved.state, saved.level); wait(true); } else open(saved ? saved.level : shell.progress.unlocked);
   new ResizeObserver(layout).observe($('stage'));
 })();

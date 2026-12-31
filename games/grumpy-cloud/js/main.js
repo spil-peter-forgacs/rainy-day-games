@@ -97,7 +97,7 @@
       if (more) paint.word('Ouch!', event.x, 2.6);
       shell.announce(more ? `Hit! ${more} more.` : 'Hit!');
     }
-    if (event.type === 'row') { shake = 0.25; Sound.tick(); shell.say('A new row!'); shell.announce('A new row of balls.'); setTimeout(() => { if (!state.over && !state.won) shell.say(''); }, 1300); }
+    if (event.type === 'row') { shake = 0.25; Sound.tick(); shell.say(ouch > 0.9 ? 'Ouch! It sends a new row' : 'A new row!'); shell.announce('A new row of balls.'); setTimeout(() => { if (!state.over && !state.won) shell.say(''); }, 1300); }
     if (event.type === 'over') { shake = 0.5; Sound.nope(); shell.buzz(60); }
     if (event.type === 'won') {
       paint.burst(event);
@@ -214,7 +214,7 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    if (joy > 0) sunshine();
+    if (joy > 0) paint.sunshine(C.COLS / 2, 5.2, joy);
     drawCloud(dark);
     // The rope, and what hangs on it.
     ctx.strokeStyle = '#b98a55';
@@ -242,19 +242,6 @@
       if (i < patience - state.misses) { ctx.fillStyle = patience - state.misses === 1 ? '#e8558f' : ink; ctx.fill(); }
     }
     paint.effects(dt, ink, dark ? '#1d2c4d' : '#ffffff');
-    ctx.restore();
-  }
-
-  function sunshine() {
-    const [x, y, r] = [C.COLS / 2, 5.2, 1.9 * joy];
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(clock * 0.3);
-    ctx.fillStyle = '#ffc021';
-    for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.moveTo(-0.36, -r - 0.14); ctx.lineTo(0, -r - 1.1 * joy); ctx.lineTo(0.36, -r - 0.14); ctx.fill(); }
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, 7);
-    ctx.fill();
     ctx.restore();
   }
 

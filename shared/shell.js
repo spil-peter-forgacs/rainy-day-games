@@ -5,6 +5,7 @@
  * createShell({ store, unit: ['tap', 'taps'], done: 'Cleared in', onLevel })
  * Fewer is better, unless `higher` is set. `settings` adds switches with their start values.
  * `names` replaces the endless levels by a few named ones that are all open; `picture(n)` gives each a picture.
+ * `extra` adds named ones beside the numbered levels, like endless modes; they are always open and numbered from 1001.
  * With `timed` the shell runs a clock and the score is the time; a star means: without hints.
  *
  * Games without levels can use wirePage() alone: settings, dialogs and offline support.
@@ -13,6 +14,7 @@
   'use strict';
 
   const TOP = 5; // scores kept per level
+  const EXTRA = 1000;
   const $ = (id) => document.getElementById(id);
 
   /** Connects the dialogs and settings switches found on the page. */
@@ -66,12 +68,13 @@
       settings: Object.assign({ sound: true, vibration: true, symbols: false }, options.settings, saved.settings),
     };
     let current = saved.current || null;
-    // Levels that were made anew: scores of the old ones say nothing any more. `renewed` = { mark, levels(n) }.
+    // Levels that were made anew: scores of the old ones say nothing any more. `renewed` = { mark, levels(n), to(n) };
+    // with `to` they only got another number and keep their scores.
     if (options.renewed) {
       progress.renewed = options.renewed.mark;
       if (saved.renewed !== options.renewed.mark) {
-        for (const list of [progress.scores, progress.target]) for (const n of Object.keys(list)) if (options.renewed.levels(+n)) delete list[n];
-        if (current && options.renewed.levels(current.level)) current = { level: current.level };
+        for (const list of [progress.scores, progress.target]) for (const n of Object.keys(list)) if (options.renewed.levels(+n)) { if (options.renewed.to) list[options.renewed.to(+n)] = list[n]; delete list[n]; }
+        if (current && options.renewed.levels(current.level)) current = { level: options.renewed.to ? options.renewed.to(current.level) : current.level };
       }
     }
     let level = 1;
@@ -79,8 +82,9 @@
     let message = '';
     let stopped = false;
 
-    const nameOf = (n) => (options.names ? options.names[n - 1] : `Level ${n}`);
-    const after = (n) => (options.names ? (n % options.names.length) + 1 : n + 1);
+    const isExtra = (n) => n > EXTRA;
+    const nameOf = (n) => (isExtra(n) ? options.extra[n - EXTRA - 1] : options.names ? options.names[n - 1] : `Level ${n}`);
+    const after = (n) => (isExtra(n) ? EXTRA + 1 + ((n - EXTRA) % options.extra.length) : options.names ? (n % options.names.length) + 1 : n + 1);
 
     /** Whether one result is better than another. */
     const beats = (a, b) => (options.higher ? a > b : a < b);
@@ -120,7 +124,7 @@
       const list = (progress.scores[level] || []).concat(score).sort((a, b) => (options.higher ? b.moves - a.moves : a.moves - b.moves)).slice(0, TOP);
       progress.scores[level] = list;
       if (target) progress.target[level] = target;
-      if (!options.names) progress.unlocked = Math.max(progress.unlocked, level + 1);
+      if (!options.names && !isExtra(level)) progress.unlocked = Math.max(progress.unlocked, level + 1);
 
       const parts = [];
       if (old && beats(moves, old)) parts.push(`New best! You beat your ${old}.`);
@@ -143,7 +147,7 @@
         row.classList.toggle('now', s === score);
         return row;
       }));
-      $('next').textContent = options.names ? `Play ${nameOf(after(level))}` : `Play level ${level + 1}`;
+      $('next').textContent = options.names || isExtra(level) ? `Play ${nameOf(after(level))}` : `Play level ${level + 1}`;
       message = '';
       render();
       save();
@@ -170,12 +174,13 @@
       const shown = options.names ? options.names.length : Math.max(testing ? 200 : 30, Math.ceil((progress.unlocked + 5) / 5) * 5);
       $('level-grid').classList.toggle('named', !!options.names);
       $('level-grid').classList.toggle('album', !!options.picture);
-      $('level-grid').replaceChildren(...Array.from({ length: shown }, (_, k) => {
-        const n = k + 1;
+      const all = (options.extra || []).map((_, i) => EXTRA + 1 + i).concat(Array.from({ length: shown }, (_, k) => k + 1));
+      $('level-grid').replaceChildren(...all.map((n) => {
         const button = document.createElement('button');
         const best = bestOf(n);
         button.type = 'button';
-        button.textContent = options.names ? nameOf(n) : n;
+        button.textContent = options.names || isExtra(n) ? nameOf(n) : n;
+        button.classList.toggle('extra', isExtra(n));
         if (options.picture) {
           const img = new Image();
           img.src = options.picture(n);
@@ -187,7 +192,7 @@
           small.textContent = hasStar(n) ? `★ ${best}` : best;
           button.append(small);
         }
-        button.disabled = !testing && n > progress.unlocked + AHEAD;
+        button.disabled = !testing && !isExtra(n) && n > progress.unlocked + AHEAD;
         button.classList.toggle('solved', !!best);
         if (n === level) button.setAttribute('aria-current', 'true');
         button.setAttribute('aria-label', `${nameOf(n)}${best ? `, best ${count(best)}` : button.disabled ? ', locked' : ''}`);

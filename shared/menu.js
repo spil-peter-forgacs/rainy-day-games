@@ -88,7 +88,7 @@
 
   /* ---------- The village ---------- */
 
-  const levelOf = (game) => { const saved = savedOf(game.id); const level = (saved.current && saved.current.level) || saved.unlocked; return level && !game.names ? `Level ${level}` : ''; };
+  const levelOf = (game) => { const saved = savedOf(game.id); const level = (saved.current && saved.current.level) || saved.unlocked; return level > 1000 ? 'Endless' : level && !game.names ? `Level ${level}` : ''; };
   const inGroup = (key) => GAMES.filter((game) => game.group === key);
 
   function showVillage() {

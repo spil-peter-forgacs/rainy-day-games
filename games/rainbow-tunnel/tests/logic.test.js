@@ -54,3 +54,21 @@ test('somebody who takes aim lasts for minutes', () => {
     assert.ok(t > 80, `${L.MODES[mode].name}: ${t}`);
   }
 });
+
+test('levels have an end, are the same for everybody, and can be won', () => {
+  assert.deepEqual(L.newGame(0, 5, 5), L.newGame(0, 5, 5));
+  let lost = 0;
+  for (let level = 1; level <= 50; level += level < 8 ? 1 : 3) {
+    const s = L.newGame(0, level * 977, level);
+    let [t, next] = [0, 0];
+    const events = [];
+    for (; !s.over && t < 600; t += 1 / 30) {
+      if (t >= next && !s.ball && s.wait <= 0) { const plan = L.robot(s); if (plan) { if (plan.swap) L.swap(s); L.shoot(s, plan.d); } next = t + 1.7; }
+      L.tick(s, 1 / 30, events);
+    }
+    if (process.env.SHOW) console.log(level, s.won ? 'won' : 'lost', Math.round(t), 's', s.score, 'points');
+    assert.ok(s.over, `level ${level} does not end`);
+    if (s.won) { assert.ok(events.some((e) => e.type === 'won')); assert.equal(L.done(s), 1); } else lost++;
+  }
+  assert.ok(lost <= 2, `${lost} lost`);
+});

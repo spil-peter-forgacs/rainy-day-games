@@ -66,6 +66,7 @@
     let falls = [];
     let drops = [];
     let clock = 0;
+    let joy = 0; // after winning the sun comes through the tunnel
     let slide = 1;
     let shake = 0;
     let box = { w: 1, h: 1, angle: 1 };
@@ -116,6 +117,15 @@
         }
       };
       s.layers.forEach((l, k) => l.cells.forEach((v, i) => { if (v !== L.NONE) put(...L.at(s, k, i), v); }));
+      if (s.won) {
+        joy = Math.min(1, joy + dt * 0.8);
+        const k = joy * joy * (3 - 2 * joy);
+        const [y, z] = [0.6 + (reduced.matches ? 0 : Math.sin(clock * 3) * 0.12), -15 + k * 13];
+        list.push({ mesh: round, at: place(0, y, z, { s: 3.4 }), tint: '#ffe45c', glow: 0.8, shade: false }, { mesh: crown, at: place(0, y, z - 0.2, { rz: clock * 0.6, s: 3.9 }), glow: 0.8, shade: false });
+        const skin = (a, b, s) => place(a, y + b, z + Math.sqrt(Math.max(0, 1.63 ** 2 - a * a - b * b)), { s }); // on the front of the sun
+        for (const side of [-1, 1]) list.push({ mesh: drop, at: skin(side * 0.52, 0.34, 0.15), tint: '#12323b', glow: 1, shade: false });
+        for (let i = 0; i <= 18; i++) { const a = Math.PI + 0.5 + (i / 18) * (Math.PI - 1); list.push({ mesh: drop, at: skin(Math.cos(a) * 0.82, 0.1 + Math.sin(a) * 0.72, 0.085), tint: '#12323b', glow: 1, shade: false }); }
+      } else joy = 0;
       const danger = Math.max(0, Math.min(1, (L.nearest(s) - L.LIMIT + 2.4) / 2));
       list.push({ mesh: frame, at: place(0, 0, L.LIMIT + 0.5), tint: danger > 0.02 ? '#e8336d' : '#ffffff', glow: 1, alpha: 0.35 + danger * (0.5 + (reduced.matches ? 0 : Math.sin(clock * 9) * 0.14)), shade: false });
       if (aim) {

@@ -2,7 +2,7 @@
  * Rules of Rainbow Tunnel: a wall of balls comes towards the player through a tunnel. x goes right, y up, z towards the
  * player; one unit is one ball. The balls lie like oranges in a box: layers of COLS by ROWS, every second one moved by
  * half a ball and one smaller, so every ball touches up to twelve others. layers[0] is the nearest; layer k lies at
- * z = front - k * DEEP. Balls that no longer hang together with the last layer fall down.
+ * z = front - k * DEEP. A level has only so many layers, the endless modes have no end. Balls that no longer hang together with the last layer fall down.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -26,6 +26,15 @@
     { name: 'Lively', colors: 5, full: 0.56, pace: 0.19, more: 0.0011 },
     { name: 'Wild', colors: 6, full: 0.6, pace: 0.21, more: 0.0013 },
   ];
+
+  /** What a level is made of; `layers` counts all that will come. */
+  const levelOf = (n) => ({
+    colors: n < 4 ? 3 : n < 16 ? 4 : n < 36 ? 5 : 6, full: Math.min(0.6, 0.4 + n * 0.006), layers: Math.min(34, 5 + Math.floor(n * 0.7)),
+    pace: Math.min(0.2, 0.13 + n * 0.0016), more: 0, sun: n < 5 ? 0 : 0.03,
+  });
+  const shapeOf = (s) => (s.level ? levelOf(s.level) : MODES[s.mode]);
+  /** Whether no more layers will come. */
+  const allOut = (s) => s.level > 0 && s.left <= 0;
 
   function roll(s) {
     s.seed = (s.seed + 0x6D2B79F5) | 0;
@@ -55,7 +64,8 @@
   const get = (s, [k, i]) => s.layers[k].cells[i];
 
   function addLayer(s) {
-    const { colors, full } = MODES[s.mode];
+    const { colors, full, sun = s.added > 5 ? 0.03 : 0 } = shapeOf(s);
+    if (s.level) s.left--;
     const odd = s.layers.length ? !s.layers[s.layers.length - 1].odd : false;
     const [w, h] = sizeOf(odd);
     const layer = { odd, cells: new Array(w * h).fill(NONE) };
@@ -65,13 +75,14 @@
     for (let i = 0; i < w * h; i++) {
       if (roll(s) > full) continue;
       const near = around(s, k, i).map((c) => get(s, c)).filter((v) => v >= 0 && v < colors);
-      layer.cells[i] = s.added > 6 && roll(s) < 0.03 ? SUN : near.length && roll(s) < 0.3 ? near[Math.floor(roll(s) * near.length)] : Math.floor(roll(s) * colors);
+      layer.cells[i] = sun && roll(s) < sun ? SUN : near.length && roll(s) < 0.3 ? near[Math.floor(roll(s) * near.length)] : Math.floor(roll(s) * colors);
     }
   }
 
-  function newGame(mode, seed) {
-    const s = { mode, seed: seed | 0, layers: [], front: START, added: 0, score: 0, burst: 0, chain: 0, ball: null, now: 0, next: 0, wait: 0, lift: 0, over: false };
-    while (s.layers.length < MANY) addLayer(s);
+  /** An endless game in one of the modes, or level `level`, which is the same for everybody. */
+  function newGame(mode, seed, level = 0) {
+    const s = { mode, level, left: level ? levelOf(level).layers : 0, won: false, seed: seed | 0, layers: [], front: START, added: 0, score: 0, burst: 0, chain: 0, ball: null, now: 0, next: 0, wait: 0, lift: 0, over: false };
+    while (s.layers.length < MANY && !allOut(s)) addLayer(s);
     drop(s);
     s.now = draw(s);
     s.next = draw(s);
@@ -82,7 +93,7 @@
   function draw(s) { const can = colours(s); const list = can.length ? can : [0, 1, 2]; return list[Math.floor(roll(s) * list.length)]; }
 
   /** Units per second towards the player; quick while the wall is far away. */
-  const pace = (s) => (MODES[s.mode].pace + s.added * MODES[s.mode].more) * (s.front < -8 ? 9 : s.front < -5.5 ? 2 : 1);
+  const pace = (s) => (shapeOf(s).pace + s.added * shapeOf(s).more) * (s.front < -8 ? 9 : s.front < -5.5 ? 2 : 1);
 
   /** Takes away what does not hang together with the last layer, and gives the list. */
   function drop(s) {
@@ -144,6 +155,9 @@
   }
   const nearest = (s) => { const k = s.layers.findIndex((l) => l.cells.some((v) => v !== NONE)); return k < 0 ? -99 : s.front - k * DEEP; };
 
+  /** Part of a level that is done, 0 to 1. */
+  function done(s) { const k = s.layers.findIndex((l) => l.cells.some((v) => v !== NONE)); return s.won || k < 0 ? 1 : Math.max(0, 1 - (s.left + s.layers.length - k) / levelOf(s.level).layers); }
+
   function shoot(s, d) {
     if (s.over || s.ball || s.wait > 0 || !trace(s, d)) return false;
     s.ball = { d, far: 0, color: s.now };
@@ -160,12 +174,13 @@
     openFront(s);
     // Behind, new layers follow; empty ones in front are taken away.
     while (s.layers.length > 2 && s.layers[0].cells.every((v) => v === NONE) && s.layers[1].cells.every((v) => v === NONE)) { s.layers.shift(); s.front -= DEEP; }
-    while (s.front - (s.layers.length - 1) * DEEP > START - (MANY - 1) * DEEP || s.layers.length < MANY) { addLayer(s); events.push({ type: 'layer' }); }
+    while (!allOut(s) && (s.front - (s.layers.length - 1) * DEEP > START - (MANY - 1) * DEEP || s.layers.length < MANY)) { addLayer(s); events.push({ type: 'layer' }); }
     if (s.ball) {
       s.ball.far += SPEED * dt;
       const way = trace(s, s.ball.d);
       if (!way) { if (s.ball.far > 40) s.ball = null; } else if (s.ball.far >= way.far) settle(s, way.spot, events);
     }
+    if (allOut(s) && nearest(s) === -99) { s.over = s.won = true; s.ball = null; events.push({ type: 'won' }); return; }
     if (nearest(s) > LIMIT) { s.over = true; events.push({ type: 'over' }); }
   }
 
@@ -236,5 +251,5 @@
     return best;
   }
 
-  return { COLS, ROWS, DEEP, NONE, SUN, LIMIT, START, SHOOTER, SPEED, MODES, newGame, sizeOf, at, around, pace, nearest, trace, shoot, swap, tick, robot };
+  return { COLS, ROWS, DEEP, NONE, SUN, LIMIT, START, SHOOTER, SPEED, MODES, levelOf, newGame, done, sizeOf, at, around, pace, nearest, trace, shoot, swap, tick, robot };
 });

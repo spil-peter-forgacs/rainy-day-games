@@ -10,6 +10,7 @@
   if (!view) $('stage').innerHTML = '<p id="sorry">This game needs WebGL 2, which this browser does not have. Cloudburst, the flat one, works everywhere.</p>';
   const START = 'Drag to aim, let go to shoot. Tap to start';
 
+  const ENDLESS = 1000; // numbers of the endless modes begin after this
   let state = null;
   let waiting = false;
   let aim = null; // direction
@@ -18,14 +19,20 @@
   const shell = window.createShell({
     store: 'rainbow-tunnel-v1',
     unit: ['point', 'points'],
-    names: L.MODES.map((m) => m.name),
+    extra: L.MODES.map((m) => `Endless: ${m.name}`),
+    renewed: { mark: 'levels', levels: (n) => n < 4, to: (n) => ENDLESS + n },
     done: 'You scored',
     higher: true,
-    onLevel: (number) => { begin(L.newGame(number - 1, Date.now()), number); wait(true, START); },
+    onLevel: open,
     onSettings: (settings) => { if (view) { view.setSymbols(settings.symbols); wake(); } },
   });
   if (!view) return;
 
+  function open(number) {
+    begin(number > ENDLESS ? L.newGame(number - ENDLESS - 1, Date.now()) : L.newGame(0, number * 977, number), number);
+    wait(true, number === 1 ? START : number < 4 ? 'Clear them all. Tap to start' : 'Tap to start');
+  }
+  const numberOf = () => state.level || ENDLESS + 1 + state.mode;
   function begin(next, number) {
     state = next;
     waiting = false;
@@ -37,7 +44,9 @@
   }
   function refresh() {
     shell.setMoves(state.score);
-    $('restart').disabled = !state.score;
+    $('restart').disabled = !state.score && !state.over;
+    $('meter').hidden = !state.level;
+    if (state.level) { const k = L.done(state); $('meter').firstChild.style.width = `${Math.round(k * 100)}%`; $('meter').setAttribute('aria-label', `${Math.round(k * 100)} per cent done`); }
     $('pause').disabled = waiting || state.over;
     wake();
   }
@@ -48,7 +57,7 @@
     shell.say(on ? text : '');
     refresh();
   }
-  const save = () => shell.save({ level: state.mode + 1, state: state.over ? null : { ...state, ball: null } });
+  const save = () => shell.save({ level: numberOf() + (state.won ? 1 : 0), state: state.over ? null : { ...state, ball: null } });
 
   /* ---------- Playing ---------- */
 
@@ -64,7 +73,7 @@
       for (const event of events) happen(event);
     }
     view.draw(state, dt, aim && !state.over ? view.aimAt(state, ...aim) : null);
-    if (going() || view.busy()) frame = requestAnimationFrame(tick);
+    if (going() || view.busy() || (state.won && $('done').hidden)) frame = requestAnimationFrame(tick);
   }
   function happen(event) {
     if (event.type === 'stick') { Sound.drop(); refresh(); }
@@ -86,7 +95,17 @@
       const mine = state;
       refresh();
       save();
-      setTimeout(() => { if (state === mine) shell.finish(0, { say: `${state.burst} balls burst or fell.` }); }, 900);
+      if (state.level) shell.say('Too close. Restart to try again');
+      else setTimeout(() => { if (state === mine) shell.finish(0, { say: `${state.burst} balls burst or fell.` }); }, 900);
+    }
+    if (event.type === 'won') {
+      const mine = state;
+      Sound.win();
+      shell.buzz([20, 40, 60]);
+      shell.say('All clear!');
+      refresh();
+      save();
+      setTimeout(() => { if (state === mine) shell.finish(0, { say: `All ${state.burst} balls are gone.` }); }, 2300);
     }
   }
   /** The points fly up from where the balls burst. */
@@ -164,7 +183,7 @@
     else shoot(view.aimAt(state, ...aim));
   });
 
-  $('restart').addEventListener('click', () => { Sound.drop(); begin(L.newGame(state.mode, Date.now()), state.mode + 1); });
+  $('restart').addEventListener('click', () => { Sound.drop(); open(numberOf()); wait(false); });
   $('pause').addEventListener('click', () => wait(true));
   $('swap').addEventListener('click', swap);
   const rest = () => { if (state && !state.over && !waiting) wait(true); };
@@ -178,9 +197,6 @@
   const layout = () => { view.layout(); wake(); };
   view.layout();
   view.setSymbols(shell.progress.settings.symbols);
-  if (saved && saved.state) { begin(saved.state, saved.level); wait(true); } else {
-    begin(L.newGame(saved ? saved.level - 1 : 0, Date.now()), saved ? saved.level : 1);
-    wait(true, START);
-  }
+  if (saved && saved.state && 'level' in saved.state) { begin(saved.state, saved.level); wait(true); } else open(saved ? saved.level : shell.progress.unlocked);
   new ResizeObserver(layout).observe($('stage'));
 })();
