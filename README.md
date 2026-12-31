@@ -35,7 +35,7 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
-**84 games** in 4 groups.
+**91 games** in 4 groups.
 
 ### Easy going
 
@@ -140,6 +140,13 @@ favourites and what you played last.
 | [Hearts](https://spil-peter-forgacs.github.io/rainy-day-games/games/hearts/) | Take no hearts, and beware of the queen |
 | [Tarokk](https://spil-peter-forgacs.github.io/rainy-day-games/games/tarokk/) | Call the twenty and find your partner |
 | [Pairs](https://spil-peter-forgacs.github.io/rainy-day-games/games/pairs/) | Remember where the same pictures are |
+| [Free Cells](https://spil-peter-forgacs.github.io/rainy-day-games/games/free-cells/) | All cards are open, four cells help |
+| [Spider](https://spil-peter-forgacs.github.io/rainy-day-games/games/spider/) | Build eight rows from king to ace |
+| [Mill](https://spil-peter-forgacs.github.io/rainy-day-games/games/mill/) | Three in a line take a man away |
+| [Dominoes](https://spil-peter-forgacs.github.io/rainy-day-games/games/dominoes/) | Same number to same number |
+| [Hidden Boats](https://spil-peter-forgacs.github.io/rainy-day-games/games/hidden-boats/) | Throw pebbles, find the boats |
+| [Dice Garden](https://spil-peter-forgacs.github.io/rainy-day-games/games/dice-garden/) | Five dice and a card to fill |
+| [Race Home](https://spil-peter-forgacs.github.io/rainy-day-games/games/race-home/) | Throw the die, bring four animals home |
 <!-- /games -->
 
 The games in 3D need a browser with WebGL 2, which every current one has.

@@ -15,6 +15,14 @@ SHOTS = {
     'pairs': (2, 0, .8, "() => { const b = document.querySelectorAll('#table button'); b[1].click(); b[8].click(); }"),
     'word-search': (9, 0, .5, "() => { Game.load(9, [0, 2, 5]); document.getElementById('list').style.display = 'none'; dispatchEvent(new Event('resize')); }"),
     'little-garden': (1, 0, .6, '''() => { document.getElementById('morning').close(); document.getElementById('counts').style.display = 'none'; const g=Logic.newGarden(20819,20);const k=['daisy','tulip','sunflower','rose','lavender','strawberry','carrot','mushroom','pumpkin','cactus','apple','rainbow'];k.forEach((x,i)=>g.beds[[5,0,1,2,3,4,6,7,8,9,10,11][i]]={dug:true,kind:x,grown:9,wet:-1});g.beds[12]={dug:true,kind:'rose',grown:1,wet:20819};g.beds[13]={dug:true,kind:'tulip',grown:0,wet:-1};g.beds[14]={dug:true,kind:'pumpkin',grown:3,wet:-1};g.beds[15]={dug:true};g.visitors=['bee','hedgehog','bird','frog','cat'];for(const a of ['bee','hedgehog','bird','frog','cat','snail'])g.album[a]=2;k.slice(0,8).forEach(x=>g.album[x]=1);Game.load(g); }'''),
+    'free-cells': (3, 0, .7, '() => { const r = Game.search(); for (let i = 0; i < 34; i++) Game.change(r[i]); }'),
+    'spider': (3, 0, .7, '() => { const r = Game.search(); for (let i = 0; i < 26; i++) Game.change(r[i]); }'),
+    'dominoes': (2, 0, .7, '''() => { let k = 4; const luck = () => (k = (k * 48271) % 2147483647) / 2147483647; const s = Logic.deal(luck); let first = -1; while (s.line.length < 12 && Logic.turn(s) >= 0) { const m = Logic.quick(s, luck); if (m >= 0 && !s.line.length) first = m >> 1; Logic.go(s, m); }
+        Game.load({ level: 2, state: s, first, points: [12, 20], rounds: 2, helped: 0, before: null }); Game.feel('happy'); }'''),
+    'mill': (3, 0, .7, '''() => { let k = 5; const luck = () => (k = (k * 48271) % 2147483647) / 2147483647; const m = []; let p = Logic.start(); for (let i = 0; i < 20; i++) { const x = Logic.think(p, { depth: 2, ms: 900, luck }).move; m.push(x); p = Logic.play(p, x); } Game.play(m); }'''),
+    'hidden-boats': (2, 0, .7, '''() => { let k = 9; const luck = () => (k = (k * 48271) % 2147483647) / 2147483647; const g = { level: 2, ponds: [Logic.pond(Logic.scatter(luck)), Logic.pond(Logic.scatter(luck))], turn: 0, throws: 20, started: true, helped: 0 }; for (let i = 0; i < 24; i++) Logic.toss(g.ponds[1], Logic.think(g.ponds[1], 3, luck)); for (let i = 0; i < 16; i++) Logic.toss(g.ponds[0], Logic.think(g.ponds[0], 1, luck)); Game.load(g); }'''),
+    'dice-garden': (1, 0, .7, '''() => { const s = Logic.newGame(1); s.cards[0] = [3, 6, null, 12, null, 18, 22, null, 25, null, 40, null, null]; s.dice = [5, 5, 2, 5, 1]; s.keep = [true, true, false, true, false]; s.thrown = 2; Game.load({ level: 1, state: s, before: null, helped: 0 }); document.getElementById('totals').style.display = 'none'; }'''),
+    'race-home': (2, 0, .7, '''() => { const s = Logic.newGame([0, 1, 2, 3]); s.at = [[-1, 3, 17, 41], [-1, -1, 8, 26], [-1, 12, 42, 43], [-1, -1, -1, 5]]; s.die = 4; Game.load({ level: 2, state: s, throws: 20 }); }'''),
     'duck-bridge': (27, 0, 4.6, '() => { Game.best(); document.getElementById("shelf").style.display = "none"; Game.go(); }'),
     'mole-crew': (12, 0, .4, '''() => { for (const id of ['counts', 'shelf']) document.getElementById(id).style.display = 'none'; Game.demo(7, 560); document.getElementById('pause').click(); }'''),
     'marble-maze': (12, 0, .8, '() => Game.play(12, 4.4)'),
@@ -82,7 +90,7 @@ SHOTS = {
     'lettuce-watch': (9, 0, 7, 'WATCH'), 'marble-run': (20, 0, 2.6, "document.getElementById('go').click()"), 'table-tennis': (3, 0, .7, 'CLICK'),
 }
 # Games wider than the picture: how far to zoom out.
-WIDE = {'snapszer': 1.1, 'zsirozas': 1.1, 'makao': 1.1, 'hearts': 1.1, 'tarokk': 1.1, 'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'wizard-beads': 1.14, 'rain-chain-deluxe': 1.13, 'puddle-blocks-deluxe': 1.0, 'darts': 1.42, 'garden-cafe': 1.0, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
+WIDE = {'dice-garden': 1.62, 'hidden-boats': 1.3, 'dominoes': 1.25, 'mill': 1.4, 'race-home': 1.02, 'spider': 1.12, 'snapszer': 1.1, 'zsirozas': 1.1, 'makao': 1.1, 'hearts': 1.1, 'tarokk': 1.1, 'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'wizard-beads': 1.14, 'rain-chain-deluxe': 1.13, 'puddle-blocks-deluxe': 1.0, 'darts': 1.42, 'garden-cafe': 1.0, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
 SIZE = (480, 360)
 
 

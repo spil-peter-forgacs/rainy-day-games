@@ -92,4 +92,11 @@ window.GAMES = [
   { id: 'pairs', group: 'cards', name: 'Pairs', about: 'Remember where the same pictures are', like: 'memory concentration cards two players', names: true },
   { id: 'word-search', group: 'logic', name: 'Word Search', about: 'Find the words hidden among the letters', like: 'words letters find hidden' },
   { id: 'little-garden', group: 'puzzle', name: 'Little Garden', about: 'Grows from day to day, other games bring seeds', like: 'grow plants flowers daily collect', names: true },
+  { id: 'free-cells', group: 'cards', name: 'Free Cells', about: 'All cards are open, four cells help', like: 'freecell solitaire patience cards' },
+  { id: 'spider', group: 'cards', name: 'Spider', about: 'Build eight rows from king to ace', like: 'spider solitaire patience cards' },
+  { id: 'mill', group: 'cards', name: 'Mill', about: 'Three in a line take a man away', like: 'nine mens morris merels board two players', names: true },
+  { id: 'dominoes', group: 'cards', name: 'Dominoes', about: 'Same number to same number', like: 'domino tiles pips two players', names: true },
+  { id: 'hidden-boats', group: 'cards', name: 'Hidden Boats', about: 'Throw pebbles, find the boats', like: 'sea battle fleet ships', names: true },
+  { id: 'dice-garden', group: 'cards', name: 'Dice Garden', about: 'Five dice and a card to fill', like: 'five dice poker yacht score card', names: true },
+  { id: 'race-home', group: 'cards', name: 'Race Home', about: 'Throw the die, bring four animals home', like: 'ludo dice race family two three four players', names: true },
 ];
