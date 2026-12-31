@@ -18,7 +18,10 @@
   const $ = (id) => document.getElementById(id);
 
   /** Connects the dialogs and settings switches found on the page. */
-  root.wirePage = function (settings, onChange) {
+  root.wirePage = function (settings, onChange, { names = false } = {}) {
+    // The page says which game it is: small above the level, or large when there are only names below it.
+    $('level').dataset.game = document.title;
+    $('level').classList.toggle('titled', names);
     for (const box of document.querySelectorAll('#settings input')) {
       const name = box.id.replace('set-', '');
       box.checked = settings[name];
@@ -52,9 +55,9 @@
   /** Long names get smaller letters, so that the buttons beside them keep their place. */
   function fitTitle() {
     const name = $('level');
-    name.style.fontSize = '';
+    name.style.setProperty('--fit', 1);
     const room = name.parentNode.clientWidth;
-    if (room && name.offsetWidth > room) name.style.fontSize = `${Math.max(0.55, room / name.offsetWidth).toFixed(3)}em`;
+    if (room && name.offsetWidth > room) name.style.setProperty('--fit', Math.max(0.55, room / name.offsetWidth).toFixed(3));
   }
 
   root.createShell = function (options) {
@@ -217,7 +220,7 @@
     if (document.fonts) document.fonts.ready.then(fitTitle);
     $('next').addEventListener('click', () => options.onLevel(after(level)));
     $('again').addEventListener('click', () => options.onLevel(level));
-    const page = root.wirePage(progress.settings, () => { applySettings(); save(); });
+    const page = root.wirePage(progress.settings, () => { applySettings(); save(); }, { names: !!options.names });
     const announce = page.announce;
 
     return {
