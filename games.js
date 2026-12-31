@@ -68,4 +68,5 @@ window.GAMES = [
   { id: 'backgammon', group: 'cards', name: 'Backgammon', about: 'Bring all your stones home first', like: 'tavli dice tables race board two players', names: true },
   { id: 'wishing-well', group: 'balls', name: 'Wishing Well', about: 'Look down and fill the layers', like: 'falling blocks three dimensions pit layers', names: true },
   { id: 'word-wreath', group: 'cards', name: 'Word Wreath', about: 'Make words from the letters in the wreath', like: 'letters crossword spelling vocabulary anagram' },
+  { id: 'caterpillar-twist-3d', group: 'puzzle', name: 'Caterpillar Twist 3D', about: 'Slide rows round the box until it is whole', like: 'cube loop slide tiles three dimensions' },
 ];

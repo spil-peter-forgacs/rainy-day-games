@@ -139,6 +139,7 @@
     if (e.button || e.target.closest('button, a')) return;
     e.preventDefault();
     glide = [0, 0];
+    if (pull) { if (pull.move) settle(pull.move, pull.angle, 0); pull = { id: e.pointerId, spin: true, x: e.clientX, y: e.clientY, at: performance.now() }; return; } // two fingers turn the whole cube
     const [x, y] = share(e);
     const hit = over || turning ? null : view.pick(x, y);
     pull = { id: e.pointerId, x: e.clientX, y: e.clientY, hit, spin: !hit, angle: 0, at: performance.now() };

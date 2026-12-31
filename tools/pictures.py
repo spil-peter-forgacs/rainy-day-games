@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'caterpillar-twist-3d': (19, 0, 1.5, ''),
     'word-wreath': (8, 0, 1, 'WREATH'),
     'wishing-well': (2, 0, .5, 'WELL'),
     'backgammon': (6, 0, 1.6, 'BACKGAMMON'),

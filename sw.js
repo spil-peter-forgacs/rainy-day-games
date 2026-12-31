@@ -488,6 +488,14 @@ const FILES = [
   'games/word-wreath/js/main.js',
   'games/word-wreath/icons/icon.svg',
   'games/word-wreath/icons/picture.webp',
+
+  'games/caterpillar-twist-3d/index.html',
+  'games/caterpillar-twist-3d/css/style.css',
+  'games/caterpillar-twist-3d/js/logic.js',
+  'games/caterpillar-twist-3d/js/render.js',
+  'games/caterpillar-twist-3d/js/main.js',
+  'games/caterpillar-twist-3d/icons/icon.svg',
+  'games/caterpillar-twist-3d/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
