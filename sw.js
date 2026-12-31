@@ -277,6 +277,14 @@ const FILES = [
   'games/darts/js/main.js',
   'games/darts/icons/icon.svg',
   'games/darts/icons/picture.webp',
+
+  'games/picture-logic/index.html',
+  'games/picture-logic/css/style.css',
+  'games/picture-logic/js/pictures.js',
+  'games/picture-logic/js/logic.js',
+  'games/picture-logic/js/main.js',
+  'games/picture-logic/icons/icon.svg',
+  'games/picture-logic/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

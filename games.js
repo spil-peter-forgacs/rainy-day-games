@@ -42,4 +42,5 @@ window.GAMES = [
   { id: 'four-hedges', group: 'balls', name: 'Four Hedges', about: 'Keep the ball in, raise the right hedge in time', like: 'pong four walls arrows reaction', names: true },
   { id: 'peekaboo', group: 'balls', name: 'Peekaboo', about: 'Tap the animals before they hide again', like: 'whack mole tap reaction pop up', names: true },
   { id: 'darts', group: 'balls', name: 'Darts', about: 'Down to zero before the others, or for two', like: 'dartboard 301 501 throw two players', names: true },
+  { id: 'picture-logic', group: 'logic', name: 'Picture Logic', about: 'Numbers tell which cells to fill, a drawing appears', like: 'nonogram picross griddlers hanjie' },
 ];
