@@ -302,6 +302,13 @@ const FILES = [
   'games/gem-digger/js/main.js',
   'games/gem-digger/icons/icon.svg',
   'games/gem-digger/icons/picture.webp',
+
+  'games/garden-cafe/index.html',
+  'games/garden-cafe/css/style.css',
+  'games/garden-cafe/js/logic.js',
+  'games/garden-cafe/js/main.js',
+  'games/garden-cafe/icons/icon.svg',
+  'games/garden-cafe/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,0 +1,5 @@
+/* The canvas shows the cafe. Touches anywhere below the header count. */
+:root { --wall: #cfe6dc; --wall2: #c3ddd1; }
+@media (prefers-color-scheme: dark) { :root { --wall: #2c4a50; --wall2: #315158; } }
+#app { touch-action: none; }
+#tools button { touch-action: manipulation; }

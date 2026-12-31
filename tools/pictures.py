@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'garden-cafe': (14, 0, .1, 'CAFE'),
     'gem-digger': (33, 22, .6, ''),
     'solitaire': (4, 80, .5, ''),
     'picture-logic': (132, 14, .5, ''),
@@ -30,7 +31,7 @@ SHOTS = {
     'lettuce-watch': (9, 0, 7, 'WATCH'), 'marble-run': (20, 0, 2.6, "document.getElementById('go').click()"), 'table-tennis': (3, 0, .7, 'CLICK'),
 }
 # Games wider than the picture: how far to zoom out.
-WIDE = {'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'wizard-beads': 1.14, 'rain-chain-deluxe': 1.13, 'puddle-blocks-deluxe': 1.0, 'darts': 1.42, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
+WIDE = {'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'wizard-beads': 1.14, 'rain-chain-deluxe': 1.13, 'puddle-blocks-deluxe': 1.0, 'darts': 1.42, 'garden-cafe': 1.0, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
 SIZE = (480, 360)
 
 
@@ -81,6 +82,18 @@ def play(page, extra):
         state = page.evaluate("localStorage['rain-barrel-v1-test']")
         page.add_init_script(f"localStorage['rain-barrel-v1-test'] = {json.dumps(state)}")
         page.reload()
+    elif extra == 'CAFE':
+        page.set_viewport_size({'width': 560, 'height': 900})
+        page.mouse.click(280, 300)
+        for _ in range(40):  # waits until all seats are taken
+            page.wait_for_timeout(250)
+            page.keyboard.press('a')
+            page.keyboard.press('s')
+            if page.evaluate("document.getElementById('live').textContent.includes('seat 3')"):
+                break
+        for key in 'qw':
+            page.keyboard.press(key)
+        page.wait_for_timeout(700)
     elif extra in ('HEDGES', 'PEEK', 'DARTS'):
         # Resumes a game in the middle; one tap ends the break.
         store, script = {
@@ -140,6 +153,8 @@ def main():
             height = box['height']
             zoom = WIDE.get(game, 1)
             width = min(box['width'], height * SIZE[0] / SIZE[1] * zoom)
+            if game == 'garden-cafe':  # stands upright: the upper part tells enough
+                height = width * SIZE[1] / SIZE[0]
             clip = {'x': box['x'] + (box['width'] - width) / 2, 'y': box['y'], 'width': width, 'height': height}
             shot = Image.open(io.BytesIO(page.screenshot(clip=clip))).convert('RGB')
             shot = shot.resize((SIZE[0], round(SIZE[1] / zoom)), Image.LANCZOS)
