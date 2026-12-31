@@ -724,6 +724,13 @@ const FILES = [
   'games/merchant-road/js/main.js',
   'games/merchant-road/icons/icon.svg',
   'games/merchant-road/icons/picture.webp',
+
+  'games/amoeba/index.html',
+  'games/amoeba/css/style.css',
+  'games/amoeba/js/logic.js',
+  'games/amoeba/js/main.js',
+  'games/amoeba/icons/icon.svg',
+  'games/amoeba/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

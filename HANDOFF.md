@@ -50,6 +50,7 @@ Decisions that hold everything together:
 - **Garden Guard** has no path: `field` in its rules gives every tile its distance to the cabbages round all that is planted, and visitors
   walk downhill in it. The number in the middle of its `PICKS` is how tough the visitors are.
 - **Merchant Road** gets its towns, roads and prices from the level number. `robotDays` plays each level with five kinds of luck.
+- **Amoeba** thinks in rows of five squares (`ROWS`). The owl also looks for wins by fours alone (`chain`), and never allows one.
 - **Relatives share code:** Glass Tower uses the rules of Wishing Well, Grumpy Cloud the honeycomb of Cloudburst.
 - **When levels are made anew**, the option `renewed` of `shell.js` drops the scores of the old ones once.
 - **Numbers that were searched for**, like `PICKS`, are the random starts that gave good levels. After a change of the

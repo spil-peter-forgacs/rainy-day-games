@@ -35,7 +35,7 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
-**92 games** in 4 groups.
+**93 games** in 4 groups.
 
 ### Easy going
 
@@ -148,6 +148,7 @@ favourites and what you played last.
 | [Hidden Boats](https://spil-peter-forgacs.github.io/rainy-day-games/games/hidden-boats/) | Throw pebbles, find the boats |
 | [Dice Garden](https://spil-peter-forgacs.github.io/rainy-day-games/games/dice-garden/) | Five dice and a card to fill |
 | [Race Home](https://spil-peter-forgacs.github.io/rainy-day-games/games/race-home/) | Throw the die, bring four animals home |
+| [Amoeba](https://spil-peter-forgacs.github.io/rainy-day-games/games/amoeba/) | Five X or O in a line, on squared paper |
 <!-- /games -->
 
 The games in 3D need a browser with WebGL 2, which every current one has.

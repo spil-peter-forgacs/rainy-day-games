@@ -15,6 +15,7 @@ SHOTS = {
     'pairs': (2, 0, .8, "() => { const b = document.querySelectorAll('#table button'); b[1].click(); b[8].click(); }"),
     'word-search': (9, 0, .5, "() => { Game.load(9, [0, 2, 5]); document.getElementById('list').style.display = 'none'; dispatchEvent(new Event('resize')); }"),
     'merchant-road': (12, 0, .5, '''() => { const g=Logic.createLevel(12); const s=Logic.newGame(g); s.own={cart:2,horse:2,arms:1,floor:0}; s.cart={egg:3,honey:2}; const r=g.road.findIndex((x,c)=>x&&!g.towns.includes(c)&&g.towns.every(t=>Logic.far(t,c)>1)); s.at=r; s.from=Logic.sides(r)[1]; s.bands[0].c=Logic.sides(r)[3]; s.bands[0].from=s.bands[0].c; s.bands[0].hunting=true; s.soldiers[0].c=Logic.sides(Logic.sides(r)[2])[2]; document.getElementById('counts').style.display='none'; Game.load(12,s); }'''),
+    'amoeba': (3, 0, .7, '''() => { let k = ; const luck = () => (k = (k * 48271) % 2147483647) / 2147483647; const b = Logic.start(); const m = []; for (let i = 0; i < 44; i++) { const x = Logic.think(b, i % 2 ? -1 : 1, { depth: 2, ms: 1e6, luck }).move; b[x] = i % 2 ? -1 : 1; m.push(x); if (Logic.line(b, x)) break; } Game.play(m); }'''),
     'little-garden': (1, 0, .6, '''() => { for (const id of ['counts', 'wish']) document.getElementById(id).style.display = 'none'; const g=Logic.newGarden(1000);const k=['daisy','tulip','sunflower','rose','lavender','strawberry','carrot','mushroom','pumpkin','cactus','apple','rainbow'];k.forEach((x,i)=>g.beds[i]={dug:true,kind:x,grown:99,water:2});g.beds[12]={dug:true,kind:'rose',grown:5,water:1};g.beds[13]={dug:true,kind:'tulip',grown:0,water:0};g.beds[14]={dug:true,kind:'pumpkin',grown:9,water:2};g.beds[15]={dug:true};g.step=6;Game.load(g); }'''),
     'free-cells': (3, 0, .7, '() => { const r = Game.search(); for (let i = 0; i < 34; i++) Game.change(r[i]); }'),
     'spider': (3, 0, .7, '() => { const r = Game.search(); for (let i = 0; i < 26; i++) Game.change(r[i]); }'),
@@ -91,7 +92,7 @@ SHOTS = {
     'lettuce-watch': (9, 0, 7, 'WATCH'), 'marble-run': (20, 0, 2.6, "document.getElementById('go').click()"), 'table-tennis': (3, 0, .7, 'CLICK'),
 }
 # Games wider than the picture: how far to zoom out.
-WIDE = {'dice-garden': 1.62, 'hidden-boats': 1.3, 'dominoes': 1.25, 'mill': 1.4, 'race-home': 1.02, 'spider': 1.12, 'snapszer': 1.1, 'zsirozas': 1.1, 'makao': 1.1, 'hearts': 1.1, 'tarokk': 1.1, 'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'wizard-beads': 1.14, 'rain-chain-deluxe': 1.13, 'puddle-blocks-deluxe': 1.0, 'darts': 1.42, 'garden-cafe': 1.0, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
+WIDE = {'amoeba': 1.5, 'dice-garden': 1.62, 'hidden-boats': 1.3, 'dominoes': 1.25, 'mill': 1.4, 'race-home': 1.02, 'spider': 1.12, 'snapszer': 1.1, 'zsirozas': 1.1, 'makao': 1.1, 'hearts': 1.1, 'tarokk': 1.1, 'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'wizard-beads': 1.14, 'rain-chain-deluxe': 1.13, 'puddle-blocks-deluxe': 1.0, 'darts': 1.42, 'garden-cafe': 1.0, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
 SIZE = (480, 360)
 
 

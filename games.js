@@ -100,4 +100,5 @@ window.GAMES = [
   { id: 'dice-garden', group: 'cards', name: 'Dice Garden', about: 'Five dice and a card to fill', like: 'five dice poker yacht score card', names: true },
   { id: 'race-home', group: 'cards', name: 'Race Home', about: 'Throw the die, bring four animals home', like: 'ludo dice race family two three four players', names: true },
   { id: 'merchant-road', group: 'logic', name: 'Merchant Road', about: 'Buy cheap, sell dear, mind the robbers', like: 'trade trading robbers caravan smuggler' },
+  { id: 'amoeba', group: 'cards', name: 'Amoeba', about: 'Five X or O in a line, on squared paper', like: 'gomoku five in a row noughts crosses tic tac toe two players', names: true },
 ];
