@@ -609,6 +609,14 @@ const FILES = [
   'games/garden-guard/js/main.js',
   'games/garden-guard/icons/icon.svg',
   'games/garden-guard/icons/picture.webp',
+
+  'games/duck-bridge/index.html',
+  'games/duck-bridge/css/style.css',
+  'games/duck-bridge/js/logic.js',
+  'games/duck-bridge/js/render.js',
+  'games/duck-bridge/js/main.js',
+  'games/duck-bridge/icons/icon.svg',
+  'games/duck-bridge/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

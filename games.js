@@ -84,4 +84,5 @@ window.GAMES = [
   { id: 'hearts', group: 'cards', name: 'Hearts', about: 'Take no hearts, and beware of the queen', like: 'Black Lady trick taking', names: true },
   { id: 'tarokk', group: 'cards', name: 'Tarokk', about: 'Call the twenty and find your partner', like: 'tarot tarock trumps called partner', names: true },
   { id: 'garden-guard', group: 'balls', name: 'Garden Guard', about: 'Plant flowers that guard your cabbages', like: 'tower defence defense snails plants' },
+  { id: 'duck-bridge', group: 'logic', name: 'Duck Bridge', about: 'Build a bridge that holds the ducks', like: 'bridge building construction physics engineer' },
 ];

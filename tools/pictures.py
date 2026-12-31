@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'duck-bridge': (27, 0, 4.6, '() => { Game.best(); document.getElementById("shelf").style.display = "none"; Game.go(); }'),
     'zsirozas': (1, 0, .9, '''() => { let k = 5; const luck = () => (k = (k * 48271) % 2147483647) / 2147483647; for (let n = 0; n < 9e4; n++) { const s = Logic.deal(3, luck); s.lead = s.turn = 1; for (let i = 0; i < 3; i++) Logic.go(s, Logic.quick(s, luck));
         if (s.phase === 'play' && s.trick.some((t) => Logic.worth(t.card)) && Logic.winner(s.trick) !== 2 && s.hands[0].some((c) => Logic.rank(c) === 7) && s.hands[0].filter((c) => Logic.rank(c) < 5).length > 2) { s.points = [30, 20]; Table.load({ level: 1, state: s, scores: [3, 2, 3, 2], deals: 4, dealer: 3, past: [], helped: 0 }); Table.pose({ 1: 'happy', 2: 'wow', 3: 'happy' }); Table.words(2, 'Üss! Beat it!'); return; } } }'''),
     'makao': (1, 0, .9, '''() => { let k = 11; const luck = () => (k = (k * 48271) % 2147483647) / 2147483647; const s = Logic.deal(3, luck); s.hands = [[0, 14, 19, 26], [7, 9], [21], [3, 4, 5]]; s.pile = [10, 12, 28, 31]; s.suit = 3; s.turn = 0; s.take = 0;

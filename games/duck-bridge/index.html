@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Duck Bridge</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A bridge building game, mobile-friendly: planks, struts and ropes carry ducklings, ducks and a mole with pumpkins over the river.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"><div id="field"><canvas id="canvas" aria-hidden="true"></canvas></div><div id="shelf" role="group" aria-label="Materials"><button type="button" data-kind="0"><svg viewBox="0 0 76 16" aria-hidden="true"><rect x="3" y="2" width="70" height="12" rx="2" fill="#6b4326"/><rect x="4.500" y="4" width="67" height="8" rx="1" fill="#c98f52"/></svg>Plank<small>6 a step</small></button><button type="button" data-kind="1"><svg viewBox="0 0 76 16" aria-hidden="true"><rect x="4" y="4" width="68" height="8" rx="4" fill="#5a4a36"/><rect x="6" y="5.700" width="64" height="4.600" rx="2.300" fill="#e0bd84"/></svg>Strut<small>4 a step</small></button><button type="button" data-kind="2"><svg viewBox="0 0 76 16" aria-hidden="true"><path d="M5 5Q38 15 71 5" fill="none" stroke="#5c4a3a" stroke-width="5" stroke-linecap="round"/><path d="M5 5Q38 15 71 5" fill="none" stroke="#efe0bd" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="5 4"/></svg>Rope<small>2 a step</small></button></div></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg>Undo</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+        <button type="button" id="go">Walk</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="10" fill="#c7e8f4"/><path d="M4 34H30V70H14Q4 70 4 60z" fill="#b98a5b"/><path d="M102 34H128V60Q128 70 118 70H102z" fill="#b98a5b"/><rect x="4" y="32" width="26" height="5" rx="1" fill="#6fbf5a"/><rect x="102" y="32" width="26" height="5" rx="1" fill="#6fbf5a"/><rect x="30" y="58" width="72" height="12" rx="0" fill="#58b7e6"/><path d="M30 34L66 34" fill="none" stroke="#6b4326" stroke-width="7"/><path d="M30 34L66 34" fill="none" stroke="#c98f52" stroke-width="5"/><circle cx="30" cy="34" r="4" fill="#12323b"/><circle cx="30" cy="34" r="2.8" fill="#ffc93c"/><circle cx="102" cy="34" r="4" fill="#12323b"/><circle cx="102" cy="34" r="2.8" fill="#ffc93c"/><circle cx="66" cy="34" r="4" fill="#12323b"/><circle cx="66" cy="34" r="2.8" fill="#fffdf5"/><path d="M72 24L96 28M91 23.2L96 28L89.7 30.9" fill="none" stroke="var(--accent)" stroke-width="3.5"/><circle cx="104" cy="20" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="104" cy="20" r="3.5" fill="var(--accent)"/></svg><p>Drag from a joint to another point to build something there. Yellow points are fixed in the ground. Tap a beam to take it away.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="10" fill="#c7e8f4"/><path d="M4 34H30V70H14Q4 70 4 60z" fill="#b98a5b"/><path d="M102 34H128V60Q128 70 118 70H102z" fill="#b98a5b"/><rect x="4" y="32" width="26" height="5" rx="1" fill="#6fbf5a"/><rect x="102" y="32" width="26" height="5" rx="1" fill="#6fbf5a"/><rect x="30" y="58" width="72" height="12" rx="0" fill="#58b7e6"/><path d="M30 34L66 38" fill="none" stroke="#6b4326" stroke-width="7"/><path d="M30 34L66 38" fill="none" stroke="#c98f52" stroke-width="5"/><path d="M66 38L102 34" fill="none" stroke="#6b4326" stroke-width="7"/><path d="M66 38L102 34" fill="none" stroke="#c98f52" stroke-width="5"/><path d="M30 50L66 38" fill="none" stroke="#6b4326" stroke-width="5"/><path d="M30 50L66 38" fill="none" stroke="#e0bd84" stroke-width="3"/><path d="M102 50L66 38" fill="none" stroke="#6b4326" stroke-width="5"/><path d="M102 50L66 38" fill="none" stroke="#e0bd84" stroke-width="3"/><circle cx="30" cy="34" r="4" fill="#12323b"/><circle cx="30" cy="34" r="2.8" fill="#ffc93c"/><circle cx="102" cy="34" r="4" fill="#12323b"/><circle cx="102" cy="34" r="2.8" fill="#ffc93c"/><circle cx="66" cy="38" r="4" fill="#12323b"/><circle cx="66" cy="38" r="2.8" fill="#fffdf5"/><circle cx="30" cy="50" r="4" fill="#12323b"/><circle cx="30" cy="50" r="2.8" fill="#ffc93c"/><circle cx="102" cy="50" r="4" fill="#12323b"/><circle cx="102" cy="50" r="2.8" fill="#ffc93c"/></svg><p>Joints turn freely, so planks alone fold. Triangles don’t: hold the planks up with struts or hang them on ropes.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="10" fill="#c7e8f4"/><path d="M4 34H30V70H14Q4 70 4 60z" fill="#b98a5b"/><path d="M102 34H128V60Q128 70 118 70H102z" fill="#b98a5b"/><rect x="4" y="32" width="26" height="5" rx="1" fill="#6fbf5a"/><rect x="102" y="32" width="26" height="5" rx="1" fill="#6fbf5a"/><rect x="30" y="58" width="72" height="12" rx="0" fill="#58b7e6"/><path d="M30 34L66 34" fill="none" stroke="#6b4326" stroke-width="7"/><path d="M30 34L66 34" fill="none" stroke="#c98f52" stroke-width="5"/><path d="M66 34L102 34" fill="none" stroke="#6b4326" stroke-width="7"/><path d="M66 34L102 34" fill="none" stroke="#c98f52" stroke-width="5"/><path d="M30 34H66" fill="none" stroke="#6fbe50" stroke-width="2.5"/><path d="M66 34H102" fill="none" stroke="#e23b3f" stroke-width="2.5"/><circle cx="66" cy="34" r="4" fill="#12323b"/><circle cx="66" cy="34" r="2.8" fill="#fffdf5"/><circle cx="30" cy="34" r="4" fill="#12323b"/><circle cx="30" cy="34" r="2.8" fill="#ffc93c"/><circle cx="102" cy="34" r="4" fill="#12323b"/><circle cx="102" cy="34" r="2.8" fill="#ffc93c"/><g transform="translate(52 32) scale(0.26 0.26)"><path d="M-40-30Q-56-52-60-58-38-52-28-44z" fill="#ffc021"/><ellipse cx="0" cy="-28" rx="46" ry="28" fill="#ffc021"/><circle cx="26" cy="-64" r="25" fill="#ffd034"/><ellipse cx="-8" cy="-30" rx="24" ry="14" fill="#f0a90c" transform="rotate(-12 -8 -30)"/><ellipse cx="53" cy="-60" rx="14" ry="7" fill="#f07f23"/><circle cx="33" cy="-70" r="5" fill="#12323b"/><circle cx="35" cy="-72" r="1.7" fill="#fff"/><path d="M12-76q4-8 12-9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/><path d="M-6-1h12M14-1h12" fill="none" stroke="#f07f23" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(78 32) scale(0.34 0.34)"><path d="M-40-30Q-56-52-60-58-38-52-28-44z" fill="#ffc021"/><ellipse cx="0" cy="-28" rx="46" ry="28" fill="#ffc021"/><circle cx="26" cy="-64" r="25" fill="#ffd034"/><ellipse cx="-8" cy="-30" rx="24" ry="14" fill="#f0a90c" transform="rotate(-12 -8 -30)"/><ellipse cx="53" cy="-60" rx="14" ry="7" fill="#f07f23"/><circle cx="33" cy="-70" r="5" fill="#12323b"/><circle cx="35" cy="-72" r="1.7" fill="#fff"/><path d="M12-76q4-8 12-9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/><path d="M-6-1h12M14-1h12" fill="none" stroke="#f07f23" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><p>Press Walk and watch: green has little to do, red is about to break. The last colours stay, so you see where help is needed.</p></li>
+      </ol>
+      <p class="note">A plank costs 6 for each step of length, a strut 4, a rope 2. Planks and struts may be two steps long, also across one square more, ropes five. Ropes only hold when they are pulled. The cheapest bridge wins: the beaver’s price is hard to beat.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="../../shared/scenery.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
