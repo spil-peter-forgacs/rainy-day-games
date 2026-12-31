@@ -1,0 +1,6 @@
+/* The canvas shows the ground; this button on top of it takes the finger and the keys. */
+:root { --earth: #b5834f; --earth2: #9c6d3f; --earth3: #cb9b66; --tunnel: #5d4431; --tunnel2: #6d5240; --rock: #6b7680; --rock2: #83909b; --stone: #9aa6ae; --stone2: #b9c3c9; }
+@media (prefers-color-scheme: dark) { :root { --earth: #8f6539; --earth2: #7a542e; --earth3: #a67a4a; --tunnel: #35271d; --tunnel2: #443327; --rock: #55606a; --rock2: #6a7681; } }
+#stage { position: relative; }
+#board { position: absolute; inset: 0; z-index: 2; width: 100%; border-radius: 14px; touch-action: none; cursor: pointer; }
+@media (hover: hover) { #board:hover:enabled { background: none; } }

@@ -293,6 +293,15 @@ const FILES = [
   'games/solitaire/js/main.js',
   'games/solitaire/icons/icon.svg',
   'games/solitaire/icons/picture.webp',
+
+  'games/gem-digger/index.html',
+  'games/gem-digger/css/style.css',
+  'games/gem-digger/js/levels.js',
+  'games/gem-digger/js/logic.js',
+  'games/gem-digger/js/render.js',
+  'games/gem-digger/js/main.js',
+  'games/gem-digger/icons/icon.svg',
+  'games/gem-digger/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

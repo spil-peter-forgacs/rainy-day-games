@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Gem Digger</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A mobile-friendly digging puzzle: help the mole collect all gems and get home. Stones fall when nothing is below them.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="canvas" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"><button type="button" id="board" aria-label="Ground"></button></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg>Undo</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="18" y="12" width="95" height="57" rx="4" fill="#5d4431"/><rect x="18" y="12" width="19" height="19" rx="2" fill="#b5834f"/><rect x="37" y="12" width="19" height="19" rx="2" fill="#b5834f"/><g transform="translate(65.5 28.34) scale(0.16)"><path d="M-34-52l14-20h40l14 20L0-4z" fill="#5fd3c4"/><path d="M-34-52h22L0-4zM34-52H12L0-4z" fill="#2fb5a3"/><path d="M-20-72l8 20h24l8-20z" fill="#b5f0e6"/></g><rect x="75" y="12" width="19" height="19" rx="2" fill="#b5834f"/><rect x="94" y="12" width="19" height="19" rx="2" fill="#b5834f"/><g transform="translate(27.5 49.620000000000005) scale(0.19)"><ellipse cx="0" cy="-34" rx="36" ry="36" fill="#6d5a6e"/><ellipse cx="4" cy="-24" rx="22" ry="22" fill="#8b768c"/><ellipse cx="-16" cy="-3" rx="14" ry="7" fill="#f0a9a0"/><ellipse cx="18" cy="-3" rx="14" ry="7" fill="#f0a9a0"/><circle cx="-8" cy="-46" r="7" fill="#fff"/><circle cx="14" cy="-46" r="7" fill="#fff"/><circle cx="-6.6" cy="-46" r="3.9" fill="#12323b"/><circle cx="15.4" cy="-46" r="3.9" fill="#12323b"/><ellipse cx="5" cy="-36" rx="9" ry="7" fill="#ff86a8"/><ellipse cx="-34" cy="-30" rx="9" ry="12" fill="#f0a9a0" transform="rotate(20 -34 -30)"/><ellipse cx="36" cy="-30" rx="9" ry="12" fill="#f0a9a0" transform="rotate(-20 36 -30)"/><ellipse cx="0" cy="-62" rx="36" ry="9" fill="#e0b04f"/><path d="M-22-62a22 21 0 0 1 44 0z" fill="#efc766"/><path d="M-20-65q20 6 40 0" fill="none" stroke="#e23b3f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="75" y="31" width="19" height="19" rx="2" fill="#b5834f"/><g transform="translate(103.5 47.34) scale(0.16)"><path d="M-34-52l14-20h40l14 20L0-4z" fill="#5fd3c4"/><path d="M-34-52h22L0-4zM34-52H12L0-4z" fill="#2fb5a3"/><path d="M-20-72l8 20h24l8-20z" fill="#b5f0e6"/></g><rect x="18" y="50" width="19" height="19" rx="2" fill="#b5834f"/><rect x="37" y="50" width="19" height="19" rx="2" fill="#b5834f"/><rect x="56" y="50" width="19" height="19" rx="2" fill="#b5834f"/><g transform="translate(84.5 66.34) scale(0.16)"><path d="M-34-52l14-20h40l14 20L0-4z" fill="#5fd3c4"/><path d="M-34-52h22L0-4zM34-52H12L0-4z" fill="#2fb5a3"/><path d="M-20-72l8 20h24l8-20z" fill="#b5f0e6"/></g><circle cx="103.5" cy="59.5" r="8.6" fill="#8a5a33"/><circle cx="103.5" cy="59.5" r="6.3" fill="#ffd86b"/><path d="M120 31L132 31M126.2 27L132 31L126.2 35" fill="none" stroke="var(--accent)" stroke-width="3.5"/></svg><p>Swipe to dig, one step at a time. Find all gems, then the way home opens.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="8" y="8" width="36" height="54" rx="4" fill="#5d4431"/><circle cx="17" cy="17" r="8.1" fill="#9aa6ae"/><circle cx="14.8" cy="14.8" r="3.6" fill="#b9c3c9"/><rect x="26" y="8" width="18" height="18" rx="2" fill="#b5834f"/><g transform="translate(17 43.64) scale(0.19)"><ellipse cx="0" cy="-34" rx="36" ry="36" fill="#6d5a6e"/><ellipse cx="4" cy="-24" rx="22" ry="22" fill="#8b768c"/><ellipse cx="-16" cy="-3" rx="14" ry="7" fill="#f0a9a0"/><ellipse cx="18" cy="-3" rx="14" ry="7" fill="#f0a9a0"/><circle cx="-8" cy="-46" r="7" fill="#fff"/><circle cx="14" cy="-46" r="7" fill="#fff"/><circle cx="-6.6" cy="-46" r="3.9" fill="#12323b"/><circle cx="15.4" cy="-46" r="3.9" fill="#12323b"/><ellipse cx="5" cy="-36" rx="9" ry="7" fill="#ff86a8"/><ellipse cx="-34" cy="-30" rx="9" ry="12" fill="#f0a9a0" transform="rotate(20 -34 -30)"/><ellipse cx="36" cy="-30" rx="9" ry="12" fill="#f0a9a0" transform="rotate(-20 36 -30)"/><ellipse cx="0" cy="-62" rx="36" ry="9" fill="#e0b04f"/><path d="M-22-62a22 21 0 0 1 44 0z" fill="#efc766"/><path d="M-20-65q20 6 40 0" fill="none" stroke="#e23b3f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="26" y="26" width="18" height="18" rx="2" fill="#b5834f"/><rect x="8" y="44" width="18" height="18" rx="2" fill="#b5834f"/><rect x="26" y="44" width="18" height="18" rx="2" fill="#b5834f"/><path d="M52 34L66 34M60.2 30L66 34L60.2 38" fill="none" stroke="var(--accent)" stroke-width="3.5"/><rect x="76" y="8" width="36" height="54" rx="4" fill="#5d4431"/><rect x="94" y="8" width="18" height="18" rx="2" fill="#b5834f"/><circle cx="85" cy="35" r="8.1" fill="#9aa6ae"/><circle cx="82.8" cy="32.8" r="3.6" fill="#b9c3c9"/><g transform="translate(103 43.64) scale(0.19)"><ellipse cx="0" cy="-34" rx="36" ry="36" fill="#6d5a6e"/><ellipse cx="4" cy="-24" rx="22" ry="22" fill="#8b768c"/><ellipse cx="-16" cy="-3" rx="14" ry="7" fill="#f0a9a0"/><ellipse cx="18" cy="-3" rx="14" ry="7" fill="#f0a9a0"/><circle cx="-8" cy="-46" r="7" fill="#fff"/><circle cx="14" cy="-46" r="7" fill="#fff"/><circle cx="-6.6" cy="-46" r="3.9" fill="#12323b"/><circle cx="15.4" cy="-46" r="3.9" fill="#12323b"/><ellipse cx="5" cy="-36" rx="9" ry="7" fill="#ff86a8"/><ellipse cx="-34" cy="-30" rx="9" ry="12" fill="#f0a9a0" transform="rotate(20 -34 -30)"/><ellipse cx="36" cy="-30" rx="9" ry="12" fill="#f0a9a0" transform="rotate(-20 36 -30)"/><ellipse cx="0" cy="-62" rx="36" ry="9" fill="#e0b04f"/><path d="M-22-62a22 21 0 0 1 44 0z" fill="#efc766"/><path d="M-20-65q20 6 40 0" fill="none" stroke="#e23b3f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="76" y="44" width="18" height="18" rx="2" fill="#b5834f"/><rect x="94" y="44" width="18" height="18" rx="2" fill="#b5834f"/></svg><p>A stone falls when nothing is below it any more. Nothing falls until you have moved, so take your time.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="10" y="8" width="18" height="54" rx="4" fill="#5d4431"/><circle cx="19" cy="17" r="8.1" fill="#9aa6ae"/><circle cx="16.8" cy="14.8" r="3.6" fill="#b9c3c9"/><g transform="translate(19 43.64) scale(0.19)"><ellipse cx="0" cy="-34" rx="36" ry="36" fill="#6d5a6e"/><ellipse cx="4" cy="-24" rx="22" ry="22" fill="#8b768c"/><ellipse cx="-16" cy="-3" rx="14" ry="7" fill="#f0a9a0"/><ellipse cx="18" cy="-3" rx="14" ry="7" fill="#f0a9a0"/><circle cx="-8" cy="-46" r="7" fill="#fff"/><circle cx="14" cy="-46" r="7" fill="#fff"/><circle cx="-6.6" cy="-46" r="3.9" fill="#12323b"/><circle cx="15.4" cy="-46" r="3.9" fill="#12323b"/><ellipse cx="5" cy="-36" rx="9" ry="7" fill="#ff86a8"/><ellipse cx="-34" cy="-30" rx="9" ry="12" fill="#f0a9a0" transform="rotate(20 -34 -30)"/><ellipse cx="36" cy="-30" rx="9" ry="12" fill="#f0a9a0" transform="rotate(-20 36 -30)"/><ellipse cx="0" cy="-62" rx="36" ry="9" fill="#e0b04f"/><path d="M-22-62a22 21 0 0 1 44 0z" fill="#efc766"/><path d="M-20-65q20 6 40 0" fill="none" stroke="#e23b3f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="10" y="44" width="18" height="18" rx="2" fill="#b5834f"/><path d="M36 34L52 34M46.2 30L52 34L46.2 38" fill="none" stroke="var(--accent)" stroke-width="3.5"/><rect x="60" y="8" width="18" height="54" rx="4" fill="#5d4431"/><circle cx="69" cy="35" r="8.1" fill="#9aa6ae"/><circle cx="66.8" cy="32.8" r="3.6" fill="#b9c3c9"/><g transform="translate(69 61.64) scale(0.19)"><ellipse cx="0" cy="-34" rx="36" ry="36" fill="#6d5a6e"/><ellipse cx="4" cy="-24" rx="22" ry="22" fill="#8b768c"/><ellipse cx="-16" cy="-3" rx="14" ry="7" fill="#f0a9a0"/><ellipse cx="18" cy="-3" rx="14" ry="7" fill="#f0a9a0"/><circle cx="-8" cy="-46" r="7" fill="#fff"/><circle cx="14" cy="-46" r="7" fill="#fff"/><circle cx="-6.6" cy="-46" r="3.9" fill="#12323b"/><circle cx="15.4" cy="-46" r="3.9" fill="#12323b"/><ellipse cx="5" cy="-36" rx="9" ry="7" fill="#ff86a8"/><ellipse cx="-34" cy="-30" rx="9" ry="12" fill="#f0a9a0" transform="rotate(20 -34 -30)"/><ellipse cx="36" cy="-30" rx="9" ry="12" fill="#f0a9a0" transform="rotate(-20 36 -30)"/><ellipse cx="0" cy="-62" rx="36" ry="9" fill="#e0b04f"/><path d="M-22-62a22 21 0 0 1 44 0z" fill="#efc766"/><path d="M-20-65q20 6 40 0" fill="none" stroke="#e23b3f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(96 52)"><path d="M-5-5L5 5M5-5L-5 5" fill="none" stroke="#d02f3c" stroke-width="3.5"/></g></svg><p>Never dig down right below a stone. It comes after you.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="14" y="24" width="80" height="20" rx="4" fill="#5d4431"/><g transform="translate(24 43.6) scale(0.19)"><ellipse cx="0" cy="-34" rx="36" ry="36" fill="#6d5a6e"/><ellipse cx="4" cy="-24" rx="22" ry="22" fill="#8b768c"/><ellipse cx="-16" cy="-3" rx="14" ry="7" fill="#f0a9a0"/><ellipse cx="18" cy="-3" rx="14" ry="7" fill="#f0a9a0"/><circle cx="-8" cy="-46" r="7" fill="#fff"/><circle cx="14" cy="-46" r="7" fill="#fff"/><circle cx="-6.6" cy="-46" r="3.9" fill="#12323b"/><circle cx="15.4" cy="-46" r="3.9" fill="#12323b"/><ellipse cx="5" cy="-36" rx="9" ry="7" fill="#ff86a8"/><ellipse cx="-34" cy="-30" rx="9" ry="12" fill="#f0a9a0" transform="rotate(20 -34 -30)"/><ellipse cx="36" cy="-30" rx="9" ry="12" fill="#f0a9a0" transform="rotate(-20 36 -30)"/><ellipse cx="0" cy="-62" rx="36" ry="9" fill="#e0b04f"/><path d="M-22-62a22 21 0 0 1 44 0z" fill="#efc766"/><path d="M-20-65q20 6 40 0" fill="none" stroke="#e23b3f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="44" cy="34" r="9" fill="#9aa6ae"/><circle cx="41.6" cy="31.6" r="4" fill="#b9c3c9"/><rect x="74" y="24" width="20" height="20" rx="2" fill="#b5834f"/><path d="M98 34L112 34M106.2 30L112 34L106.2 38" fill="none" stroke="var(--accent)" stroke-width="3.5"/></svg><p>You can push one stone to the side when there is room behind it.</p></li>
+      </ol>
+      <p class="note">Gems fall too, but they don’t hurt. Undo goes back as far as you like.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="../../shared/scenery.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
