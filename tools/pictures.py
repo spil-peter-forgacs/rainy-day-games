@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'wishing-well': (2, 0, .5, 'WELL'),
     'backgammon': (6, 0, 1.6, 'BACKGAMMON'),
     'caterpillar-cube': (22, 0, 1.5, ''),
     'gone-fishing-3d': (5, 0, 5, '() => document.getElementById("hint").click()'),
@@ -138,12 +139,13 @@ def play(page, extra):
           if (state.t > 9 && level.clouds.some((c) => Math.abs((c.at - state.t) * c.v) < 3)) window.requestAnimationFrame = () => 0; }; }''')
         page.keyboard.press(' ')
         page.wait_for_timeout(14000)
-    elif extra in ('HEDGES', 'PEEK', 'DARTS', 'SNAKE', 'CHECKERS', 'BACKGAMMON'):
+    elif extra in ('HEDGES', 'PEEK', 'DARTS', 'SNAKE', 'CHECKERS', 'BACKGAMMON', 'WELL'):
         # Resumes a game in the middle; one tap ends the break.
         store, script = {
             'HEDGES': ('four-hedges', '''() => { const s = Logic.newGame(0, 5); while (s.score < 27 || !s.star || Math.hypot(s.balls[0]?.x || 0, s.balls[0]?.y || 0) > .8) { for (const b of s.balls) { const a = Logic.ahead(s, b); if (a.time < .15) Logic.raise(s, a.side); } Logic.step(s, []); }
               s.walls[Logic.ahead(s, s.balls[0]).side] = Logic.UP + Logic.REST - .1; return JSON.stringify({ current: { level: 1, state: s } }); }'''),
             'BACKGAMMON': ('backgammon', '''() => { const net = Logic.unpack(Brain); const turns = [[]]; while (turns.length < 22) { const s = Logic.replay(77, turns); if (s.steps.length) for (const x of Logic.think(s.sides[s.who], s.sides[-s.who], s.left, { net }).steps) turns[turns.length - 1].push([x.from, x.die]); turns.push([]); } return JSON.stringify({ current: { level: 6, seed: 77, turns, hints: 0 } }); }'''),
+            'WELL': ('wishing-well', '''() => { const s = Logic.newGame(1, 5); for (let i = 0; i < 30; i++) { const { cells, x, z } = Logic.robot(s); Object.assign(s.piece, { cells, x, z, y: s.high + 1 }); Logic.drop(s, []); } s.piece.y = 6; return JSON.stringify({ current: { level: 2, state: s } }); }'''),
             'CHECKERS': ('checkers', '''() => { const list = []; let k = 3; for (let i = 0; i < 30; i++) { const { board, turn } = Logic.replay(list, false); list.push(Logic.think(board, turn, { depth: 3, random: () => (k = (k * 48271) % 2147483647) / 2147483647 }).move.path); } return JSON.stringify({ current: { level: 6, you: 1, far: false, moves: list, hints: 0 } }); }'''),
             'SNAKE': ('garden-snake', '''() => { const s = Logic.newGame(6, 21); while (s.eaten < 9 || !s.treat) { Logic.turn(s, Logic.robot(s)); Logic.step(s, []); } return JSON.stringify({ current: { level: 7, state: s } }); }'''),
             'PEEK': ('peekaboo', '''() => { const s = Logic.newGame(1, 9); s.time = 30; s.score = 84; s.caught = 31; s.streak = 12; s.leaves = 4; s.next = 9; [[0, 'frog'], [4, 'owl'], [5, 'hedgehog'], [7, 'mouse'], [9, 'mole'], [2, 'duck']].forEach(([h, kind]) => { s.holes[h] = { kind, t: .2, stay: 9, hit: false }; }); return JSON.stringify({ current: { level: 2, state: s } }); }'''),

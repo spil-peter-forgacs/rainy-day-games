@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Wishing Well</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Falling blocks in 3D: look down into a stone well, turn the pieces and fill whole layers.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"><canvas id="canvas" aria-label="Well"></canvas><div id="info" aria-hidden="true"><div>Next<img id="upcoming" alt=""></div><div id="layers"></div><div>Speed<b id="speed"></b></div><div>Layers<b id="gone"></b></div></div><div id="turns"><button type="button" id="turn-side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 0 1 14.500-5M19 5.500V11.500H13"/></svg>Tip sideways</button><button type="button" id="turn-away"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20a8 8 0 0 0 5-14.500M18.500 5.500H12.500V11.500"/></svg>Tip away</button><button type="button" id="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v14M5.500 12l6.500 6.500 6.500-6.500"/></svg>Drop</button></div></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg>Pause</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="31" y="1" width="70" height="70" rx="5" fill="#c3ccd0"/><rect x="36" y="6" width="60" height="60" rx="0" fill="#2c3a44"/><path d="M36 6l12 12h36l12-12z" fill="#7d8d96"/><path d="M36 66l12-12h36l12 12z" fill="#9dabb3"/><path d="M36 6l12 12v36l-12 12z" fill="#8b9aa3"/><path d="M96 6l-12 12v36l12 12z" fill="#8b9aa3"/><rect x="48" y="18" width="36" height="36" rx="0" fill="#377a9b"/><rect x="50" y="20" width="11" height="11" rx="1.5" fill="#ffd34d" stroke="#fff6d6" stroke-width="1.5"/><rect x="61" y="20" width="11" height="11" rx="1.5" fill="#ffd34d" stroke="#fff6d6" stroke-width="1.5"/><rect x="50" y="31" width="11" height="11" rx="1.5" fill="#ffd34d" stroke="#fff6d6" stroke-width="1.5"/><path d="M62 46H84M79 41l6 5-6 5M56 48V62M51 57l5 6 5-6" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="61" cy="46" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="61" cy="46" r="3.5" fill="var(--accent)"/></svg><p>You look into the well from above. Drag to move the piece, tap to turn it. The bright squares below show where it lands.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="14" y="16" width="32" height="40" rx="8" fill="#ffffff" stroke="var(--line)" stroke-width="1.5"/><rect x="50" y="16" width="32" height="40" rx="8" fill="#ffffff" stroke="var(--line)" stroke-width="1.5"/><rect x="86" y="16" width="32" height="40" rx="8" fill="#12323b"/><path d="M22 42a9 9 0 0 1 16-7M39 28l0 8-8-1" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M74 46a9 9 0 0 1-15-12M55 38l3-7 6 4" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M102 26v18M95 38l7 7 7-7" fill="none" stroke="#ffffff" stroke-width="3"/></svg><p>Two buttons tip it over to the side or away from you. Drop lets it fall at once.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="5" y="5" width="62" height="62" rx="5" fill="#c3ccd0"/><rect x="10" y="10" width="52" height="52" rx="0" fill="#2c3a44"/><path d="M10 10l10.4 10.4h31.2l10.4-10.4z" fill="#7d8d96"/><path d="M10 62l10.4-10.4h31.2l10.4 10.4z" fill="#9dabb3"/><path d="M10 10l10.4 10.4v31.2l-10.4 10.4z" fill="#8b9aa3"/><path d="M62 10l-10.4 10.4v31.2l10.4 10.4z" fill="#8b9aa3"/><rect x="20.4" y="20.4" width="31.2" height="31.2" rx="0" fill="#377a9b"/><rect x="20.4" y="20.4" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="20.4" y="28.2" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="20.4" y="36" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="20.4" y="43.8" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="28.2" y="20.4" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="28.2" y="28.2" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="28.2" y="36" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="28.2" y="43.8" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="36" y="20.4" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="36" y="28.2" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="36" y="36" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="36" y="43.8" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="43.8" y="20.4" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="43.8" y="28.2" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="43.8" y="36" width="7.4" height="7.4" rx="1" fill="#e2433f"/><rect x="43.8" y="43.8" width="7.4" height="7.4" rx="1" fill="#e2433f"/><path d="M74 36L88 36M82.2 32L88 36L82.2 40" fill="none" stroke="var(--accent)" stroke-width="3.5"/><path d="M0-46C7-30 37-8 37 13A37 33 0 0 1-37 13C-37-8-7-30 0-46z" transform="translate(98 28) scale(0.42)" fill="#58b7e6" stroke="#fff" stroke-width="7"/><path d="M0-46C7-30 37-8 37 13A37 33 0 0 1-37 13C-37-8-7-30 0-46z" transform="translate(110 24) scale(0.42)" fill="#58b7e6" stroke="#fff" stroke-width="7"/><path d="M0-46C7-30 37-8 37 13A37 33 0 0 1-37 13C-37-8-7-30 0-46z" transform="translate(104 40) scale(0.42)" fill="#58b7e6" stroke="#fff" stroke-width="7"/><path d="M0-46C7-30 37-8 37 13A37 33 0 0 1-37 13C-37-8-7-30 0-46z" transform="translate(118 38) scale(0.42)" fill="#58b7e6" stroke="#fff" stroke-width="7"/><path d="M0-46C7-30 37-8 37 13A37 33 0 0 1-37 13C-37-8-7-30 0-46z" transform="translate(112 54) scale(0.42)" fill="#58b7e6" stroke="#fff" stroke-width="7"/><path d="M0-46C7-30 37-8 37 13A37 33 0 0 1-37 13C-37-8-7-30 0-46z" transform="translate(98 52) scale(0.42)" fill="#58b7e6" stroke="#fff" stroke-width="7"/></svg><p>A layer without gaps turns into water. Several at once bring many more points.</p></li>
+      </ol>
+      <p class="note">Every layer has its own colour, and the bars above show how full each one is. When the well is full, the game is over.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+      <label><span>Show landing place<small>An outline where the piece will land</small></span><input type="checkbox" role="switch" id="set-ghost"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/scenery.js"></script>
+  <script src="../../shared/solid.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

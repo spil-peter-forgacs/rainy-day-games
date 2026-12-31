@@ -472,6 +472,14 @@ const FILES = [
   'games/backgammon/js/main.js',
   'games/backgammon/icons/icon.svg',
   'games/backgammon/icons/picture.webp',
+
+  'games/wishing-well/index.html',
+  'games/wishing-well/css/style.css',
+  'games/wishing-well/js/logic.js',
+  'games/wishing-well/js/render.js',
+  'games/wishing-well/js/main.js',
+  'games/wishing-well/icons/icon.svg',
+  'games/wishing-well/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
