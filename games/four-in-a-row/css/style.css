@@ -1,0 +1,25 @@
+#stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+#who { display: flex; gap: 8px; }
+#who span { display: flex; align-items: center; gap: 8px; min-width: 122px; padding: 6px 14px 6px 8px; border-radius: 16px; color: var(--muted); font-weight: 700; }
+#who span.busy { background: var(--panel); color: var(--ink); }
+#who img { width: 32px; height: 32px; }
+#board { position: relative; flex: none; width: calc(var(--cell) * 7); height: calc(var(--cell) * 6); touch-action: manipulation; }
+#stones, #front { position: absolute; inset: 0; pointer-events: none; }
+#stones { overflow: hidden; border-radius: 18px; background: var(--hole); }
+#stones img { position: absolute; width: calc(var(--cell) * .92); height: calc(var(--cell) * .92); margin: calc(var(--cell) * .04); }
+#stones img.fall { animation: fall var(--time) cubic-bezier(.45, 0, .9, .6), bounce .22s var(--time) ease-out; }
+@keyframes fall { from { transform: translateY(var(--from)); } }
+@keyframes bounce { 45% { transform: translateY(-7%); } }
+#front { inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); }
+#board button { position: absolute; top: 0; bottom: 0; width: var(--cell); padding: 0; border-radius: 14px; z-index: 1; cursor: pointer; }
+#board button:focus-visible { outline: 4px solid var(--accent); outline-offset: -2px; }
+#board button.hint { box-shadow: inset 0 0 0 5px #d6336c, inset 0 0 0 8px #fff; }
+#board button.last::after { content: ''; position: absolute; left: 0; bottom: calc(var(--row) * var(--cell)); width: var(--cell); height: var(--cell); border: 4px solid #fff; border-radius: 50%; }
+#board i { position: absolute; z-index: 1; width: var(--cell); height: var(--cell); border: 5px solid #fff; border-radius: 50%; box-shadow: 0 0 0 4px #d6336c; animation: ring .5s ease-out; pointer-events: none; }
+@keyframes ring { from { transform: scale(1.7); opacity: 0; } }
+@media (hover: hover) { #board button:hover:enabled { background: rgba(255, 255, 255, .16); } }
+:root { --hole: #d9e8ea; --wood: #2f7a8c; --wood2: #25626f; }
+@media (prefers-color-scheme: dark) { :root { --hole: #0b1c21; --wood: #2a6877; --wood2: #1f505c; } }
+#stage.wide { flex-direction: row; gap: 26px; }
+.wide #who { flex-direction: column; }
+@media (prefers-reduced-motion: reduce) { #stones img.fall, #board i { animation: none; } }

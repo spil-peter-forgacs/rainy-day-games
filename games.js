@@ -50,4 +50,5 @@ window.GAMES = [
   { id: 'umbrella-flight', group: 'balls', name: 'Umbrella Flight', about: 'Glide through the rain, catch the right drops', like: 'fly fall clouds wind mole parachute catch' },
   { id: 'hidden-things', group: 'puzzle', name: 'Hidden Things', about: 'Find the small things in a full picture', like: 'hidden object search seek spot look' },
   { id: 'caterpillar-twist', group: 'puzzle', name: 'Caterpillar Twist', about: 'Slide rows and columns until it is whole', like: 'cube twist rubik loop slide tiles picture' },
+  { id: 'four-in-a-row', group: 'logic', name: 'Four in a Row', about: 'Suns against rain drops, alone or for two', like: 'connect four 4 drop two players board', names: true },
 ];

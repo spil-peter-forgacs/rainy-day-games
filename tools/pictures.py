@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'four-in-a-row': (6, 0, .8, '() => { for (const c of [3, 3, 2, 4, 3, 2, 4, 4, 1, 3, 2, 5, 5, 0, 1, 2, 5, 1]) document.querySelectorAll("#board button")[c].click(); }'),
     'caterpillar-twist': (48, 1, .5, ''),
     'hidden-things': (13, 0, 1, ''),
     'umbrella-flight': (12, 0, .1, 'FLIGHT'),

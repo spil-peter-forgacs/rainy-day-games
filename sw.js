@@ -347,6 +347,13 @@ const FILES = [
   'games/caterpillar-twist/js/main.js',
   'games/caterpillar-twist/icons/icon.svg',
   'games/caterpillar-twist/icons/picture.webp',
+
+  'games/four-in-a-row/index.html',
+  'games/four-in-a-row/css/style.css',
+  'games/four-in-a-row/js/logic.js',
+  'games/four-in-a-row/js/main.js',
+  'games/four-in-a-row/icons/icon.svg',
+  'games/four-in-a-row/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
