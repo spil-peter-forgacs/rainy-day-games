@@ -1,0 +1,28 @@
+#stage { display: grid; place-items: center; width: 100%; }
+#board { position: relative; overflow: hidden; border-radius: 20px; user-select: none; -webkit-user-select: none; }
+#garden { display: block; width: 100%; height: 100%; stroke: none; }
+#beams path { fill: none; }
+#beams { mix-blend-mode: screen; }
+.wide path { stroke-width: .34; opacity: .16; }
+.thin path { stroke-width: .13; opacity: .75; }
+.core path { stroke: #fff; stroke-linecap: round; stroke-width: .035; opacity: .9; }
+.plate { fill: #2b574c; stroke: #3b7264; stroke-width: .03; }
+.plate.half { fill: #24505c; }
+.glass { transition: transform .16s ease-out; }
+.glass path { stroke-linecap: round; }
+.stem { fill: none; stroke: #57ad55; stroke-width: .055; stroke-linecap: round; }
+.halo { opacity: 0; transition: opacity .3s; }
+.petals { opacity: .8; transform: scale(.55); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.open .petals { opacity: 1; transform: scale(1.12); }
+.open .halo { opacity: .3; }
+.wrong { animation: wrong 1.600s ease-in-out infinite; }
+.flower text { fill: #fff; font: 800 .19px 'Bricolage Grotesque', sans-serif; text-anchor: middle; }
+.flower.open .petals { animation: breathe 2.600s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.02); } }
+.won .petals { animation: spin 1.200s ease-in-out !important; }
+@keyframes spin { 50% { transform: scale(1.35) rotate(60deg); } to { transform: scale(1.12) rotate(120deg); } }
+#taps { position: absolute; inset: 0; display: grid; }
+#taps button { position: relative; min-width: 0; min-height: 0; border-radius: 50%; }
+#taps button.hint { box-shadow: inset 0 0 0 4px #ff7aa8; }
+#taps button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+@media (prefers-reduced-motion: reduce) { .open .petals { transform: scale(1.12); } }

@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'light-beam': (13, 6, .6, ''),
     'duck-bridge': (27, 0, 4.6, '() => { Game.best(); document.getElementById("shelf").style.display = "none"; Game.go(); }'),
     'mole-crew': (12, 0, .4, '''() => { for (const id of ['counts', 'shelf']) document.getElementById(id).style.display = 'none'; Game.demo(7, 560); document.getElementById('pause').click(); }'''),
     'marble-maze': (12, 0, .8, '() => Game.play(12, 4.4)'),

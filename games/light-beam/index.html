@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Light Beam</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A light puzzle in a garden at night, mobile-friendly: turn mirrors and use prisms so that every flower gets its colour.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage" role="group" aria-label="Garden at night"><div id="board"></div></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg>Undo</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="10" fill="#193a33"/><circle cx="66" cy="52" r="14" fill="#2b574c"/><path d="M26 52L66 52" fill="none" stroke="#ff4d57" stroke-width="9" stroke-opacity=".25"/><path d="M26 52L66 52" fill="none" stroke="#ff4d57" stroke-width="4"/><path d="M26 52L66 52" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M66 52L66 24" fill="none" stroke="#ff4d57" stroke-width="9" stroke-opacity=".25"/><path d="M66 52L66 24" fill="none" stroke="#ff4d57" stroke-width="4"/><path d="M66 52L66 24" fill="none" stroke="#fff" stroke-width="1.2"/><rect x="7" y="44" width="14" height="16" rx="4" fill="#a9713f"/><path d="M21 46L28 48V56L21 58z" fill="#c9d3d6"/><circle cx="14" cy="52" r="3.4" fill="#ff4d57"/><path d="M57.5 60.5L74.5 43.5" fill="none" stroke="#6b7d86" stroke-width="5.5"/><path d="M57.5 60.5L74.5 43.5" fill="none" stroke="#eef6f8" stroke-width="3.2"/><ellipse cx="0" cy="-7" rx="4" ry="6" fill="#ff4d57" transform="translate(66 18) rotate(0)"/><ellipse cx="0" cy="-7" rx="4" ry="6" fill="#ff4d57" transform="translate(66 18) rotate(60)"/><ellipse cx="0" cy="-7" rx="4" ry="6" fill="#ff4d57" transform="translate(66 18) rotate(120)"/><ellipse cx="0" cy="-7" rx="4" ry="6" fill="#ff4d57" transform="translate(66 18) rotate(180)"/><ellipse cx="0" cy="-7" rx="4" ry="6" fill="#ff4d57" transform="translate(66 18) rotate(240)"/><ellipse cx="0" cy="-7" rx="4" ry="6" fill="#ff4d57" transform="translate(66 18) rotate(300)"/><circle cx="66" cy="18" r="3.6" fill="#12323b"/><circle cx="92" cy="50" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="92" cy="50" r="3.5" fill="var(--accent)"/></svg><p>Tap a mirror to turn it. The light follows at once. Lead it to a flower of its colour, and the flower opens.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="10" fill="#193a33"/><path d="M26 36L66 36" fill="none" stroke="#ffffff" stroke-width="9" stroke-opacity=".25"/><path d="M26 36L66 36" fill="none" stroke="#ffffff" stroke-width="4"/><path d="M26 36L66 36" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M66 36L66 14" fill="none" stroke="#ff4d57" stroke-width="9" stroke-opacity=".25"/><path d="M66 36L66 14" fill="none" stroke="#ff4d57" stroke-width="4"/><path d="M66 36L66 14" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M66 36L104 36" fill="none" stroke="#42d66b" stroke-width="9" stroke-opacity=".25"/><path d="M66 36L104 36" fill="none" stroke="#42d66b" stroke-width="4"/><path d="M66 36L104 36" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M66 36L66 60" fill="none" stroke="#4d8dff" stroke-width="9" stroke-opacity=".25"/><path d="M66 36L66 60" fill="none" stroke="#4d8dff" stroke-width="4"/><path d="M66 36L66 60" fill="none" stroke="#fff" stroke-width="1.2"/><rect x="7" y="28" width="14" height="16" rx="4" fill="#a9713f"/><path d="M21 30L28 32V40L21 42z" fill="#c9d3d6"/><circle cx="14" cy="36" r="3.4" fill="#fff"/><path d="M66 24L78 45H54z" fill="rgba(210,240,250,.55)"/><path d="M66 24L78 45H54z" fill="none" stroke="#e3f6fb" stroke-width="2"/><ellipse cx="0" cy="-6.3" rx="3.6" ry="5.4" fill="#42d66b" transform="translate(108 36) rotate(0)"/><ellipse cx="0" cy="-6.3" rx="3.6" ry="5.4" fill="#42d66b" transform="translate(108 36) rotate(60)"/><ellipse cx="0" cy="-6.3" rx="3.6" ry="5.4" fill="#42d66b" transform="translate(108 36) rotate(120)"/><ellipse cx="0" cy="-6.3" rx="3.6" ry="5.4" fill="#42d66b" transform="translate(108 36) rotate(180)"/><ellipse cx="0" cy="-6.3" rx="3.6" ry="5.4" fill="#42d66b" transform="translate(108 36) rotate(240)"/><ellipse cx="0" cy="-6.3" rx="3.6" ry="5.4" fill="#42d66b" transform="translate(108 36) rotate(300)"/><circle cx="108" cy="36" r="3.2" fill="#12323b"/></svg><p>A prism parts white light: green goes straight on, red to the left of the way it came, blue to the right.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="10" fill="#193a33"/><path d="M26 50L60 50" fill="none" stroke="#ffd83a" stroke-width="9" stroke-opacity=".25"/><path d="M26 50L60 50" fill="none" stroke="#ffd83a" stroke-width="4"/><path d="M26 50L60 50" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M60 50L60 22" fill="none" stroke="#ffd83a" stroke-width="9" stroke-opacity=".25"/><path d="M60 50L60 22" fill="none" stroke="#ffd83a" stroke-width="4"/><path d="M60 50L60 22" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M60 50L100 50" fill="none" stroke="#ffd83a" stroke-width="9" stroke-opacity=".25"/><path d="M60 50L100 50" fill="none" stroke="#ffd83a" stroke-width="4"/><path d="M60 50L100 50" fill="none" stroke="#fff" stroke-width="1.2"/><rect x="7" y="42" width="14" height="16" rx="4" fill="#a9713f"/><path d="M21 44L28 46V54L21 56z" fill="#c9d3d6"/><circle cx="14" cy="50" r="3.4" fill="#ffd83a"/><path d="M51.5 58.5L68.5 41.5" fill="none" stroke="#6b7d86" stroke-width="5.5"/><path d="M51.5 58.5L68.5 41.5" fill="none" stroke="#8fd0ee" stroke-width="3.2" stroke-dasharray="4 3"/><ellipse cx="0" cy="-5.95" rx="3.4" ry="5.1" fill="#ffd83a" transform="translate(60 16) rotate(0)"/><ellipse cx="0" cy="-5.95" rx="3.4" ry="5.1" fill="#ffd83a" transform="translate(60 16) rotate(60)"/><ellipse cx="0" cy="-5.95" rx="3.4" ry="5.1" fill="#ffd83a" transform="translate(60 16) rotate(120)"/><ellipse cx="0" cy="-5.95" rx="3.4" ry="5.1" fill="#ffd83a" transform="translate(60 16) rotate(180)"/><ellipse cx="0" cy="-5.95" rx="3.4" ry="5.1" fill="#ffd83a" transform="translate(60 16) rotate(240)"/><ellipse cx="0" cy="-5.95" rx="3.4" ry="5.1" fill="#ffd83a" transform="translate(60 16) rotate(300)"/><circle cx="60" cy="16" r="3.1" fill="#12323b"/><ellipse cx="0" cy="-5.95" rx="3.4" ry="5.1" fill="#ffd83a" transform="translate(108 50) rotate(0)"/><ellipse cx="0" cy="-5.95" rx="3.4" ry="5.1" fill="#ffd83a" transform="translate(108 50) rotate(60)"/><ellipse cx="0" cy="-5.95" rx="3.4" ry="5.1" fill="#ffd83a" transform="translate(108 50) rotate(120)"/><ellipse cx="0" cy="-5.95" rx="3.4" ry="5.1" fill="#ffd83a" transform="translate(108 50) rotate(180)"/><ellipse cx="0" cy="-5.95" rx="3.4" ry="5.1" fill="#ffd83a" transform="translate(108 50) rotate(240)"/><ellipse cx="0" cy="-5.95" rx="3.4" ry="5.1" fill="#ffd83a" transform="translate(108 50) rotate(300)"/><circle cx="108" cy="50" r="3.1" fill="#12323b"/></svg><p>Half mirrors send light round the corner and let it through as well, so one lamp can reach two flowers.</p></li>
+      </ol>
+      <p class="note">Two colours in one flower mix: red and green make yellow, red and blue pink, green and blue sky blue, and all three white. A flower with a wrong colour keeps its petals closed. Not every mirror is needed. In the settings you can write letters on the flowers.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+      <label><span>Letters on flowers<small>Red, green, yellow, blue, pink, sky blue, white</small></span><input type="checkbox" role="switch" id="set-symbols"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

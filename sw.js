@@ -631,6 +631,13 @@ const FILES = [
   'games/marble-maze/js/main.js',
   'games/marble-maze/icons/icon.svg',
   'games/marble-maze/icons/picture.webp',
+
+  'games/light-beam/index.html',
+  'games/light-beam/css/style.css',
+  'games/light-beam/js/logic.js',
+  'games/light-beam/js/main.js',
+  'games/light-beam/icons/icon.svg',
+  'games/light-beam/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

@@ -35,7 +35,7 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
-**79 games** in 4 groups.
+**80 games** in 4 groups.
 
 ### Easy going
 
@@ -79,6 +79,7 @@ favourites and what you played last.
 | [One Thread](https://spil-peter-forgacs.github.io/rainy-day-games/games/one-thread/) | Spin the web in one go |
 | [Word Wreath](https://spil-peter-forgacs.github.io/rainy-day-games/games/word-wreath/) | Make words from the letters in the wreath |
 | [Duck Bridge](https://spil-peter-forgacs.github.io/rainy-day-games/games/duck-bridge/) | Build a bridge that holds the ducks |
+| [Light Beam](https://spil-peter-forgacs.github.io/rainy-day-games/games/light-beam/) | Turn mirrors, bring light to the flowers |
 
 ### Quick hands
 

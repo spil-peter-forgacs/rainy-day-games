@@ -87,4 +87,5 @@ window.GAMES = [
   { id: 'duck-bridge', group: 'logic', name: 'Duck Bridge', about: 'Build a bridge that holds the ducks', like: 'bridge building construction physics engineer' },
   { id: 'mole-crew', group: 'balls', name: 'Mole Crew', about: 'Give every mole a job and bring them home', like: 'crew jobs dig build rescue' },
   { id: 'marble-maze', group: 'balls', name: 'Marble Maze 3D', about: 'Tilt the board, roll past the holes', like: 'labyrinth tilt ball board three dimensional' },
+  { id: 'light-beam', group: 'logic', name: 'Light Beam', about: 'Turn mirrors, bring light to the flowers', like: 'laser mirrors prism colours light' },
 ];
