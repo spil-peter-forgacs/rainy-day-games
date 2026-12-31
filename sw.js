@@ -338,6 +338,15 @@ const FILES = [
   'games/hidden-things/js/main.js',
   'games/hidden-things/icons/icon.svg',
   'games/hidden-things/icons/picture.webp',
+
+  'games/caterpillar-twist/index.html',
+  'games/caterpillar-twist/css/style.css',
+  'games/caterpillar-twist/js/levels.js',
+  'games/caterpillar-twist/js/logic.js',
+  'games/caterpillar-twist/js/render.js',
+  'games/caterpillar-twist/js/main.js',
+  'games/caterpillar-twist/icons/icon.svg',
+  'games/caterpillar-twist/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
