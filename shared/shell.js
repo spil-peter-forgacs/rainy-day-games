@@ -47,6 +47,14 @@
   const testing = (() => { try { return localStorage.getItem('rainy-day-games-tester') === 'true'; } catch (e) { return false; } })();
   const AHEAD = 2; // levels open beyond the first unsolved one, so nobody gets stuck
 
+  /** Long names get smaller letters, so that the buttons beside them keep their place. */
+  function fitTitle() {
+    const name = $('level');
+    name.style.fontSize = '';
+    const room = name.parentNode.clientWidth;
+    if (room && name.offsetWidth > room) name.style.fontSize = `${Math.max(0.55, room / name.offsetWidth).toFixed(3)}em`;
+  }
+
   root.createShell = function (options) {
     const store = options.store + (testing ? '-test' : '');
     let saved = {};
@@ -81,7 +89,7 @@
 
     function render() {
       const best = bestOf(level);
-      $('level').textContent = nameOf(level);
+      if ($('level').textContent !== nameOf(level)) { $('level').textContent = nameOf(level); fitTitle(); }
       $('status').textContent = (options.timed && message ? `${count(moves)}  ${message}` : message) || count(moves) + (best ? `, ${options.timed ? count(best) : best} to beat` : '');
       $('status').classList.toggle('strong', !!message);
     }
@@ -192,6 +200,8 @@
     }
 
     $('level').addEventListener('click', openLevels);
+    root.addEventListener('resize', fitTitle);
+    if (document.fonts) document.fonts.ready.then(fitTitle);
     $('next').addEventListener('click', () => options.onLevel(after(level)));
     $('again').addEventListener('click', () => options.onLevel(level));
     const page = root.wirePage(progress.settings, () => { applySettings(); save(); });
