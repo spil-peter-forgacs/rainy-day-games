@@ -232,6 +232,14 @@ const FILES = [
   'games/sunny-spots/js/main.js',
   'games/sunny-spots/icons/icon.svg',
   'games/sunny-spots/icons/picture.webp',
+
+  'games/chess/index.html',
+  'games/chess/css/style.css',
+  'games/chess/js/logic.js',
+  'games/chess/js/pieces.js',
+  'games/chess/js/main.js',
+  'games/chess/icons/icon.svg',
+  'games/chess/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

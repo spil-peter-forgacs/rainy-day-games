@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'chess': (6, 0, .6, 'CHESS'),
     'sunny-spots': (46, 9, .9, ''),
     'puddle-blocks-deluxe': (15, 4, 1.2, ''),
     'rain-chain-deluxe': (44, 5, 1.2, ''),
@@ -74,6 +75,13 @@ def play(page, extra):
           s.piece.y = 4; localStorage['rain-barrel-v1-test'] = JSON.stringify({ current: { level: 1, state: s } }); window.onpagehide = null; }""")
         state = page.evaluate("localStorage['rain-barrel-v1-test']")
         page.add_init_script(f"localStorage['rain-barrel-v1-test'] = {json.dumps(state)}")
+        page.reload()
+    elif extra == 'CHESS':
+        # Resumes a famous game, played in Paris in 1858, just before its last sacrifice.
+        state = page.evaluate('''() => { let p = Logic.newGame(); const moves = 'e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7'.split(' ').map((t) => {
+          const m = Logic.moves(p).find((o) => Logic.write(p, o) === t); p = Logic.play(p, m); return m; });
+          return JSON.stringify({ current: { level: 6, you: 1, moves, hints: 0, before: null } }); }''')
+        page.add_init_script(f"localStorage['chess-v1-test'] = {json.dumps(state)}")
         page.reload()
     elif extra == 'GUESS':
         for guess in ([0, 1, 2, 3], [1, 0, 4, 2], [3, 2, 1, 5], [2, 4]):

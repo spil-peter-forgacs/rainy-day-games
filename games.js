@@ -36,4 +36,5 @@ window.GAMES = [
   { id: 'rain-chain-deluxe', group: 'puzzle', name: 'Rain Chain Deluxe', about: 'Chain drops, wake the animals, set off rockets', like: 'best fiends match link boxes ice bombs frog duck' },
   { id: 'puddle-blocks-deluxe', group: 'puzzle', name: 'Puddle Blocks Deluxe', about: 'Pop groups, combine rockets, bombs and suns', like: 'toon blast clickomania same game boxes ducks bombs' },
   { id: 'sunny-spots', group: 'logic', name: 'Sunny Spots', about: 'Push the flower pots into the sun', like: 'sokoban box pushing warehouse mole flowers' },
+  { id: 'chess', group: 'logic', name: 'Chess', about: 'Six rivals, from snail to owl, or play together', like: 'king queen checkmate board two players' },
 ];
