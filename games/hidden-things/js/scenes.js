@@ -1,4 +1,5 @@
-/* The pictures things hide in. Each scene gives its drawing and a list of everything that can be found in it:
+/* The pictures things hide in. `swap` puts other things in
+   some places: { number of the thing: name, or '' for nothing }. Each scene gives its drawing and a list of everything that can be found in it:
    { name, x, y, size, turn, seen }, standing on x, y; `seen` is the part that nothing else covers. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('../../../shared/landscape.js'));
@@ -16,11 +17,12 @@
   const BOOKS = ['#c8503c', '#2f7a8c', '#d9a441', '#6b4a8c', '#4f8f77', '#b8455f', '#e3d3ae', '#3f5f8a'];
 
   /** Keeps the drawing, the things in it and what lies over what. */
-  function sheet(seed, w, h) {
+  function sheet(seed, w, h, swap) {
     const random = rng(seed);
     const items = [];
     const covers = []; // ellipses in the order they were drawn
     let bag = [];
+    let calls = 0;
     const page = {
       random, w, h, defs: '', o: '', outside: [], // what can be seen through the window: nobody can reach that
       add(svg) { page.o += svg; },
@@ -31,11 +33,14 @@
       },
       cover(x, y, rx, ry) { covers.push({ x, y, rx, ry }); },
       put(name, x, y, size, { turn = 0, flip = random() < 0.5, shadow = 0.25 } = {}) {
+        const id = calls++;
+        if (swap.has(id)) name = swap.get(id);
+        if (!name) return;
         if (shadow) page.add(E(x, y + 1, wideOf(name) * size * 0.42, 5 * size, `rgba(40,30,20,${shadow})`));
         page.add(G(x, y, size, thing(name), turn, flip));
         const a = (turn * Math.PI) / 180;
         const up = (highOf(name) / 2) * size;
-        const item = { name, x, y, size, turn, flip, cx: x + Math.sin(a) * up, cy: y - Math.cos(a) * up, order: covers.length, rx: (wideOf(name) / 2) * size, ry: up };
+        const item = { id, name, x, y, size, turn, flip, cx: x + Math.sin(a) * up, cy: y - Math.cos(a) * up, order: covers.length, rx: (wideOf(name) / 2) * size, ry: up };
         covers.push({ x: item.cx, y: item.cy, rx: item.rx * 0.86, ry: item.ry * 0.86 });
         items.push(item);
       },
@@ -66,9 +71,9 @@
     { wall: ['#f1d3cf', '#e0b3ae'], stripe: '#eac5c0', dot: '#d79a98', heart: '#fff', wood: ['#9c6238', '#bb7f50', '#6f4424'], cloth: '#2f7a8c', fold: '#22606f', floor: ['#9d7450', '#785536'], rug: ['#8f3f55', '#fbeee0', '#2f7a8c', '#e9b949'] },
   ];
 
-  function room(seed, tall) {
+  function room(seed, tall, swap = new Map()) {
     const [w, h] = tall ? [780, 1180] : [1180, 780];
-    const page = sheet(seed, w, h);
+    const page = sheet(seed, w, h, swap);
     const { random: r, add } = page;
     const look = ROOMS[seed % ROOMS.length];
     const [wood, light, dark] = look.wood;
@@ -139,9 +144,9 @@
 
   /* ---------- A garden ---------- */
 
-  function garden(seed, tall) {
+  function garden(seed, tall, swap = new Map()) {
     const [w, h] = tall ? [780, 1180] : [1180, 780];
-    const page = sheet(seed, w, h);
+    const page = sheet(seed, w, h, swap);
     const { random: r, add } = page;
     const kind = ['day', 'evening', 'rain', 'day'][seed % 4];
     const sky = S.SKIES[kind];
@@ -194,9 +199,9 @@
 
   const CLOTHS = [['#e9c9c4', '#dba9a2', '#fbeee6'], ['#cfe0ea', '#aecadb', '#f4f9fb'], ['#efe0b8', '#e2cb90', '#fbf5e3'], ['#d6dfc4', '#b9caa0', '#f4f7ea']];
 
-  function blanket(seed, tall) {
+  function blanket(seed, tall, swap = new Map()) {
     const [w, h] = tall ? [780, 1180] : [1180, 780];
-    const page = sheet(seed, w, h);
+    const page = sheet(seed, w, h, swap);
     const { random: r, add } = page;
     const [a, b, c] = CLOTHS[Math.floor(seed / 3) % CLOTHS.length];
     add(R(0, 0, w, h, c));

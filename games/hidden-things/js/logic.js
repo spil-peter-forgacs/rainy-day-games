@@ -12,6 +12,22 @@
   const TITLES = { room: 'Room', garden: 'Garden', blanket: 'Blanket' };
   const SEEN = 0.62; // at least this much of a wanted thing is free
 
+  /** Leaves only one of everything that is wanted; the others become something else of about the same width. */
+  function once(view, wanted, draw) {
+    const others = Object.keys(Scenes.WIDE).filter((name) => !wanted.includes(name));
+    const extra = view.items.filter((item) => wanted.includes(item.name) && item !== find(view, item.name));
+    if (!extra.length) return view;
+    for (let tries = 0; tries < 9; tries++) { // a new neighbour could hide something, then others are tried, at last nothing
+      const swap = new Map(extra.map(({ id, name }) => {
+        const like = others.slice().sort((a, b) => Math.abs(Scenes.WIDE[a] - Scenes.WIDE[name]) - Math.abs(Scenes.WIDE[b] - Scenes.WIDE[name]));
+        return [id, tries < 8 ? like[(id + tries) % 7] : ''];
+      }));
+      const next = draw(swap);
+      if (wanted.every((name) => find(next, name).seen >= SEEN)) return next;
+    }
+    return view;
+  }
+
   function createLevel(number) {
     const kind = KINDS[(number - 1) % 3];
     const seed = number * 17 + 5;
@@ -29,7 +45,7 @@
     const wanted = [...good[0].keys()].filter((name) => good[1].has(name) && !views.some((view) => view.outside.includes(name)))
       .map((name) => [good[0].get(name) * (0.4 + small) + random() * (1.3 - small * 0.6), name])
       .sort((a, b) => a[0] - b[0]).slice(0, count).map((e) => e[1]);
-    return { number, kind, title: TITLES[kind], mode, views, wanted };
+    return { number, kind, title: TITLES[kind], mode, views: views.map((view, i) => once(view, wanted, (swap) => Scenes[kind](seed, !i, swap))), wanted };
   }
 
   /** What lies under a finger: the nearest wanted thing within reach. */
