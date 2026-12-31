@@ -28,6 +28,13 @@
       (sy * sx * cz - cy * sz) * b, cx * cz * b, (sy * sz + cy * sx * cz) * b, 0,
       sy * cx * c, -sx * c, cy * cx * c, 0, x, y, z, 1]);
   }
+  /** Lays a pillar of height 1 from one point to another. */
+  function between(a, b, r) {
+    const y = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const x = unit(Math.abs(y[1]) > Math.abs(y[0]) + Math.abs(y[2]) ? cross(y, [1, 0, 0]) : cross(y, [0, 1, 0]));
+    const z = unit(cross(x, y));
+    return new Float32Array([x[0] * r, x[1] * r, x[2] * r, 0, y[0], y[1], y[2], 0, z[0] * r, z[1] * r, z[2] * r, 0, a[0], a[1], a[2], 1]);
+  }
   const paint = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
   /* ---------- Shapes ---------- */
@@ -117,16 +124,19 @@
 
   const VERTEX = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec3 c; layout(location=3) in vec2 t;
-uniform mat4 M, V, S; out vec3 at, no, co; out vec2 uv; out vec4 sh;
-void main() { vec4 w = M * vec4(p, 1.); at = w.xyz; mat3 m = mat3(M); no = m * (n / vec3(dot(m[0], m[0]), dot(m[1], m[1]), dot(m[2], m[2]))); co = c; uv = t; sh = S * vec4(at + normalize(no) * .03, 1.); gl_Position = V * w; }`;
+uniform mat4 M, V, S; uniform float wave; out vec3 at, no, co; out vec2 uv; out vec4 sh;
+void main() { vec4 w = M * vec4(p, 1.); if (wave > 0.) w.y += .045 * (sin(w.x * .9 + wave * 1.3) + sin(w.z * 1.1 - wave * 1.1) + sin((w.x + w.z) * .6 + wave * .8)); at = w.xyz; mat3 m = mat3(M); no = m * (n / vec3(dot(m[0], m[0]), dot(m[1], m[1]), dot(m[2], m[2]))); co = c; uv = t; sh = S * vec4(at + normalize(no) * .03, 1.); gl_Position = V * w; }`;
   const PIXEL = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 at, no, co; in vec2 uv; in vec4 sh; out vec4 o;
-uniform vec3 sun, sunC, skyC, lowC, eye, haze; uniform float far, shine, glow, shade; uniform vec4 tint; uniform sampler2D tex; uniform sampler2DShadow map;
+uniform vec3 sun, sunC, skyC, lowC, eye, haze, roof; uniform float far, shine, glow, shade, wave; uniform vec4 tint; uniform sampler2D tex; uniform sampler2DShadow map;
 float lit() { vec3 q = sh.xyz * .5 + .5; if (shade < .5 || any(greaterThan(abs(q - .5), vec3(.499)))) return 1.; float s = 0., d = 1.1 / float(textureSize(map, 0).x);
   for (int i = -1; i < 2; i++) for (int k = -1; k < 2; k++) s += texture(map, vec3(q.xy + vec2(i, k) * d, q.z - .0012)); s /= 9.; vec2 e = smoothstep(.42, .5, abs(q.xy - .5)); return mix(s, 1., max(e.x, e.y)); }
-void main() { vec3 n = normalize(no); vec3 v = normalize(eye - at); if (dot(n, v) < 0.) n = -n; vec4 k = texture(tex, uv) * vec4(co, 1.) * tint; float l = max(dot(n, sun), 0.) * lit();
-  vec3 a = k.rgb * (mix(lowC, skyC, n.y * .5 + .5) + sunC * l); a += sunC * shine * pow(max(dot(n, normalize(v + sun)), 0.), 60.) * step(.01, l); a = mix(a, k.rgb, glow);
+// Small waves for the way the water shines; far away they get flat, so nothing flickers.
+vec2 ripple(vec2 p, vec2 d, float k, float t) { return d * cos(dot(p, d) * k + t); }
+void main() { vec3 n = normalize(no); if (wave > 0.) { vec2 q = at.xz; float c = 1. / (1. + distance(eye, at) * .07);
+    vec2 s = ripple(q, vec2(.8, .6), 1.7, wave * 1.4) + ripple(q, vec2(-.5, .87), 2.9, wave * 1.9) * .8 + ripple(q, vec2(.95, -.3), 4.7, wave * 2.3) * .6 + ripple(q, vec2(.2, 1.), 7.9, wave * 3.1) * .45; n = normalize(vec3(-s.x * .075 * c, 1., -s.y * .075 * c)); } vec3 v = normalize(eye - at); if (dot(n, v) < 0.) n = -n; vec4 k = texture(tex, uv) * vec4(co, 1.) * tint; float l = max(dot(n, sun), 0.) * lit();
+  vec3 a = k.rgb * (mix(lowC, skyC, n.y * .5 + .5) + sunC * l); a += sunC * shine * pow(max(dot(n, normalize(v + sun)), 0.), 60.) * step(.01, l); a = mix(a, k.rgb, glow); if (wave > 0.) { float w = pow(1. - max(dot(n, v), 0.), 3.); a = mix(a, mix(haze, roof, clamp(reflect(-v, n).y * 2.2, 0., 1.)), w * .85); k.a = mix(k.a, 1., w); }
   float f = 1. - exp(-pow(distance(eye, at) / far, 2.)); o = vec4(mix(a, haze, f), 1.) * k.a; }`;
   const DARK = `#version 300 es
 precision mediump float; void main() {}`;
@@ -192,8 +202,8 @@ precision mediump float; void main() {}`;
 
     let view = null; // what the last picture was seen with
     /**
-     * Draws a list of { mesh, at, tint, alpha, shine, glow, picture, shade: false when it throws no shadow }.
-     * look: { eye, to, angle, sun, sunC, skyC, lowC, haze, far, focus, reach }; colours are '#rrggbb', focus and reach say where shadows are.
+     * Draws a list of { mesh, at, tint, alpha, shine, glow, picture, shade: false when it throws no shadow, wave: the time, for water }.
+     * look: { eye, to, angle, sun, sunC, skyC, lowC, haze, roof (the sky that water mirrors), far, focus, reach }; colours are '#rrggbb', focus and reach say where shadows are.
      */
     function draw(list, look) {
       const [w, h] = [canvas.width, canvas.height];
@@ -207,6 +217,7 @@ precision mediump float; void main() {}`;
       const go = (where, item) => { gl.uniformMatrix4fv(where.M, false, item.at || still); gl.bindVertexArray(item.mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, item.mesh.count); };
 
       gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
       gl.bindFramebuffer(gl.FRAMEBUFFER, room);
@@ -229,7 +240,7 @@ precision mediump float; void main() {}`;
       gl.uniformMatrix4fv(u.S, false, S);
       gl.uniform3fv(u.sun, sun);
       gl.uniform3fv(u.eye, look.eye);
-      for (const [k, d] of [['sunC', '#c8b898'], ['skyC', '#8f9aa8'], ['lowC', '#5a6a5a'], ['haze', '#cfe6ee']]) gl.uniform3fv(u[k], paint(look[k] || d));
+      for (const [k, d] of [['sunC', '#c8b898'], ['skyC', '#8f9aa8'], ['lowC', '#5a6a5a'], ['haze', '#cfe6ee'], ['roof', '#7cc4ea']]) gl.uniform3fv(u[k], paint(look[k] || d));
       gl.uniform1f(u.far, look.far || 60);
       gl.uniform1i(u.tex, 0);
       gl.uniform1i(u.map, 1);
@@ -240,6 +251,7 @@ precision mediump float; void main() {}`;
         gl.uniform4f(u.tint, ...(item.tint ? paint(item.tint) : [1, 1, 1]), item.alpha ?? 1);
         gl.uniform1f(u.shine, item.shine || 0);
         gl.uniform1f(u.glow, item.glow || 0);
+        gl.uniform1f(u.wave, item.wave || 0);
         gl.uniform1f(u.shade, item.shade === 'none' ? 0 : 1);
         gl.bindTexture(gl.TEXTURE_2D, item.picture || plain);
         go(u, item);
@@ -268,5 +280,5 @@ precision mediump float; void main() {}`;
     return { gl, mesh, picture, draw, project, resize, free: (t) => gl.deleteTexture(t) };
   }
 
-  root.Solid = { create: createSolid, Shape, place, mul, unit, cross, triangles };
+  root.Solid = { create: createSolid, Shape, place, between, mul, unit, cross, triangles };
 })(typeof self !== 'undefined' ? self : this);

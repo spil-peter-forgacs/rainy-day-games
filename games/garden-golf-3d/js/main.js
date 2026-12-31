@@ -94,7 +94,7 @@
     if (event.type === 'wall' || event.type === 'sail') { if (event.speed > 0.8) { Sound.tick(); view.ring(state.x, state.y, 'rgba(255,255,255,.9)'); } }
     if (event.type === 'mushroom') { Sound.pop(4); shell.buzz(12); view.ring(state.x, state.y, '#ff86bf'); }
     if (event.type === 'mole') { Sound.whoosh(); view.ring(event.x, event.y, '#7a5233'); }
-    if (event.type === 'splash') { Sound.pour(); shell.buzz([30, 30, 30]); view.ring(event.x, event.y, '#ffffff'); shell.say('Splash! One extra hit'); angle = ahead(); shell.announce(`Splash, back again. ${state.hits} hits.`); refresh(); }
+    if (event.type === 'splash') { Sound.pour(0.5, 0.2, 0.8); shell.buzz([30, 30, 30]); view.ring(event.x, event.y, '#ffffff'); shell.say('Splash! One extra hit'); angle = ahead(); shell.announce(`Splash, back again. ${state.hits} hits.`); refresh(); }
     if (event.type === 'still') { angle = ahead(); shell.announce(`${state.hits} ${state.hits === 1 ? 'hit' : 'hits'}. The ball lies ${Math.hypot(level.cup[0] - state.x, level.cup[1] - state.y).toFixed(0)} metres from the cup.`); refresh(); }
     if (event.type === 'in') {
       const mine = state;

@@ -63,4 +63,5 @@ window.GAMES = [
   { id: 'cloud-breaker', group: 'balls', name: 'Cloud Breaker', about: 'Bounce the sun until the sky is clear', like: 'brick breaker bricks paddle ball bounce' },
   { id: 'garden-golf', group: 'balls', name: 'Garden Golf', about: 'Into the cup with as few hits as you can', like: 'mini golf minigolf putt ball hole' },
   { id: 'garden-golf-3d', group: 'balls', name: 'Garden Golf 3D', about: 'Over hills and through mills, seen from behind the ball', like: 'mini golf minigolf putt ball hole three dimensions windmill' },
+  { id: 'gone-fishing-3d', group: 'balls', name: 'Gone Fishing 3D', about: 'Cast from the jetty and reel in what bites', like: 'fish angling lake rod sea collect three dimensions' },
 ];

@@ -447,6 +447,15 @@ const FILES = [
   'games/garden-golf-3d/js/main.js',
   'games/garden-golf-3d/icons/icon.svg',
   'games/garden-golf-3d/icons/picture.webp',
+
+  'games/gone-fishing-3d/index.html',
+  'games/gone-fishing-3d/css/style.css',
+  'games/gone-fishing-3d/js/logic.js',
+  'games/gone-fishing-3d/js/fish.js',
+  'games/gone-fishing-3d/js/render.js',
+  'games/gone-fishing-3d/js/main.js',
+  'games/gone-fishing-3d/icons/icon.svg',
+  'games/gone-fishing-3d/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

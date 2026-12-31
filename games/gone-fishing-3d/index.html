@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Gone Fishing 3D</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A calm fishing game in 3D: cast your line from the jetty, wait for a bite, reel in and fill your fish book.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage" data-phase="ready"><canvas id="canvas" aria-label="Lake"></canvas><ul id="wanted" aria-label="Wanted fish"></ul><div id="call" hidden></div><div id="card"></div><div id="tension" hidden><p><span>Line</span><span id="far"></span></p><i></i></div><div id="baits" role="group" aria-label="Bait"></div></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="open-book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-2-1.6-4.5-2-8-2v13c3.5 0 6 .4 8 2 2-1.6 4.5-2 8-2V5c-3.5 0-6 .4-8 2zM12 7v13"/></svg>Fish book</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="book" aria-labelledby="book-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="book-title">Fish book</h2><button type="button" class="close">Close</button></div>
+      <p id="book-count"></p>
+      <ul id="shelf"></ul>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="12" y="4" width="108" height="64" rx="8" fill="#a9d8ec"/><path d="M12 30Q40 20 66 26T120 24V34H12z" fill="#6aa757"/><path d="M12 32H120V60a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z" fill="#3f93b4"/><g transform="translate(38 46) scale(0.9)"><path d="M-9 0L-17-6-14 0-17 6z" fill="#f0793a"/><ellipse cx="0" cy="0" rx="11" ry="6" fill="#a9c254"/><circle cx="6" cy="-1.5" r="1.6" fill="#12323b"/></g><path d="M104 66Q92 20 62 40" fill="none" stroke="#ffffff" stroke-width="1.5"/><circle cx="60" cy="44" r="5.5" fill="#ffffff"/><path d="M54.5 44a5.5 5.5 0 0 1 11 0z" fill="#e23b3f"/><path d="M60 39v-6" fill="none" stroke="#ffd034" stroke-width="2"/><path d="M106 68L90 30" fill="none" stroke="#c8955a" stroke-width="3"/><circle cx="100" cy="56" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="100" cy="56" r="3.5" fill="var(--accent)"/><path d="M114 46v16M110 58l4 5 4-5" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg><p>Slide sideways to look round. Pull your finger down and let go to cast. Aim beside a fish, not on its head, and not into the plants.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="12" y="4" width="108" height="64" rx="8" fill="#a9d8ec"/><path d="M12 30Q40 20 66 26T120 24V34H12z" fill="#6aa757"/><path d="M12 32H120V60a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z" fill="#3f93b4"/><circle cx="40" cy="44" r="5.5" fill="#ffffff"/><path d="M34.5 44a5.5 5.5 0 0 1 11 0z" fill="#e23b3f"/><path d="M40 39v-6" fill="none" stroke="#ffd034" stroke-width="2"/><path d="M30 52h20" fill="none" stroke="#ffffff" stroke-width="2"/><ellipse cx="92" cy="44" rx="15" ry="5" fill="none" stroke="#fff" stroke-width="2"/><ellipse cx="92" cy="44" rx="8" ry="2.6" fill="none" stroke="#fff" stroke-width="2"/><path d="M92 38v8" fill="none" stroke="#ffd034" stroke-width="2"/><path d="M58 44H70M66 40l4 4-4 4" fill="none" stroke="#ffffff" stroke-width="2.5"/><circle cx="104" cy="58" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="104" cy="58" r="3.5" fill="var(--accent)"/></svg><p>The float trembles when a fish tries the bait. Tap when it goes right under. Too early or too late, and the fish is gone.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="12" y="4" width="108" height="64" rx="8" fill="#a9d8ec"/><path d="M12 30Q40 20 66 26T120 24V34H12z" fill="#6aa757"/><path d="M12 32H120V60a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z" fill="#3f93b4"/><rect x="24" y="12" width="84" height="15" rx="6" fill="#ffffff"/><rect x="28" y="17" width="38" height="5" rx="2" fill="#58b368"/><rect x="66" y="17" width="18" height="5" rx="2" fill="#ffc021"/><rect x="84" y="17" width="20" height="5" rx="2" fill="#e2433f"/><rect x="58" y="14" width="3" height="11" rx="1.5" fill="#12323b"/><g transform="translate(46 50) scale(1.1)"><path d="M-9 0L-17-6-14 0-17 6z" fill="#ffe89a"/><ellipse cx="0" cy="0" rx="11" ry="6" fill="#ffcb3d"/><circle cx="6" cy="-1.5" r="1.6" fill="#12323b"/></g><circle cx="92" cy="52" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="92" cy="52" r="3.5" fill="var(--accent)"/></svg><p>Hold to reel in. When the fish pulls, let go, or the line breaks. After a while it gets tired.</p></li>
+      </ol>
+      <p class="note">Each fish has a bait it likes and a place where it lives; the fish book tells you. Some come only in the rain, in the evening or at night.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/scenery.js"></script>
+  <script src="../../shared/solid.js"></script>
+  <script src="js/fish.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
