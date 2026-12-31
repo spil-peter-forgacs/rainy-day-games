@@ -24,6 +24,7 @@
     unit: ['point', 'points'],
     done: 'Safe with',
     higher: true,
+    renewed: { mark: 'maze', levels: () => true },
     onLevel: (number) => start(number),
   });
 
@@ -59,7 +60,7 @@
   function save() { if (!state.running && !state.over) shell.save({ level: garden.level, state, helped }); }
   function tell(text) {
     const first = garden.level === 1 && !state.wave;
-    shell.say(text || (state.over || state.running ? '' : first ? (state.plants.length ? 'Plant more, or press Start' : 'Take a plant and tap beside the path') : state.wave ? `Round ${state.wave + 1}: ${who(state.wave)}` : `They like your cabbages: ${who(0)}`));
+    shell.say(text || (state.over || state.running ? '' : first ? (state.plants.length ? 'The arrows show their way. Make it long!' : 'Take a hedge and draw a wall') : state.wave ? `Round ${state.wave + 1}: ${who(state.wave)}` : `They like your cabbages: ${who(0)}`));
   }
   /** What comes in a round, in words. */
   function who(w) {
@@ -92,9 +93,9 @@
     $('card').hidden = !p || state.over;
     if (!p) return;
     const k = L.PLANTS[p.kind];
-    const cost = p.size < 2 ? L.price(p.kind, p.size + 1) : 0;
+    const cost = p.size < L.sizes(p.kind) ? L.price(p.kind, p.size + 1) : 0;
     $('card-name').textContent = `${k.name}${p.size ? `, ${['', 'big', 'biggest'][p.size]}` : ''}`;
-    $('grow').hidden = p.size > 1;
+    $('grow').hidden = p.size >= L.sizes(p.kind);
     $('grow').disabled = state.seeds < cost;
     $('grow').textContent = `Grow  ${cost}`;
     $('dig').textContent = `Dig up  +${L.back(state, p)}`;
@@ -108,7 +109,7 @@
   function ghost(c = -1) {
     if (looked >= 0) { const p = state.plants.find((q) => q.c === looked); view.setGhost(p ? { kind: p.kind, size: p.size, c: looked, ok: true, only: true } : null); return; }
     if (hinted && hinted.kind) { view.setGhost({ kind: hinted.kind, c: hinted.c, ok: true, fresh: true }); return; }
-    view.setGhost(chosen ? { kind: chosen, c, ok: c >= 0 && L.free(garden, state, c), fresh: true } : null);
+    view.setGhost(chosen ? { kind: chosen, c, ok: c >= 0 && L.free(garden, state, c, chosen), fresh: true } : null);
   }
 
   /* ---------- Time ---------- */
@@ -165,17 +166,18 @@
     return true;
   }
   function changed() { save(); refresh(); tell(); view.wake(); }
+  function refuse(c) { Sound.nope(); tell({ closed: 'That would close the way. Leave them a gap', gate: 'Not in front of the gate', visitor: 'Somebody is just walking there', taken: 'There is no room' }[L.trouble(garden, state, c, chosen || 'hedge')]); }
   function tap(c) {
     hinted = null;
     if (c < 0) { looked = -1; ghost(); refresh(); return; }
     const p = state.plants.find((q) => q.c === c);
-    if (p) { looked = looked === c ? -1 : c; chosen = null; Sound.tick(); ghost(); refresh(); return; }
+    if (p && !(chosen && L.free(garden, state, c, chosen))) { looked = looked === c ? -1 : c; chosen = null; Sound.tick(); ghost(); refresh(); return; }
     if (looked >= 0) { looked = -1; ghost(); refresh(); if (!chosen) return; }
     if (!chosen) {
       if (L.free(garden, state, c)) { $('shelf').classList.remove('look'); $('shelf').getBoundingClientRect(); $('shelf').classList.add('look'); shell.say('First take a plant from the shelf'); }
       return;
     }
-    if (!L.free(garden, state, c)) { Sound.nope(); shell.say(garden.cells[c] === L.PATH ? 'Not on the path' : 'There is no room'); return; }
+    if (!L.free(garden, state, c, chosen)) { refuse(c); return; }
     if (state.seeds < L.price(chosen, 0)) { Sound.nope(); shell.say('Not enough seeds'); return; }
     put(chosen, c);
     ghost();
@@ -209,14 +211,29 @@
   window.addEventListener('pointerup', (e) => {
     if (!drag || !drag.on) return;
     const c = tileOf(e);
-    if (c >= 0 && L.free(garden, state, c)) { put(drag.kind, c); changed(); } else if (c >= 0) Sound.nope();
+    if (c >= 0 && L.free(garden, state, c, drag.kind)) { put(drag.kind, c); changed(); } else if (c >= 0) refuse(c);
     chosen = null;
     ghost();
     refresh();
     setTimeout(() => { drag = null; }, 0);
   });
   window.addEventListener('pointercancel', () => { drag = null; });
-  $('canvas').addEventListener('click', (e) => { if (!state.over) tap(tileOf(e)); });
+  // With a hedge in hand one draws whole walls.
+  let wall = null; // { last, some }
+  $('canvas').addEventListener('pointerdown', (e) => { if (e.isPrimary && chosen === 'hedge' && !state.over) wall = { last: tileOf(e), first: true, some: false }; });
+  window.addEventListener('pointermove', (e) => {
+    if (!wall || !e.isPrimary || chosen !== 'hedge') return;
+    const c = tileOf(e);
+    if (c === wall.last || c < 0) return;
+    for (const k of wall.first ? [wall.last, c] : [c]) if (chosen && L.free(garden, state, k, 'hedge') && put('hedge', k)) wall.some = true;
+    wall.first = false;
+    wall.last = c;
+    ghost(c);
+    refresh();
+  });
+  window.addEventListener('pointerup', () => { if (wall && wall.some) changed(); if (wall && !wall.some) wall = null; });
+  window.addEventListener('pointercancel', () => { if (wall && wall.some) changed(); wall = null; });
+  $('canvas').addEventListener('click', (e) => { const drawn = wall && wall.some; wall = null; if (drawn) { ghost(); return; } if (!state.over) tap(tileOf(e)); });
   $('grow').addEventListener('click', () => { if (L.grow(state, looked)) { Sound.merge(5); const c = looked; view.burst((c % L.COLS) + 0.5, Math.floor(c / L.COLS) + 0.5, ['#8fe06a', '#ffd034', '#fff'], 12); ghost(); changed(); } });
   $('dig').addEventListener('click', () => { if (L.dig(state, looked)) { Sound.drop(); looked = -1; ghost(); changed(); } });
 
@@ -269,10 +286,10 @@
       if (x < 0 || y < 0 || x >= L.COLS || y >= L.ROWS) return;
       cursor = y * L.COLS + x;
       looked = -1;
-      if (chosen) ghost(cursor); else view.setGhost({ kind: 'daisy', c: cursor, ok: L.free(garden, state, cursor), only: true });
+      if (chosen) ghost(cursor); else view.setGhost({ kind: 'daisy', c: cursor, ok: L.free(garden, state, cursor, 'daisy'), only: true });
       const p = state.plants.find((q) => q.c === cursor);
-      shell.announce(`${'abcdefgh'[x]}${y + 1}: ${p ? L.PLANTS[p.kind].name : ['lawn', 'path', 'no room'][garden.cells[cursor]]}`);
-    } else if (key >= '1' && key <= '5') choose(L.KINDS[key - 1]); else if ((key === 'enter' || key === ' ') && cursor >= 0 && document.activeElement === document.body) { e.preventDefault(); tap(cursor); } else if (key === 'n') send(); else if (key === 'h') hint(); else if (key === 'f') $('fast').click(); else if (key === 'escape') { chosen = null; looked = -1; ghost(); refresh(); }
+      shell.announce(`${'abcdefgh'[x]}${y + 1}: ${p ? L.PLANTS[p.kind].name : ['lawn', '', 'no room'][garden.cells[cursor]]}`);
+    } else if (key >= '1' && key <= '6') choose(L.KINDS[key - 1]); else if ((key === 'enter' || key === ' ') && cursor >= 0 && document.activeElement === document.body) { e.preventDefault(); tap(cursor); } else if (key === 'n') send(); else if (key === 'h') hint(); else if (key === 'f') $('fast').click(); else if (key === 'escape') { chosen = null; looked = -1; ghost(); refresh(); }
   });
   document.addEventListener('visibilitychange', () => view.wake());
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => view.wake());

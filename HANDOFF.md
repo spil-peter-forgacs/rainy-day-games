@@ -47,6 +47,9 @@ Decisions that hold everything together:
 - **The name of the game** stands in its header by itself: `shell.js` takes it from the `<title>` of the page.
 - **Little Garden** grows with every finished level of any game. `shell.js` counts them under `rainy-day-games-seeds`; Water Sort
   and 2048, which don't use the shell, count for themselves.
+- **Garden Guard** has no path: `field` in its rules gives every tile its distance to the cabbages round all that is planted, and visitors
+  walk downhill in it. The number in the middle of its `PICKS` is how tough the visitors are.
+- **Merchant Road** gets its towns, roads and prices from the level number. `robotDays` plays each level with five kinds of luck.
 - **Relatives share code:** Glass Tower uses the rules of Wishing Well, Grumpy Cloud the honeycomb of Cloudburst.
 - **When levels are made anew**, the option `renewed` of `shell.js` drops the scores of the old ones once.
 - **Numbers that were searched for**, like `PICKS`, are the random starts that gave good levels. After a change of the
@@ -94,6 +97,9 @@ Nothing here is promised; the owner decides.
 - **Other shops.** itch.io and the Microsoft Store take the website nearly as it is; Steam needs a Windows program round
   it, a fee per app, and a note about pictures and texts made with AI.
 - **Optional:** feedback and votes from players, an About page, a puzzle of the day, special levels made by hand.
+- **Optional, trains:** Whistle Stop with trains that can also go backwards, slowly and only from a standstill, with some levels made for
+  shunting. And a new, calm game on a much bigger table, perhaps in 3D, where one lays the tracks, bridges and tunnels oneself.
+  Try laying tracks with a finger on one small table first.
 - **Only a real phone can tell** how fast the 3D games run on older devices, and whether the strength of the hit in golf, the
   speed of Cloud Breaker, the time in Gone Fishing, the pace of Cloudburst and Rainbow Tunnel, the wasps in Honey Paws,
   and tilting the phone in Marble Maze 3D feel right.

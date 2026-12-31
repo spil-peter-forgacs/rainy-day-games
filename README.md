@@ -115,7 +115,7 @@ favourites and what you played last.
 | [Rainbow Tunnel](https://spil-peter-forgacs.github.io/rainy-day-games/games/rainbow-tunnel/) | Balls that come towards you |
 | [Whistle Stop](https://spil-peter-forgacs.github.io/rainy-day-games/games/whistle-stop/) | Stop, load, go, and never crash |
 | [Honey Paws](https://spil-peter-forgacs.github.io/rainy-day-games/games/honey-paws/) | Sneak past wasps to flowers and honey |
-| [Garden Guard](https://spil-peter-forgacs.github.io/rainy-day-games/games/garden-guard/) | Plant flowers that guard your cabbages |
+| [Garden Guard](https://spil-peter-forgacs.github.io/rainy-day-games/games/garden-guard/) | Your hedges and flowers are the maze |
 | [Mole Crew](https://spil-peter-forgacs.github.io/rainy-day-games/games/mole-crew/) | Give every mole a job and bring them home |
 | [Marble Maze 3D](https://spil-peter-forgacs.github.io/rainy-day-games/games/marble-maze/) | Tilt the board, roll past the holes |
 

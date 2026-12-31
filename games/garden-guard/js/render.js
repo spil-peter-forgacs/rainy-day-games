@@ -20,8 +20,20 @@
   function drawPlant(ctx, kind, size, { kick = 0, turn = 0, clock = 0 } = {}) {
     const { disc, egg, line, shape } = pen(ctx);
     const sway = Math.sin(clock * 1.7) * 0.02;
-    egg(0, 0.34, 0.36, 0.11, 'rgba(18,50,59,.2)');
-    if (kind === 'daisy') {
+    if (kind !== 'hedge') egg(0, 0.34, 0.36, 0.11, 'rgba(18,50,59,.2)');
+    if (kind === 'hedge') {
+      ctx.fillStyle = '#2f7a43';
+      ctx.beginPath();
+      ctx.roundRect(-0.42, -0.3, 0.84, 0.74, 0.16);
+      ctx.fill();
+      ctx.fillStyle = '#4fa055';
+      ctx.beginPath();
+      ctx.roundRect(-0.42, -0.4, 0.84, 0.6, 0.16);
+      ctx.fill();
+      for (const [x, y, r] of [[-0.24, -0.24, 0.1], [0.08, -0.28, 0.08], [0.26, -0.12, 0.11], [-0.1, -0.05, 0.1], [-0.28, 0.06, 0.07], [0.14, 0.07, 0.08]]) disc(x, y, r, '#66b562');
+      disc(-0.02, -0.17, 0.035, '#fff');
+      disc(0.3, 0.06, 0.03, '#fff');
+    } else if (kind === 'daisy') {
       for (const [x, y] of HEADS[size]) line([[x * 0.3, 0.32], [x + sway, y]], '#3f8f45', 0.06);
       egg(-0.15, 0.24, 0.15, 0.06, '#57ad55', 0.4);
       egg(0.15, 0.24, 0.15, 0.06, '#57ad55', -0.4);
@@ -153,19 +165,12 @@
       g.roundRect(-1.45, -0.46, 2.9, 0.94, 0.3);
       g.fill();
       g.restore();
-      for (const [color, width, shift] of [[dark ? '#4a3a2c' : '#c39a63', 0.86, 0.03], [dark ? '#7a6248' : '#e9cf9d', 0.76, 0]]) {
-        for (const path of garden.paths) {
-          g.beginPath();
-          const [sx, sy] = at((path[0] % L.COLS) + 0.5, -0.6);
-          g.moveTo(sx, sy + shift);
-          for (const c of path) { const [x, y] = middle(c); g.lineTo(x, y + shift); }
-          g.strokeStyle = color;
-          g.lineWidth = width;
-          g.lineJoin = g.lineCap = 'round';
-          g.stroke();
-        }
+      // A fence at the top, with a gate for the visitors.
+      for (let x = 0; x < L.COLS; x++) {
+        const gate = garden.gates.includes(x);
+        const post = (a, b, w, h, color) => { const [px, py] = at(x + a, b); g.fillStyle = color; g.beginPath(); if (box.wide) g.roundRect(px - h / 2, py - w / 2, h, w, 0.04); else g.roundRect(px - w / 2, py - h / 2, w, h, 0.04); g.fill(); };
+        if (gate) { post(0.5, 0.14, 0.72, 0.28, dark ? '#7a6248' : '#e9cf9d'); for (const a of [0.06, 0.94]) post(a, 0.12, 0.13, 0.3, '#8a5a33'); } else { post(0.5, 0.1, 1, 0.07, dark ? '#a9b8b2' : '#fff'); for (const a of [0.17, 0.5, 0.83]) post(a, 0.1, 0.14, 0.24, dark ? '#c4d0cb' : '#fffdf5'); }
       }
-      for (const path of garden.paths) for (const c of path) { const [x, y] = middle(c); for (let i = 0; i < 2; i++) if (noise(c, i + 2) < 0.6) disc(x + noise(c, i + 5) * 0.5 - 0.25, y + noise(c, i + 7) * 0.5 - 0.25, 0.03 + noise(c, i + 9) * 0.03, dark ? '#5f4c38' : '#d2b27a'); }
       garden.cells.forEach((kind, c) => {
         if (kind !== L.STONE || c >= L.COLS * (L.ROWS - 1)) return;
         const [x, y] = middle(c);
@@ -180,7 +185,7 @@
     const SIZES = { snail: 0.68, stout: 0.9, ladybird: 0.62, butterfly: 0.7, mole: 1.15 };
     function drawVisitor(v) {
       const [x, y] = at(v.x, v.y);
-      const [nx, ny] = at(...L.whereAt(garden.paths[v.path], v.d + 0.25));
+      const [nx] = at(v.tx, v.ty);
       if (Math.abs(nx - x) > 0.05) v.left = nx < x;
       const size = SIZES[v.kind];
       const bob = reduced.matches ? 0 : Math.sin(clock * (v.kind === 'ladybird' ? 16 : 7) + v.id) * 0.03;
@@ -240,6 +245,29 @@
       ctx.stroke();
     }
 
+    /** The way the visitors will take, also with the plant one is just holding over a tile. */
+    let [ways, wayKey] = [[], ''];
+    function drawWay(disc) {
+      const trial = ghost && ghost.fresh && ghost.c >= 0 && ghost.ok ? [ghost.c] : [];
+      const key = `${garden.level}:${garden.gates}:${state.plants.map((p) => p.c)}|${trial}`;
+      if (key !== wayKey) { wayKey = key; const dist = L.field(garden, state.plants, trial); ways = garden.gates.map((gate) => L.route(dist, gate)); }
+      const drift = reduced.matches ? 0.5 : (clock * 0.9) % 1;
+      for (const way of ways) for (let i = 0; i < way.length - 1; i++) {
+        const [ax, ay] = middle(way[i]);
+        const [bx, by] = middle(way[i + 1]);
+        const t = drift;
+        ctx.save();
+        ctx.translate(ax + (bx - ax) * t, ay + (by - ay) * t);
+        ctx.rotate(Math.atan2(by - ay, bx - ax));
+        ctx.beginPath();
+        ctx.moveTo(-0.07, -0.12); ctx.lineTo(0.07, 0); ctx.lineTo(-0.07, 0.12);
+        ctx.strokeStyle = night.matches ? 'rgba(255,240,200,.55)' : 'rgba(120,80,30,.5)';
+        ctx.lineWidth = 0.075;
+        ctx.lineCap = ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
     function tick(now) {
       frame = 0;
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
@@ -253,7 +281,8 @@
       ctx.setTransform(k, 0, 0, k, box.left * box.dpr, box.top * box.dpr);
       drawCabbages();
       const { disc } = pen(ctx);
-      if (ghost && ghost.kind && !ghost.only) garden.cells.forEach((_, c) => { if (L.free(garden, state, c)) { const [x, y] = middle(c); disc(x, y, 0.06, 'rgba(255,255,255,.75)'); } });
+      drawWay(disc);
+      if (ghost && ghost.kind && !ghost.only) garden.cells.forEach((_, c) => { if (L.free(garden, state, c, ghost.kind)) { const [x, y] = middle(c); disc(x, y, 0.06, 'rgba(255,255,255,.75)'); } });
       if (ghost && ghost.c >= 0) { const [x, y] = middle(ghost.c); drawReach(x, y, L.reachOf({ kind: ghost.kind, size: ghost.size || 0 }), ghost.ok); }
       const list = state.plants.map((p) => ({ y: at(p.x, p.y)[1], p })).concat(state.visitors.map((v) => ({ y: at(v.x, v.y)[1] + 0.1, v }))).sort((a, b) => a.y - b.y);
       for (const { p, v } of list) {
@@ -288,7 +317,7 @@
       ctx.font = "800 .42px 'Bricolage Grotesque', sans-serif";
       for (const w of words) { ctx.globalAlpha = Math.min(1, 2.4 - w.t * 2.2); ctx.lineWidth = 0.09; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.strokeText(w.text, w.x, w.y - w.t * 0.6); ctx.fillStyle = w.color; ctx.fillText(w.text, w.x, w.y - w.t * 0.6); ctx.globalAlpha = 1; }
       const busy = [...kicks.values()].some((v) => v > 0);
-      if (more || bits.length || words.length || busy || (!reduced.matches && state.plants.length && !document.hidden)) frame = requestAnimationFrame(tick); else last = 0;
+      if (more || bits.length || words.length || busy || (!reduced.matches && !state.over && !document.hidden)) frame = requestAnimationFrame(tick); else last = 0;
     }
 
     function burst(x, y, colors, count = 8, speed = 1.5) {
