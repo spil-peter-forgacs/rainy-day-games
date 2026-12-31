@@ -368,6 +368,13 @@ const FILES = [
   'games/reversi/js/main.js',
   'games/reversi/icons/icon.svg',
   'games/reversi/icons/picture.webp',
+
+  'games/one-thread/index.html',
+  'games/one-thread/css/style.css',
+  'games/one-thread/js/logic.js',
+  'games/one-thread/js/main.js',
+  'games/one-thread/icons/icon.svg',
+  'games/one-thread/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

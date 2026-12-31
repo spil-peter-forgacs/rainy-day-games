@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'one-thread': (12, 0, .6, '() => { for (let i = 0; i < 22; i++) document.getElementById("hint").click(); }'),
     'reversi': (6, 0, .9, '() => { let list = []; for (let i = 0; i < 27; i++) { const { board, turn } = Logic.replay(list); list.push(Logic.think(board, turn, { depth: 3, random: () => .3 }).move); } for (const p of list) document.querySelectorAll("#board button")[p].click(); }'),
     'garden-snake': (7, 0, .1, 'SNAKE'),
     'four-in-a-row': (6, 0, .8, '() => { for (const c of [3, 3, 2, 4, 3, 2, 4, 4, 1, 3, 2, 5, 5, 0, 1, 2, 5, 1]) document.querySelectorAll("#board button")[c].click(); }'),

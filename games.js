@@ -53,4 +53,5 @@ window.GAMES = [
   { id: 'four-in-a-row', group: 'logic', name: 'Four in a Row', about: 'Suns against rain drops, alone or for two', like: 'connect 4 drop two players board', names: true },
   { id: 'garden-snake', group: 'balls', name: 'Garden Snake', about: 'Eat, grow and mind your own tail', like: 'snake nibbles worm classic arcade', names: true },
   { id: 'reversi', group: 'cards', name: 'Reversi', about: 'Turn the stones, have the most at the end', like: 'turn flip board two players', names: true },
+  { id: 'one-thread', group: 'logic', name: 'One Thread', about: 'Spin the web in one go', like: 'one line stroke draw spider euler trace' },
 ];
