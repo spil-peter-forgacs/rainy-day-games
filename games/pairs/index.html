@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pairs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A memory game with picture cards, mobile-friendly: alone, against a snail, a mouse or an owl, or for two on one phone.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage" role="group" aria-label="Cards"><div id="points" hidden><div></div><div></div></div><div id="table"></div></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="8" fill="var(--line)"/><rect x="16" y="16" width="23" height="23" rx="4" fill="#2b6f8f"/><rect x="43" y="16" width="23" height="23" rx="4" fill="#2b6f8f"/><rect x="70" y="16" width="23" height="23" rx="4" fill="#2b6f8f"/><rect x="97" y="16" width="23" height="23" rx="4" fill="#2b6f8f"/><rect x="16" y="42" width="23" height="23" rx="4" fill="#fff4dc"/><rect x="70" y="42" width="23" height="23" rx="4" fill="#fff4dc"/><g transform="translate(27 63) scale(0.17 0.17)"><path d="M-40-30Q-56-52-60-58-38-52-28-44z" fill="#ffc021"/><ellipse cx="0" cy="-28" rx="46" ry="28" fill="#ffc021"/><circle cx="26" cy="-64" r="25" fill="#ffd034"/><ellipse cx="-8" cy="-30" rx="24" ry="14" fill="#f0a90c" transform="rotate(-12 -8 -30)"/><ellipse cx="53" cy="-60" rx="14" ry="7" fill="#f07f23"/><circle cx="33" cy="-70" r="5" fill="#12323b"/><circle cx="35" cy="-72" r="1.7" fill="#fff"/><path d="M12-76q4-8 12-9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/><path d="M-6-1h12M14-1h12" fill="none" stroke="#f07f23" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(81 63) scale(0.17 0.17)"><path d="M-40-30Q-56-52-60-58-38-52-28-44z" fill="#ffc021"/><ellipse cx="0" cy="-28" rx="46" ry="28" fill="#ffc021"/><circle cx="26" cy="-64" r="25" fill="#ffd034"/><ellipse cx="-8" cy="-30" rx="24" ry="14" fill="#f0a90c" transform="rotate(-12 -8 -30)"/><ellipse cx="53" cy="-60" rx="14" ry="7" fill="#f07f23"/><circle cx="33" cy="-70" r="5" fill="#12323b"/><circle cx="35" cy="-72" r="1.7" fill="#fff"/><path d="M12-76q4-8 12-9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/><path d="M-6-1h12M14-1h12" fill="none" stroke="#f07f23" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="43" y="42" width="23" height="23" rx="4" fill="#2b6f8f"/><rect x="97" y="42" width="23" height="23" rx="4" fill="#2b6f8f"/></svg><p>Turn two cards over. If the pictures are the same, the pair is found. If not, the cards turn back, so remember where they are.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="8" fill="var(--line)"/><g transform="translate(26 58) scale(0.4 0.4)"><path d="M-52 0Q-60-14-34-14H30Q42-16 42-40 42-52 52-52 64-52 62-34 60 0 30 0z" fill="#e8a0b8"/><circle cx="-4" cy="-38" r="32" fill="#b5651d"/><path d="M-4-38q8-8 14 1t-6 18-26-3-2-32 34 0" fill="none" stroke="#ffe2b0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M48-50l-4-18M58-50l6-17" fill="none" stroke="#e8a0b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="-70" r="4" fill="#12323b"/><circle cx="64" cy="-69" r="4" fill="#12323b"/><path d="M50-28q6 4 10-1" fill="none" stroke="#12323b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(66 58) scale(0.42 0.42)"><path d="M-26-8Q-62 2-58-24" fill="none" stroke="#c98fa0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-20" rx="32" ry="22" fill="#a5abb5"/><circle cx="-2" cy="-48" r="15" fill="#a5abb5"/><circle cx="-2" cy="-48" r="9" fill="#e8b4c0"/><circle cx="20" cy="-50" r="13" fill="#959ca7"/><path d="M4-20Q14-42 34-32 50-22 46-16 38-6 18-8z" fill="#b5bbc4"/><circle cx="28" cy="-26" r="4.5" fill="#12323b"/><circle cx="47" cy="-18" r="5" fill="#e2627a"/><path d="M36-16l16 4M36-14l14 9" fill="none" stroke="#8a909b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(106 60) scale(0.42 0.42)"><ellipse cx="0" cy="-44" rx="33" ry="44" fill="#8a6242"/><ellipse cx="0" cy="-34" rx="22" ry="30" fill="#e3c49a"/><path d="M-30-76l-4-22 24 12zM30-76l4-22-24 12z" fill="#8a6242"/><circle cx="-13" cy="-66" r="15" fill="#f7ead2"/><circle cx="13" cy="-66" r="15" fill="#f7ead2"/><circle cx="-12" cy="-66" r="7" fill="#12323b"/><circle cx="12" cy="-66" r="7" fill="#12323b"/><circle cx="-10" cy="-68" r="2.5" fill="#fff"/><circle cx="14" cy="-68" r="2.5" fill="#fff"/><path d="M-5-58h10l-5 10z" fill="#f0a020"/><ellipse cx="-31" cy="-40" rx="9" ry="26" fill="#6e4c31" transform="rotate(8 -31 -40)"/><ellipse cx="31" cy="-40" rx="9" ry="26" fill="#6e4c31" transform="rotate(-8 31 -40)"/><path d="M-10-34l4 4 4-4M4-34l4 4 4-4M-4-22l4 4 4-4" fill="none" stroke="#b98e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-12-1h8M6-1h8" fill="none" stroke="#f0a020" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg><p>Alone you try to need few turns. Against an animal, who finds a pair goes on. The snail forgets quickly, the owl hardly anything.</p></li>
+      </ol>
+      <p class="note">Two can play on one phone, too. Hint lets you peek at four cards for a moment.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="../../shared/scenery.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

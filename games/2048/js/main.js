@@ -123,6 +123,8 @@
   }
 
   function finish(won) {
+    // A seed for the Little Garden.
+    try { localStorage.setItem('rainy-day-games-seeds', +(localStorage.getItem('rainy-day-games-seeds') || 0) + 1); } catch (e) { /* private mode */ }
     const entry = record();
     save();
     const list = data.scores[data.size] || [];

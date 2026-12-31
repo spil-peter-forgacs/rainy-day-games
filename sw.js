@@ -638,6 +638,36 @@ const FILES = [
   'games/light-beam/js/main.js',
   'games/light-beam/icons/icon.svg',
   'games/light-beam/icons/picture.webp',
+
+  'games/jigsaw/index.html',
+  'games/jigsaw/css/style.css',
+  'games/jigsaw/js/logic.js',
+  'games/jigsaw/js/main.js',
+  'games/jigsaw/icons/icon.svg',
+  'games/jigsaw/icons/picture.webp',
+
+  'games/pairs/index.html',
+  'games/pairs/css/style.css',
+  'games/pairs/js/logic.js',
+  'games/pairs/js/main.js',
+  'games/pairs/icons/icon.svg',
+  'games/pairs/icons/picture.webp',
+
+  'games/word-search/index.html',
+  'games/word-search/css/style.css',
+  'games/word-search/js/themes.js',
+  'games/word-search/js/logic.js',
+  'games/word-search/js/main.js',
+  'games/word-search/icons/icon.svg',
+  'games/word-search/icons/picture.webp',
+
+  'games/little-garden/index.html',
+  'games/little-garden/css/style.css',
+  'games/little-garden/js/logic.js',
+  'games/little-garden/js/plants.js',
+  'games/little-garden/js/main.js',
+  'games/little-garden/icons/icon.svg',
+  'games/little-garden/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

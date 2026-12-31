@@ -88,4 +88,8 @@ window.GAMES = [
   { id: 'mole-crew', group: 'balls', name: 'Mole Crew', about: 'Give every mole a job and bring them home', like: 'crew jobs dig build rescue' },
   { id: 'marble-maze', group: 'balls', name: 'Marble Maze 3D', about: 'Tilt the board, roll past the holes', like: 'labyrinth tilt ball board three dimensional' },
   { id: 'light-beam', group: 'logic', name: 'Light Beam', about: 'Turn mirrors, bring light to the flowers', like: 'laser mirrors prism colours light' },
+  { id: 'jigsaw', group: 'puzzle', name: 'Jigsaw', about: 'Real pieces, also from your own photo', like: 'puzzle pieces picture photo' },
+  { id: 'pairs', group: 'cards', name: 'Pairs', about: 'Remember where the same pictures are', like: 'memory concentration cards two players', names: true },
+  { id: 'word-search', group: 'logic', name: 'Word Search', about: 'Find the words hidden among the letters', like: 'words letters find hidden' },
+  { id: 'little-garden', group: 'puzzle', name: 'Little Garden', about: 'Grows from day to day, other games bring seeds', like: 'grow plants flowers daily collect', names: true },
 ];

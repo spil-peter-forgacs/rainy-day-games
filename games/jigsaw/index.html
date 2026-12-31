@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Jigsaw</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A jigsaw puzzle with real pieces, mobile-friendly: 12 to 108 pieces, painted landscapes or a photo of your own.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage" role="img" aria-label="Table"><canvas id="canvas" aria-hidden="true"></canvas><input type="file" id="file" accept="image/*" hidden></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+        <button type="button" id="tidy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>Tidy</button>
+        <button type="button" id="peek" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12Q7 5.500 12 5.500T21.500 12Q17 18.500 12 18.500T2.500 12z"/><circle cx="12" cy="12" r="3"/></svg>Picture</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="8" fill="var(--line)"/><path transform="translate(20 24) rotate(0) scale(1.05)" d="M0 0H10Q8-8 15-8T20 0H30V10Q38 8 38 15T30 20V30H0V20Q8 22 8 15T0 10z" fill="#7cc4ee" stroke="#12323b" stroke-opacity=".5" stroke-width="1"/><path transform="translate(74 24) rotate(0) scale(1.05)" d="M0 0H10Q8-8 15-8T20 0H30V10Q38 8 38 15T30 20V30H0V20Q8 22 8 15T0 10z" fill="#ffd034" stroke="#12323b" stroke-opacity=".5" stroke-width="1"/><path d="M70 40L60 40M65.8 44L60 40L65.8 36" fill="none" stroke="var(--accent)" stroke-width="3.5"/><circle cx="96" cy="44" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="96" cy="44" r="3.5" fill="var(--accent)"/></svg><p>Drag the pieces together. When two belong beside each other and are close enough, they snap and move as one from then on.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="8" fill="var(--line)"/><rect x="20" y="10" width="92" height="52" rx="4" fill="#fff"/><path transform="translate(20 10) rotate(0) scale(0.85)" d="M0 0H10Q8-8 15-8T20 0H30V10Q38 8 38 15T30 20V30H0V20Q8 22 8 15T0 10z" fill="#57ad55" stroke="#12323b" stroke-opacity=".5" stroke-width="1"/><path d="M70 50L40 32M42.9 38.4L40 32L47 31.6" fill="none" stroke="var(--accent)" stroke-width="3.5"/><path transform="translate(74 34) rotate(8) scale(0.7)" d="M0 0H10Q8-8 15-8T20 0H30V10Q38 8 38 15T30 20V30H0V20Q8 22 8 15T0 10z" fill="#ff86bf" stroke="#12323b" stroke-opacity=".5" stroke-width="1"/></svg><p>In the frame a piece also snaps when it is in its place, and then it stays there. The pale picture helps.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="8" fill="var(--line)"/><rect x="32" y="18" width="68" height="44" rx="8" fill="#12323b"/><rect x="52" y="11" width="28" height="12" rx="4" fill="#12323b"/><circle cx="66" cy="40" r="15" fill="#fff"/><circle cx="66" cy="40" r="10" fill="#2b7fc0"/><circle cx="62" cy="36" r="3" fill="#fff"/></svg><p>Choose “A photo of your own” in the list of levels to cut a picture from your phone into 48 pieces. It never leaves the device.</p></li>
+      </ol>
+      <p class="note">Tidy lays all loose pieces out again, those from the edge first. Picture shows what it will be. There are 12 pieces at first and 108 from level 45 on.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="../../shared/scenery.js"></script>
+  <script src="../../shared/landscape.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

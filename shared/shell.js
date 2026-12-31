@@ -127,6 +127,8 @@
       const list = (progress.scores[level] || []).concat(score).sort((a, b) => (options.higher ? b.moves - a.moves : a.moves - b.moves)).slice(0, TOP);
       progress.scores[level] = list;
       if (target) progress.target[level] = target;
+      // Every finished game is a seed for the Little Garden.
+      try { localStorage.setItem('rainy-day-games-seeds', +(localStorage.getItem('rainy-day-games-seeds') || 0) + 1); } catch (e) { /* private mode */ }
       if (!options.names && !isExtra(level)) progress.unlocked = Math.max(progress.unlocked, level + 1);
 
       const parts = [];

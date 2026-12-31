@@ -35,7 +35,7 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
-**80 games** in 4 groups.
+**84 games** in 4 groups.
 
 ### Easy going
 
@@ -60,6 +60,8 @@ favourites and what you played last.
 | [Colouring](https://spil-peter-forgacs.github.io/rainy-day-games/games/colouring/) | Fill pictures and patterns with colours |
 | [Caterpillar Cube](https://spil-peter-forgacs.github.io/rainy-day-games/games/caterpillar-cube/) | Turn the layers until every caterpillar is whole |
 | [Caterpillar Twist 3D](https://spil-peter-forgacs.github.io/rainy-day-games/games/caterpillar-twist-3d/) | Slide rows round the box until it is whole |
+| [Jigsaw](https://spil-peter-forgacs.github.io/rainy-day-games/games/jigsaw/) | Real pieces, also from your own photo |
+| [Little Garden](https://spil-peter-forgacs.github.io/rainy-day-games/games/little-garden/) | Grows from day to day, other games bring seeds |
 
 ### Quiet thinking
 
@@ -80,6 +82,7 @@ favourites and what you played last.
 | [Word Wreath](https://spil-peter-forgacs.github.io/rainy-day-games/games/word-wreath/) | Make words from the letters in the wreath |
 | [Duck Bridge](https://spil-peter-forgacs.github.io/rainy-day-games/games/duck-bridge/) | Build a bridge that holds the ducks |
 | [Light Beam](https://spil-peter-forgacs.github.io/rainy-day-games/games/light-beam/) | Turn mirrors, bring light to the flowers |
+| [Word Search](https://spil-peter-forgacs.github.io/rainy-day-games/games/word-search/) | Find the words hidden among the letters |
 
 ### Quick hands
 
@@ -136,6 +139,7 @@ favourites and what you played last.
 | [Makaó](https://spil-peter-forgacs.github.io/rainy-day-games/games/makao/) | Get rid of all your cards first |
 | [Hearts](https://spil-peter-forgacs.github.io/rainy-day-games/games/hearts/) | Take no hearts, and beware of the queen |
 | [Tarokk](https://spil-peter-forgacs.github.io/rainy-day-games/games/tarokk/) | Call the twenty and find your partner |
+| [Pairs](https://spil-peter-forgacs.github.io/rainy-day-games/games/pairs/) | Remember where the same pictures are |
 <!-- /games -->
 
 The games in 3D need a browser with WebGL 2, which every current one has.

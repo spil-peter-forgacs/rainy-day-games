@@ -219,6 +219,8 @@
     if (extra) score.extra = true;
     const list = (progress.scores[level] || []).concat(score).sort((a, b) => a.moves - b.moves).slice(0, TOP);
     progress.scores[level] = list;
+    // A seed for the Little Garden.
+    try { localStorage.setItem('rainy-day-games-seeds', +(localStorage.getItem('rainy-day-games-seeds') || 0) + 1); } catch (e) { /* private mode */ }
     search.run();
     if (search.moves) progress.fewest[level] = search.moves;
     const fewest = progress.fewest[level];

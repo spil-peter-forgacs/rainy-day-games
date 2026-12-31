@@ -11,6 +11,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
     'light-beam': (13, 6, .6, ''),
+    'jigsaw': (5, 0, 1.2, '() => { Game.solve(9); }'),
+    'pairs': (2, 0, .8, "() => { const b = document.querySelectorAll('#table button'); b[1].click(); b[8].click(); }"),
+    'word-search': (9, 0, .5, "() => { Game.load(9, [0, 2, 5]); document.getElementById('list').style.display = 'none'; dispatchEvent(new Event('resize')); }"),
+    'little-garden': (1, 0, .6, '''() => { document.getElementById('morning').close(); document.getElementById('counts').style.display = 'none'; const g=Logic.newGarden(20819,20);const k=['daisy','tulip','sunflower','rose','lavender','strawberry','carrot','mushroom','pumpkin','cactus','apple','rainbow'];k.forEach((x,i)=>g.beds[[5,0,1,2,3,4,6,7,8,9,10,11][i]]={dug:true,kind:x,grown:9,wet:-1});g.beds[12]={dug:true,kind:'rose',grown:1,wet:20819};g.beds[13]={dug:true,kind:'tulip',grown:0,wet:-1};g.beds[14]={dug:true,kind:'pumpkin',grown:3,wet:-1};g.beds[15]={dug:true};g.visitors=['bee','hedgehog','bird','frog','cat'];for(const a of ['bee','hedgehog','bird','frog','cat','snail'])g.album[a]=2;k.slice(0,8).forEach(x=>g.album[x]=1);Game.load(g); }'''),
     'duck-bridge': (27, 0, 4.6, '() => { Game.best(); document.getElementById("shelf").style.display = "none"; Game.go(); }'),
     'mole-crew': (12, 0, .4, '''() => { for (const id of ['counts', 'shelf']) document.getElementById(id).style.display = 'none'; Game.demo(7, 560); document.getElementById('pause').click(); }'''),
     'marble-maze': (12, 0, .8, '() => Game.play(12, 4.4)'),

@@ -1,0 +1,7 @@
+#stage { position: relative; width: 100%; max-width: 1100px; margin: 0 auto; }
+#stage #canvas { position: absolute; inset: 0; z-index: 0; pointer-events: auto; touch-action: none; }
+#tools [aria-pressed=true] { background: var(--line); }
+#level-grid.album { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+#level-grid.album button { display: grid; justify-items: center; gap: 3px; height: auto; padding: 5px 5px 4px; }
+#level-grid.album img { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; }
+#level-grid.album .extra { grid-template-columns: 74px 1fr; justify-items: start; align-items: center; gap: 12px; }
