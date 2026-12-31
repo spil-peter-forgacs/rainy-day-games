@@ -1,0 +1,20 @@
+#stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+#stage.beside { flex-direction: row; gap: 18px; }
+#view { position: relative; flex: none; overflow: hidden; border-radius: 16px; background: #fff; touch-action: none; cursor: pointer; }
+#view:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
+#scene { position: absolute; inset: 0; transform-origin: 0 0; }
+#scene.smooth { transition: transform .25s; }
+#scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#wait { position: absolute; inset: 0; display: grid; place-items: center; color: #5b7077; font-weight: 650; pointer-events: none; }
+#wait[hidden] { display: none; }
+#palette { flex: none; display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; width: min(100%, 520px); }
+.beside #palette { grid-template-columns: repeat(3, 44px); width: auto; }
+#palette button { position: relative; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border: 2px solid rgba(18, 50, 59, .25); border-radius: 50%; background: var(--c); }
+.beside #palette button { aspect-ratio: auto; height: min(44px, calc((100dvh - 60px) / 8 - 5px)); border-radius: 14px; }
+#palette button[aria-pressed=true] { border: 3px solid var(--ink); box-shadow: inset 0 0 0 3px var(--bg); }
+#palette svg { width: 66%; height: 66%; pointer-events: none; }
+#palette #pattern { border-color: transparent; background: var(--panel); }
+#level-grid.album { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+#level-grid.album button { display: flex; flex-direction: column; align-items: center; gap: 6px; height: auto; padding: 8px; font-size: .95rem; text-align: center; line-height: 1.15; }
+#level-grid.album img { width: 100%; aspect-ratio: 600 / 780; border-radius: 8px; background: #fff; }
+@media (max-width: 360px) { #level { font-size: 1.25rem; } }

@@ -4,7 +4,7 @@
  *
  * createShell({ store, unit: ['tap', 'taps'], done: 'Cleared in', onLevel })
  * Fewer is better, unless `higher` is set. `settings` adds switches with their start values.
- * `names` replaces the endless levels by a few named ones that are all open.
+ * `names` replaces the endless levels by a few named ones that are all open; `picture(n)` gives each a picture.
  * With `timed` the shell runs a clock and the score is the time; a star means: without hints.
  *
  * Games without levels can use wirePage() alone: settings, dialogs and offline support.
@@ -153,12 +153,19 @@
     function openLevels() {
       const shown = options.names ? options.names.length : Math.max(testing ? 200 : 30, Math.ceil((progress.unlocked + 5) / 5) * 5);
       $('level-grid').classList.toggle('named', !!options.names);
+      $('level-grid').classList.toggle('album', !!options.picture);
       $('level-grid').replaceChildren(...Array.from({ length: shown }, (_, k) => {
         const n = k + 1;
         const button = document.createElement('button');
         const best = bestOf(n);
         button.type = 'button';
         button.textContent = options.names ? nameOf(n) : n;
+        if (options.picture) {
+          const img = new Image();
+          img.src = options.picture(n);
+          img.alt = '';
+          button.prepend(img);
+        }
         if (best) {
           const small = document.createElement('small');
           small.textContent = hasStar(n) ? `★ ${best}` : best;

@@ -57,4 +57,5 @@ window.GAMES = [
   { id: 'log-jam', group: 'puzzle', name: 'Log Jam', about: 'Push the logs away, let the duck out', like: 'traffic jam slide block unblock parking cars' },
   { id: 'animal-lines', group: 'puzzle', name: 'Animal Lines', about: 'Find the rows of animals in the crowd', like: 'word search find words letters grid' },
   { id: 'dot-to-dot', group: 'puzzle', name: 'Dot to Dot', about: 'Connect the numbers, see what appears', like: 'connect points draw picture count children' },
+  { id: 'colouring', group: 'puzzle', name: 'Colouring', about: 'Fill pictures and patterns with colours', like: 'coloring color paint book mandala children calm', names: true },
 ];

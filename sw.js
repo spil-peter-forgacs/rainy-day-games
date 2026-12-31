@@ -398,6 +398,14 @@ const FILES = [
   'games/dot-to-dot/js/main.js',
   'games/dot-to-dot/icons/icon.svg',
   'games/dot-to-dot/icons/picture.webp',
+
+  'games/colouring/index.html',
+  'games/colouring/css/style.css',
+  'games/colouring/js/pages.js',
+  'games/colouring/js/regions.js',
+  'games/colouring/js/main.js',
+  'games/colouring/icons/icon.svg',
+  'games/colouring/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

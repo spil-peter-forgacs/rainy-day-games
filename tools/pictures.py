@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'colouring': (12, 0, .5, 'COLOUR'),
     'dot-to-dot': (17, 22, .3, ''),
     'animal-lines': (13, 4, .9, ''),
     'log-jam': (150, 3, .6, ''),
@@ -104,6 +105,10 @@ def play(page, extra):
                 break
         for key in 'qw':
             page.keyboard.press(key)
+        page.wait_for_timeout(700)
+    elif extra == 'COLOUR':
+        page.wait_for_timeout(1500)
+        page.evaluate("() => { const b = document.getElementById('hint'); for (let i = 0; i < 19 && !b.disabled; i++) b.click(); }")
         page.wait_for_timeout(700)
     elif extra == 'FLIGHT':
         page.set_viewport_size({'width': 620, 'height': 620})

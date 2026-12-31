@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Colouring</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A calm, mobile-friendly colouring book: choose a colour, tap an area, and keep your pictures in an album.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Open the album">Snail</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage">
+      <div id="view" tabindex="0" role="application" aria-label="Page. Arrow keys choose an area, Enter colours it"><div id="scene"><canvas id="paint"></canvas><canvas id="lines"></canvas><canvas id="marks"></canvas></div><p id="wait">Drawing…</p></div>
+      <div id="palette" role="group" aria-label="Colours"></div>
+    </div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg>Undo</button>
+        <button type="button" id="zoom" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M10.5 8v5M8 10.5h5"/></svg>Zoom</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L15 9M17 3v4M15 5h4M20 11v3M18.5 12.5h3M8 4v3M6.5 5.5h3"/></svg>Magic</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Album</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="24" y="4" width="84" height="46" rx="6" fill="#ffffff"/><circle cx="80" cy="27" r="9.200000000000001" fill="#ff86bf" stroke="#12323b" stroke-width="1.5"/><circle cx="73.00239504435898" cy="39.12297255802952" r="9.200000000000001" fill="#ff86bf" stroke="#12323b" stroke-width="1.5"/><circle cx="59.00479090818046" cy="39.12712042332083" r="9.200000000000001" fill="#ff86bf" stroke="#12323b" stroke-width="1.5"/><circle cx="52.00000245866787" cy="27.00829714977139" r="9.200000000000001" fill="#ff86bf" stroke="#12323b" stroke-width="1.5"/><circle cx="58.990421462610676" cy="14.88117956531367" r="9.200000000000001" fill="#ff86bf" stroke="#12323b" stroke-width="1.5"/><circle cx="72.98802068229497" cy="14.868735970896616" r="9.200000000000001" fill="#ff86bf" stroke="#12323b" stroke-width="1.5"/><circle cx="66" cy="27" r="8.4" fill="#ffffff" stroke="#12323b" stroke-width="1.5"/><circle cx="26" cy="61" r="6" fill="#e23b3f"/><circle cx="42" cy="61" r="6" fill="#ffd034"/><circle cx="58" cy="61" r="6" fill="#4faa4a"/><circle cx="74" cy="61" r="6" fill="#3f8fe5"/><circle cx="90" cy="61" r="6" fill="#ff86bf"/><circle cx="106" cy="61" r="6" fill="#80502c"/><circle cx="66" cy="27" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="66" cy="27" r="3.5" fill="var(--accent)"/></svg><p>Choose a colour below the picture, then tap an area. Tap it again with another colour to change it.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="16" y="10" width="44" height="52" rx="6" fill="#ffffff"/><rect x="16" y="10" width="44" height="52" rx="6" fill="none"/><circle cx="24" cy="18" r="2.6" fill="#3f8fe5"/><circle cx="33.5" cy="18" r="2.6" fill="#3f8fe5"/><circle cx="43" cy="18" r="2.6" fill="#3f8fe5"/><circle cx="52.5" cy="18" r="2.6" fill="#3f8fe5"/><circle cx="29" cy="27" r="2.6" fill="#3f8fe5"/><circle cx="38.5" cy="27" r="2.6" fill="#3f8fe5"/><circle cx="48" cy="27" r="2.6" fill="#3f8fe5"/><circle cx="57.5" cy="27" r="2.6" fill="#3f8fe5"/><circle cx="24" cy="36" r="2.6" fill="#3f8fe5"/><circle cx="33.5" cy="36" r="2.6" fill="#3f8fe5"/><circle cx="43" cy="36" r="2.6" fill="#3f8fe5"/><circle cx="52.5" cy="36" r="2.6" fill="#3f8fe5"/><circle cx="29" cy="45" r="2.6" fill="#3f8fe5"/><circle cx="38.5" cy="45" r="2.6" fill="#3f8fe5"/><circle cx="48" cy="45" r="2.6" fill="#3f8fe5"/><circle cx="57.5" cy="45" r="2.6" fill="#3f8fe5"/><circle cx="24" cy="54" r="2.6" fill="#3f8fe5"/><circle cx="33.5" cy="54" r="2.6" fill="#3f8fe5"/><circle cx="43" cy="54" r="2.6" fill="#3f8fe5"/><circle cx="52.5" cy="54" r="2.6" fill="#3f8fe5"/><rect x="74" y="10" width="44" height="52" rx="6" fill="#ffffff"/><path d="M78 58L94 14" fill="none" stroke="#ff8a3c" stroke-width="3"/><path d="M86 58L102 14" fill="none" stroke="#ff8a3c" stroke-width="3"/><path d="M94 58L110 14" fill="none" stroke="#ff8a3c" stroke-width="3"/></svg><p>The last button of the palette makes dots, stripes or checks. Zoom helps with small areas.</p></li>
+      </ol>
+      <p class="note">Magic colours one area for you. Tap the name of the picture to open the album with all pages.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="../../shared/scenery.js"></script>
+  <script src="../../shared/landscape.js"></script>
+  <script src="../../shared/village.js"></script>
+  <script src="js/pages.js"></script>
+  <script src="js/regions.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
