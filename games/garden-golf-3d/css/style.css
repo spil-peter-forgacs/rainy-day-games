@@ -1,0 +1,8 @@
+#stage { position: relative; }
+#stage #canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 22px; background: linear-gradient(#7cc4ea, #cfe9f2 46%); touch-action: none; }
+#app { touch-action: none; user-select: none; -webkit-user-select: none; }
+#power { position: absolute; z-index: 2; right: 14px; top: 50%; width: 16px; height: min(46%, 240px); translate: 0 -50%; border-radius: 10px; background: rgba(255, 255, 255, .75); box-shadow: 0 0 0 3px rgba(18, 50, 59, .55); overflow: hidden; pointer-events: none; }
+#power::after { content: ''; position: absolute; inset: 0; background: var(--color); transform-origin: bottom; transform: scaleY(var(--power)); }
+#look[aria-pressed="true"] { color: var(--accent); }
+#sorry { margin: auto; padding: 20px; text-align: center; }
+@media (prefers-color-scheme: dark) { #stage #canvas { background: linear-gradient(#0f1a38, #22355a 46%); } }

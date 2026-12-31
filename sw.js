@@ -14,6 +14,7 @@ const FILES = [
   'shared/audio.js',
   'shared/shell.js',
   'shared/scenery.js',
+  'shared/solid.js',
   'shared/landscape.js',
   'shared/village.js',
   'shared/mole.svg',
@@ -437,6 +438,15 @@ const FILES = [
   'games/garden-golf/js/main.js',
   'games/garden-golf/icons/icon.svg',
   'games/garden-golf/icons/picture.webp',
+
+  'games/garden-golf-3d/index.html',
+  'games/garden-golf-3d/css/style.css',
+  'games/garden-golf-3d/js/holes.js',
+  'games/garden-golf-3d/js/logic.js',
+  'games/garden-golf-3d/js/render.js',
+  'games/garden-golf-3d/js/main.js',
+  'games/garden-golf-3d/icons/icon.svg',
+  'games/garden-golf-3d/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
