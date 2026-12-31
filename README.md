@@ -35,11 +35,7 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
-<<<<<<< HEAD
-**75 games** in 4 groups.
-=======
-**72 games** in 4 groups.
->>>>>>> 810fe80 (Add Garden Guard, plants that guard the cabbages)
+**76 games** in 4 groups.
 
 ### Easy going
 
