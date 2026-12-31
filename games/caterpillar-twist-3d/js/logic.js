@@ -2,7 +2,8 @@
  * A caterpillar on tiles all over a box. Belts of tiles slide round the box, tile by tile. No drawing in here.
  * A box has `dims` [a, b, c] tiles along x, y and z. Its middle is 0, and a tile is 2 wide, so the middle of a cell lies at
  * whole numbers. Directions are 0 to 5: +x, -x, +y, -y, +z, -z. A cell has a place and the side it is on (`out`).
- * A tile has a kind and `up`, the direction its first opening points to. A move is [axis, layer, by]: the belt round this
+ * A tile has a kind, `up`, the direction its first opening points to, and `home`, the cell where it belongs. That one
+ * only gives the colour of its floor and the size of its ring, both as a help: the caterpillar is whole when it hangs together. A move is [axis, layer, by]: the belt round this
  * axis goes `by` tiles on, with the right hand rule.
  */
 (function (root, factory) {
@@ -81,14 +82,16 @@
     if (!k) return state;
     const kind = state.kind.slice();
     const up = state.up.slice();
+    const home = state.home.slice();
     belt.forEach(([cell], i) => {
       let v = state.up[cell];
       for (let j = 0; j < k; j++) v = carry(v, belt[(i + j) % n][1], belt[(i + j + 1) % n][1]);
       const [to] = belt[(i + k) % n];
       kind[to] = state.kind[cell];
       up[to] = v;
+      home[to] = state.home[cell];
     });
-    return { kind, up };
+    return { kind, up, home };
   }
 
   /** The openings of a cell as directions. */
@@ -119,16 +122,25 @@
     const dims = boxesNow[at];
     const cells = 2 * (dims[0] * dims[1] + dims[1] * dims[2] + dims[0] * dims[2]);
     const many = number <= 2 ? 1 : number <= 7 ? 2 : Math.min(9, dims[0] + dims[1] + dims[2] - 1, 3 + Math.floor((number - 8) / 9));
-    return { dims, long: Math.min(Math.round(cells * 0.42), 5 + Math.floor(number / 3) + (at > 2 ? 2 : 0)), many };
+    if (number <= 8) return { dims: number <= 2 ? [2, 2, 2] : [3, 3, 2], long: [4, 4, 5, 6, 6, 7, 7, 8][number - 1], many: number <= 4 ? 1 : 2, sides: 1 };
+    const small = dims.slice().sort((a, b) => a - b); // two sides may be the two smallest ones
+    return { dims, long: Math.min(Math.round(cells * 0.42), number <= 16 ? Math.floor(small[0] * small[1] * 1.75) : 99, 5 + Math.floor(number / 3) + (at > 2 ? 2 : 0)), many, sides: number <= 16 ? 2 : 6 };
   }
-  function winding(dims, long, random) {
+  function winding(dims, long, random, sides) {
     const { cells, next } = boxOf(dims);
+    let allowed = null;
     for (;;) {
+      // At first it lies on one side only, then on two that touch.
+      const outs = sides === 1 ? [2 * Math.floor(random() * 3) + Math.floor(random() * 2)] : null;
+      if (outs) while (cells.filter((c) => c.out === outs[0]).length < long) outs[0] = (outs[0] + 1) % 6;
+      if (sides === 2) { const a = Math.floor(random() * 6); const b = (a + 2 + Math.floor(random() * 4)) % 6; if (a >> 1 === b >> 1) continue; allowed = [a, b]; } else allowed = outs;
+      const may = (c) => !allowed || allowed.includes(cells[c].out);
       let cell = Math.floor(random() * cells.length);
+      if (!may(cell)) continue;
       const path = [[cell, -1, -1]]; // cell, way in, way out
       const used = new Set([cell]);
       while (path.length < long) {
-        const ways = [0, 1, 2, 3, 4, 5].filter((d) => next[cell][d] && !used.has(next[cell][d][0]));
+        const ways = [0, 1, 2, 3, 4, 5].filter((d) => next[cell][d] && !used.has(next[cell][d][0]) && may(next[cell][d][0]));
         if (!ways.length) break;
         const d = ways[Math.floor(random() * ways.length)];
         path[path.length - 1][2] = d;
@@ -144,7 +156,9 @@
         const { out } = cells[c];
         if (i === 0) { kind[c] = HEAD; up[c] = outw; } else if (i === long - 1) { kind[c] = TAIL; up[c] = inn; } else if (inn === back(outw)) { kind[c] = LINE; up[c] = inn; } else { kind[c] = BEND; up[c] = quarter[out][inn] === outw ? inn : outw; }
       });
-      return { kind, up };
+      const order = cells.map(() => -1);
+      path.forEach(([c], i) => { order[c] = i; });
+      return { kind, up, home: cells.map((_, c) => c), order };
     }
   }
   const movesOf = (dims) => boxOf(dims).belts.flatMap((list, axis) => list.flatMap((belt, layer) => Array.from({ length: belt.length - 1 }, (_, i) => [axis, layer, i + 1 > belt.length / 2 ? i + 1 - belt.length : i + 1])));
@@ -177,12 +191,12 @@
 
   /** { dims, state, mix: the slides that mixed it, target }. */
   function createLevel(number) {
-    const { dims, long, many } = shapeOf(number);
+    const { dims, long, many, sides } = shapeOf(number);
     const random = rng(number * 61 + 3);
     const { belts } = boxOf(dims);
     for (;;) {
-      const whole = winding(dims, long, random);
-      let state = whole;
+      const whole = winding(dims, long, random, sides);
+      let state = { kind: whole.kind, up: whole.up, home: whole.home };
       let mix = [];
       for (let i = 0; i < 60 && mix.length < many; i++) {
         const axis = Math.floor(random() * 3);
@@ -197,7 +211,7 @@
       if (mix.length < many || solved(dims, state)) continue;
       const near = search(dims, state, Math.min(2, many - 1) || 1);
       if (near && near.length < many) continue;
-      return { number, dims, state, mix, target: many, long };
+      return { number, dims, state, mix, target: many, long, order: whole.order, goal: whole };
     }
   }
   function advise(dims, state, path) {

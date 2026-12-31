@@ -35,3 +35,12 @@
 #book p { margin: 0 0 12px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { #call.now { animation: none; } }
 @media (prefers-color-scheme: dark) { #shelf .unknown img { filter: brightness(0) invert(1); opacity: .25; } #shelf li:not(.unknown) { background: #86b9c9; } #shelf li:not(.unknown) small { color: #1f3d46; } }
+
+/* What to bring home, shown before the first catch. */
+#goal { position: absolute; z-index: 3; left: 50%; top: 50%; translate: -50% -50%; display: flex; align-items: center; justify-content: center; gap: 12px; width: max-content; max-width: 94%; padding: 12px 18px; border-radius: 24px; background: #fff; box-shadow: 0 8px 30px rgba(6, 20, 24, .35); color: #12323b; pointer-events: none; animation: goal .4s ease-out; }
+#goal[hidden] { display: none; }
+#goal > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; }
+#goal img { width: 74px; height: 54px; object-fit: contain; }
+#goal > svg { flex: none; stroke: none; }
+@keyframes goal { from { scale: .5; opacity: 0; } 70% { scale: 1.06; } }
+@media (prefers-reduced-motion: reduce) { #goal { animation: none; } }

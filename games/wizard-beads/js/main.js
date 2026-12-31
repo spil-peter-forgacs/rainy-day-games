@@ -41,6 +41,7 @@
   }
 
   function show(next) {
+    view.stopCast();
     state = next;
     ended = state.won;
     hinted = null;
@@ -75,6 +76,7 @@
 
   /** Called before every picture. Returns whether something is still going on. */
   function frame(dt) {
+    if (view && view.casting) return true; // time stands still while the beads fly
     if (!state || waiting || hinted || ended || state.lost || document.hidden || shell.dialogOpen()) return false;
     spare += dt;
     const events = [];
@@ -125,22 +127,30 @@
   }
 
   function swap(i) {
-    if (ended || state.lost || state.coming || i < 1) return;
+    if (ended || state.lost || state.coming || i < 1 || view.casting) return;
     const bead = state.b[i];
     if (bead.c === state.hold) { Sound.nope(); shell.say(`You already hold ${nameOf(state.hold)}`); return; }
+    if (bead.s < 0.4) return;
+    hinted = null;
+    wanted = false;
+    wait(false);
+    view.setAim(null);
+    Sound.whoosh();
+    shell.say('');
+    const mine = state;
+    view.cast(bead, () => { if (state === mine) land(state.b.indexOf(bead)); });
+  }
+  /** The beads have changed places. */
+  function land(i) {
+    const bead = state.b[i];
     const before = L.copy(state);
     const events = [];
     const [x, y] = L.at(level.path, bead.s);
     if (!L.swap(level, state, i, events)) return;
     history.push(before);
     if (history.length > 200) history.shift();
-    hinted = null;
-    wanted = false;
-    wait(false);
-    view.setAim(null);
     view.strike(x, y);
-    Sound.whoosh();
-    shell.say('');
+    Sound.drop();
     shell.announce(`You hold ${nameOf(state.hold)}.`);
     for (const event of events) happen(event);
     refresh();
@@ -247,9 +257,8 @@
     } else if ((key === 'enter' || key === ' ') && document.activeElement === $('board')) {
       e.preventDefault();
       const i = state.b.indexOf(hinted || chosen);
-      const next = state.b[i + 1];
       swap(i);
-      if (!ended && state.b.includes(next)) choose(next);
+      chosen = state.b[i + 1] || null; // the arrows go on from here
     } else if (key === 'u') undo();
     else if (key === 'h') hint();
   });

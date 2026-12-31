@@ -169,7 +169,7 @@
   shell.applySettings();
   view.setGhost(shell.progress.settings.ghost);
   const { saved } = shell;
-  if (saved && saved.state) { begin(saved.state, saved.level); wait(true); } else {
+  if (saved && saved.state && saved.state.high === L.MODES[saved.state.mode].high) { begin(saved.state, saved.level); wait(true); } else {
     begin(L.newGame(saved ? saved.level - 1 : 0, Date.now()), saved ? saved.level : 1);
     wait(true, START);
   }

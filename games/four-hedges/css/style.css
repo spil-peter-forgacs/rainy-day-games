@@ -3,3 +3,14 @@
 @media (prefers-color-scheme: dark) { :root { --grass: #4d7a4a; --grass2: #487546; --hedge: #1f5a38; --hedge2: #2f7a49; --hedge3: #4c9a60; } }
 #app { touch-action: none; }
 #tools button { touch-action: manipulation; }
+#stage { position: relative; }
+#pad { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: stretch; width: var(--room); height: var(--room); margin: 0 auto; padding: 6px; }
+#pad[hidden] { display: none; }
+#pad.beside { left: auto; right: 0; top: 0; margin: auto 0; }
+#pad button { min-width: 0; min-height: 0; padding: 0; border-radius: 22px; color: #fff; touch-action: none; box-shadow: 0 3px 0 rgba(8, 40, 30, .3); }
+#pad button:active { translate: 0 3px; box-shadow: none; }
+#pad svg { width: 62%; height: 62%; stroke-width: 3.4; }
+#pad [data-side="3"] { grid-area: 1 / 2; background: #8a3fd6; }
+#pad [data-side="1"] { grid-area: 2 / 1; background: #2b5ce0; }
+#pad [data-side="0"] { grid-area: 2 / 3; background: #e23b3f; }
+#pad [data-side="2"] { grid-area: 3 / 2; background: #d98600; }

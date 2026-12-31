@@ -31,6 +31,8 @@
     names: L.MODES.map((m) => m.name),
     done: 'You scored',
     higher: true,
+    settings: { arrows: window.matchMedia('(pointer: coarse)').matches }, // on phones they help a lot
+    onSettings: () => layout(),
     onLevel: (number) => begin(L.newGame(number - 1, (Math.random() * 2 ** 31) | 0)),
   });
 
@@ -109,8 +111,16 @@
     canvas.width = Math.round(window.innerWidth * dpr);
     canvas.height = Math.round(window.innerHeight * dpr);
     canvas.dpr = dpr;
-    unit = Math.min(area.width, area.height, 620) / 2.62;
-    middle = [area.left + area.width / 2, area.top + area.height / 2];
+    // The pad lies below the garden, or beside it on a lying screen.
+    const pad = shell.progress.settings.arrows;
+    const beside = area.width > area.height * 1.1;
+    const room = pad ? (beside ? Math.min(250, area.width * 0.4) : Math.min(236, area.height * 0.4)) : 0;
+    $('pad').hidden = !pad;
+    $('pad').classList.toggle('beside', beside);
+    $('pad').style.setProperty('--room', `${Math.floor(room)}px`);
+    const [w, h] = beside ? [area.width - room, area.height] : [area.width, area.height - room];
+    unit = Math.min(w, h, 620) / 2.62;
+    middle = [area.left + w / 2, area.top + h / 2];
     wake();
   }
 
@@ -226,6 +236,11 @@
     const [x, y] = [e.clientX - middle[0], e.clientY - middle[1]];
     raise(Math.abs(x) > Math.abs(y) ? (x > 0 ? 0 : 1) : y > 0 ? 2 : 3);
   });
+  for (const button of $('pad').children) {
+    const press = (e) => { if (state.over) return; e.preventDefault(); raise(+button.dataset.side); };
+    button.addEventListener('pointerdown', (e) => { if (!e.button) press(e); }); // sooner than a click
+    button.addEventListener('click', (e) => { if (!e.detail) press(e); }); // from the keyboard
+  }
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || shell.dialogOpen() || state.over || e.repeat) return;
     const key = e.key.toLowerCase();

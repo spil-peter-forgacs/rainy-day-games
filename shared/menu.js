@@ -238,10 +238,11 @@
 
   // Seven taps on the title show the switch for testers.
   let taps = 0;
-  document.querySelector('h1').addEventListener('click', () => { if (++taps === 7) $('open-settings').click(); });
+  document.querySelector('h1').addEventListener('click', () => { if (++taps >= 7 && !dialog.open) $('open-settings').click(); });
 
   show();
   if (!read(`${KEY}arrived`) && !matchMedia('(prefers-reduced-motion: reduce)').matches) arrive();
+  if (/[?&]tester/.test(location.search)) { taps = 7; $('open-settings').click(); } // the other way: put ?tester behind the address
   window.addEventListener('pageshow', (e) => { if (e.persisted) show(); }); // back from a game
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

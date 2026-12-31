@@ -42,6 +42,13 @@
     shell.enter(number);
     shell.say(state.casts ? '' : number === 1 ? 'Pull down, then let go to cast' : { rain: 'It rains: some fish love that', evening: 'A quiet evening at the lake', night: 'Some fish come only at night', day: 'Look for the fish, then cast beside them' }[level.weather]);
     refresh();
+    showGoal(!state.casts);
+  }
+
+  /** Shows the fish to bring home, each one drawn, until the player begins. */
+  function showGoal(on) {
+    $('goal').hidden = !on;
+    if (on) $('goal').firstElementChild.replaceChildren(...L.missing(level, state).flatMap(({ id, n }) => Array.from({ length: n }, () => { const img = new Image(); img.src = pictures[id] || ''; img.alt = ''; return img; })));
   }
 
   function refresh() {
@@ -49,14 +56,14 @@
     $('restart').disabled = !state.casts;
     $('hint').disabled = state.over;
     $('stage').dataset.phase = view.showing ? 'show' : state.phase;
-    const left = L.missing(level, state);
-    $('wanted').replaceChildren(...left.map(({ id, n }) => {
+    $('wanted').replaceChildren(...L.missing(level, state).map(({ id, n }) => {
+      const all = level.wanted.find((e) => e.id === id).n;
       const li = document.createElement('li');
       const img = new Image();
       const b = document.createElement('b');
       img.src = pictures[id] || '';
       img.alt = L.kindOf(id).name;
-      b.textContent = n || '✓';
+      b.textContent = n ? `${all - n}/${all}` : '✓';
       li.classList.toggle('done', !n);
       li.append(img, b);
       return li;
@@ -95,6 +102,7 @@
     const { angle, power } = aim;
     aim = null;
     L.cast(state, angle, power);
+    showGoal(false);
     Sound.whoosh();
     shell.buzz(14);
     shell.say('');
@@ -149,6 +157,7 @@
   /** The first press shows where to cast, the second one does it; later it says what to do. */
   function hint() {
     if (state.over) return;
+    showGoal(false);
     if (view.showing) { put(); return; }
     if (state.phase !== 'ready') { shell.say({ fly: 'Wait until the float goes under', wait: 'Wait until the float goes right under', bite: 'Tap now!', fight: 'Hold while it is calm, let go while it pulls' }[state.phase]); return; }
     const tip = L.advise(level, state);
@@ -221,6 +230,7 @@
     const done = press();
     if (state.phase === 'fight') { state.hold = true; pull = { id: e.pointerId, way: 'reel' }; return; }
     if (done) return;
+    showGoal(false);
     pull = { id: e.pointerId, x: e.clientX, y: e.clientY, look, way: '' };
   });
   window.addEventListener('pointermove', (e) => {

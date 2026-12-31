@@ -33,6 +33,8 @@
     let aim = null; // { bead, hint }
     let hand = 1; // 0 to 1 while the swapped bead comes to the wizard
     let spell = null; // { x, y } where the wand has just struck
+    let cast = null; // { bead, t, done }: two beads change places in the air
+    let preview = null;
     let bits = [];
     let texts = [];
     let free = null; // the dragon without its beads
@@ -249,6 +251,7 @@
       for (const b of seen) {
         if (b.c === L.HEAD) continue;
         const [x, y] = L.at(level.path, b.s);
+        if (cast && cast.bead === b) { ctx.beginPath(); ctx.arc(x, y, 0.4, 0, TURN); ctx.setLineDash([0.16, 0.14]); ctx.lineWidth = 0.07; ctx.strokeStyle = theme.ink; ctx.globalAlpha = 0.5; ctx.stroke(); ctx.globalAlpha = 1; ctx.setLineDash([]); continue; }
         ball(x, y, b.c, 1, b.k);
       }
       if (!free) drawHead(state.b[0]);
@@ -365,7 +368,20 @@
       if (state.won) return;
       const [hx, hy] = palm();
       if (state.lost) return;
-      const slide = 1 - (1 - hand) ** 3;
+      if (cast) { // each on its own bow, with sparks behind them
+        const [bx, by] = L.at(level.path, cast.bead.s);
+        const [dx, dy] = [bx - hx, by - hy];
+        const long = Math.hypot(dx, dy) || 1;
+        const bow = Math.min(1.7, 0.5 + long * 0.22);
+        const at = (k, side) => { const e = k * k * (3 - 2 * k); const b = Math.sin(e * Math.PI) * bow * side; return [hx + dx * e - (dy / long) * b, hy + dy * e + (dx / long) * b]; };
+        for (const [side, color, kind, there] of [[1, state.hold, 0, true], [-1, cast.bead.c, cast.bead.k, false]]) {
+          for (let i = 7; i > 0; i--) { const k = Math.max(0, cast.t - i * 0.035); const [px, py] = at(there ? k : 1 - k, side); ctx.globalAlpha = 0.5 * (1 - i / 8); disc(px, py, 0.32 * (1 - i / 10), PALETTE[color].hex); star(px + Math.sin(i * 5) * 0.2, py + Math.cos(i * 5) * 0.2, 0.13, '#ffd034'); }
+          ctx.globalAlpha = 1;
+          const [px, py] = at(there ? cast.t : 1 - cast.t, side);
+          ball(px, py, color, 1.05 + Math.sin(cast.t * Math.PI) * 0.35, kind);
+        }
+        return;
+      }
       const bob = sleeping || reduced.matches ? 0 : Math.sin(clock * 2.4) * 0.04;
       if (spell && hand < 1) { // sparks from the wand, and the other bead on its way back
         ctx.lineCap = 'round';
@@ -382,8 +398,8 @@
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
-        ball(spell.x + (hx - spell.x) * slide, spell.y + (hy - spell.y) * slide, state.hold, 1.05);
-      } else ball(hx, hy + bob, state.hold, 1.12);
+      }
+      ball(hx, hy + bob, state.hold, 1.12);
     }
 
     function drawAim() {
@@ -397,11 +413,13 @@
       ctx.strokeStyle = aim.hint ? theme.accent : theme.ink;
       ctx.lineWidth = 0.14;
       ctx.stroke();
-      if (!aim.hint) return;
+      if (cast) return;
       const [hx, hy] = palm();
+      preview = aim.bead.c === state.hold ? null : [x, y, hx, hy];
       const length = Math.hypot(x - hx, y - hy);
       ctx.fillStyle = theme.accent;
-      for (let d = 0.85; d < length - 0.75; d += 0.42) disc(hx + ((x - hx) * d) / length, hy + ((y - hy) * d) / length, 0.08, theme.accent);
+      const run = reduced.matches ? 0 : (clock * 1.6) % 0.42; // the spell runs from the wizard to the bead
+      for (let d = 0.85 + run; d < length - 0.75; d += 0.42) disc(hx + ((x - hx) * d) / length, hy + ((y - hy) * d) / length, 0.08, theme.accent);
     }
 
     /** Free of all its beads, the dragon can fly again. */
@@ -459,8 +477,17 @@
       drawTower();
       drawDragon();
       drawCloud();
+      preview = null;
       drawAim();
       drawWizard();
+      if (preview) { // the bead in hand waits beside the one it will replace
+        const [x, y, hx, hy] = preview;
+        const long = Math.hypot(hx - x, hy - y) || 1;
+        const off = 1.02 + (reduced.matches ? 0 : Math.sin(clock * 5) * 0.08);
+        const [px, py] = [x + ((hx - x) / long) * off, y + ((hy - y) / long) * off];
+        disc(px, py, 0.47, theme.bg);
+        ball(px, py, state.hold, 0.8);
+      }
       for (const p of bits) {
         ctx.globalAlpha = Math.min(1, p.life * 4);
         disc(p.x, p.y, p.r, p.fill);
@@ -522,6 +549,10 @@
       const moving = onFrame(dt); // the game itself
       if (moving || !sleeping) clock += dt;
       hand = Math.min(1, hand + dt * 3.6);
+      if (cast) {
+        cast.t += dt / 0.46;
+        if (cast.t >= 1 || reduced.matches) { const { done } = cast; cast = null; done(); }
+      }
       for (const p of bits) {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
@@ -541,7 +572,7 @@
         free.y = free.fromY + (L.H * 0.3 - free.fromY) * ease + Math.cos(free.t * 3.3) * 0.5 * ease;
       }
       draw();
-      const busy = moving || bits.length || texts.length || hand < 1 || (free && free.t < 14 && !(reduced.matches && free.t > 1.6));
+      const busy = cast || aim || moving || bits.length || texts.length || hand < 1 || (free && free.t < 14 && !(reduced.matches && free.t > 1.6));
       if (busy) { if (!frame) frame = requestAnimationFrame(tick); } else last = 0;
     }
 
@@ -549,6 +580,10 @@
       PALETTE, setLevel, layout, readTheme, toGarden, pop, release, wake, setState,
       /** The wand strikes a point and the bead there comes to the wizard. */
       strike(x, y) { spell = { x, y }; hand = reduced.matches ? 1 : 0; splash(x, y, '#ffd034', 6, 4); wake(); },
+      /** The bead in hand and this one fly past each other; then `done` is called. */
+      cast(bead, done) { if (cast) { const old = cast; cast = null; old.done(); } cast = { bead, t: 0, done }; wake(); },
+      get casting() { return !!cast; },
+      stopCast() { cast = null; },
       /** Beads at these places have changed colour. */
       glitter(places) { for (const s of places) if (s > 0) { const [x, y] = L.at(level.path, s); splash(x, y, theme.accent, 6, 3); } wake(); },
       setAim(value) { aim = value; wake(); },

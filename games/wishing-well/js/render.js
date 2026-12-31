@@ -52,6 +52,8 @@
     const cube = solid.mesh(cubeShape());
     const frame = solid.mesh(frameShape(0.045));
     const thin = solid.mesh(frameShape(0.03));
+    const thread = solid.mesh(new Shape().box(0, 0, 0, 1, 1, 1));
+    const edge = solid.mesh(frameShape(0.05));
     const drop = solid.mesh(new Shape().ball(0, 0, 0, 1, { n: 8 }));
     const wells = {};
     let state = null;
@@ -121,7 +123,7 @@
       state.cells.forEach((c, i) => {
         if (!c) return;
         const y = Math.floor(i / (n * n));
-        list.push({ mesh: cube, at: place((i % n) + 0.5, y + 0.5 + (y >= sink.from ? sink.by : 0), Math.floor((i % (n * n)) / n) + 0.5), tint: LAYERS[y], shine: 0.15 });
+        list.push({ mesh: cube, at: place((i % n) + 0.5, y + 0.5 + (y >= sink.from ? sink.by : 0), Math.floor((i % (n * n)) / n) + 0.5), tint: LAYERS[y], shine: 0.15, glow: 0.18 }, { mesh: edge, at: place((i % n) + 0.5, y + 0.5 + (y >= sink.from ? sink.by : 0), Math.floor((i % (n * n)) / n) + 0.5), tint: '#1b2c36', shade: false });
       });
       for (const f of fading) { f.t += dt * 2.6; if (f.t < 1) list.push({ mesh: cube, at: place(f.x + 0.5, f.y + 0.5, f.z + 0.5, { s: 1 - f.t * 0.7, ry: f.t * 1.5 }), tint: '#c9ecff', glow: 0.7, alpha: 0.9 * (1 - f.t), shade: false }); }
       fading = fading.filter((f) => f.t < 1);
@@ -133,17 +135,21 @@
         shown = !shown || shown[1] - goal[1] > 3 || goal[1] - shown[1] > 1.5 ? goal : shown.map((v, i) => v + (goal[i] - v) * k);
         if (ghost) {
           const end = L.landing(state);
-          for (const [x, y, z] of L.blocks(end)) { const at = place(x + 0.5, y + 0.5, z + 0.5); list.push({ mesh: thin, at, tint: '#ffffff', glow: 1, alpha: 0.75, shade: false }, { mesh: cube, at, tint: LAYERS[Math.min(y, 10)], glow: 0.6, alpha: 0.34, shade: false }); }
+          for (const [x, y, z] of L.blocks(end)) { const at = place(x + 0.5, y + 0.5, z + 0.5); list.push({ mesh: cube, at, tint: '#ffd34d', glow: 0.75, alpha: 0.82, shade: false }, { mesh: thin, at, tint: '#ffffff', glow: 1, alpha: 0.95, shade: false }); }
+          // Threads from the piece down to where it will stay.
+          const feet = new Map();
+          for (const [a, b, c] of p.cells) { const k = `${a},${c}`; if (!feet.has(k) || feet.get(k)[1] > b) feet.set(k, [a, b, c]); }
+          for (const [a, b, c] of feet.values()) { const y0 = end.y + b + 1; const y1 = shown[1] + b; if (y1 > y0) for (const [u, v] of [[0.04, 0.04], [0.96, 0.04], [0.04, 0.96], [0.96, 0.96]]) list.push({ mesh: thread, at: place(end.x + a + u, y0, end.z + c + v, { s: [0.016, y1 - y0, 0.016] }), tint: '#ffe27a', glow: 1, alpha: 0.5, shade: false }); }
         }
         // Glass, so that one sees what lies below it.
-        for (const [a, b, c] of p.cells) { const at = place(shown[0] + a + 0.5, shown[1] + b + 0.5, shown[2] + c + 0.5); list.push({ mesh: cube, at, tint: '#ffd34d', glow: 0.45, alpha: 0.4, shade: false }, { mesh: frame, at, tint: '#fff3c4', glow: 1, alpha: 0.95, shade: false }); }
+        for (const [a, b, c] of p.cells) { const at = place(shown[0] + a + 0.5, shown[1] + b + 0.5, shown[2] + c + 0.5); list.push({ mesh: cube, at, tint: '#ffd34d', glow: 0.45, alpha: 0.14, shade: false }, { mesh: frame, at, tint: '#fff3c4', glow: 1, alpha: 0.95, shade: false }); }
       }
-      const e = n * 2.5; // from further away the well looks less deep
+      const e = n * 3; // from further away the well looks less deep
       const dark = night.matches;
       const mid = n / 2;
       const up = stage.classList.contains('wide') ? 0 : 4 / box.unit;
       solid.draw(list, {
-        eye: [mid, high + e, mid + e * 0.1 + up], to: [mid, high * 0.2, mid + up], up: [0, 0, -1], angle: 2 * Math.atan(box.h / box.unit / 2 / e), near: 0.4, end: 80,
+        eye: [mid, high + e, mid + n * 0.42 + up], to: [mid, high * 0.2, mid + up], up: [0, 0, -1], angle: 2 * Math.atan(box.h / box.unit / 2 / e), near: 0.4, end: 80,
         sun: [-0.13, 1, -0.12], sunC: dark ? '#6b7090' : '#8f8674', skyC: dark ? '#7d86a6' : '#b4bcc0', lowC: dark ? '#48516a' : '#7b8584', haze: dark ? '#22355a' : '#cfe9f2', far: 90, focus: [mid, high * 0.55, mid], reach: high * 0.85,
       });
     }

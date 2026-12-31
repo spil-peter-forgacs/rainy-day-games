@@ -17,6 +17,8 @@
   let queue = []; // moves that wait
   let hinted = null; // a move
   let pull = null;
+  let peek = false; // the finished box is shown
+  let shownPeek = false;
   let glide = [0, 0]; // the box turns on a little when it is let go
   let [clock, last, frame] = [0, 0, 0];
 
@@ -33,13 +35,14 @@
     level = L.createLevel(number);
     game = { moves: (saved && saved.moves) || [], hints: (saved && saved.hints) || 0, before: null };
     sliding = pull = hinted = null;
+    peek = shownPeek = false;
     queue = [];
     glide = [0, 0];
     tiles = replay();
     over = false;
-    view.set(level.dims, tiles, true);
+    view.set(level.dims, tiles, true, level.order);
     shell.enter(number);
-    shell.say(game.moves.length ? '' : number === 1 ? 'Slide a row of tiles round the box' : number === 2 ? 'Slide beside the box to look at its other sides' : `${level.target} slides make it whole`);
+    shell.say(game.moves.length ? '' : number === 1 ? 'Slide a row of tiles round the box' : number === 2 ? 'Slide beside the box to look at its other sides' : `${level.target} ${level.target === 1 ? 'slide makes' : 'slides make'} it whole`);
     refresh();
   }
   const count = () => L.shorten(level.dims, game.moves).length;
@@ -47,7 +50,7 @@
     shell.setMoves(count());
     $('undo').disabled = (!game.moves.length && !game.before) || over;
     $('restart').disabled = !game.moves.length || over;
-    $('hint').disabled = over;
+    $('hint').disabled = $('goal').disabled = over;
     if (!over) shell.save({ level: level.number, moves: game.moves, hints: game.hints });
     wake();
   }
@@ -85,6 +88,7 @@
 
   function undo() {
     if (over || sliding || queue.length) return;
+    peek = false;
     hinted = null;
     if (!game.moves.length) { if (game.before) { game = game.before; tiles = replay(); view.set(level.dims, tiles); Sound.flip(); refresh(); } return; }
     Sound.flip();
@@ -93,6 +97,7 @@
   }
   function restart() {
     if (over || !game.moves.length) return;
+    peek = false;
     const before = { ...game, before: null };
     sliding = hinted = null;
     queue = [];
@@ -105,6 +110,7 @@
   /** The first press lets a belt show how it should go, the second one slides it. */
   function hint() {
     if (over || sliding || queue.length) return;
+    if (peek) { peek = false; wake(); }
     if (hinted) { const m = hinted; game.hints++; play(m); return; }
     [hinted] = L.advise(level.dims, tiles, level.mix.concat(game.moves));
     const left = L.advise(level.dims, tiles, level.mix.concat(game.moves)).length;
@@ -130,7 +136,8 @@
     else if (hinted) move = { axis: hinted[0], layer: hinted[1], slip: hinted[2] * (reduced.matches ? 0.3 : Math.max(0, Math.sin(clock * 3)) ** 0.7) };
     if (over && !reduced.matches) view.spin(dt * 0.9, 0);
     if (!pull && Math.hypot(...glide) > 0.02) { view.spin(glide[0] * dt, glide[1] * dt); glide = glide.map((v) => v * Math.exp(-dt * 4)); } else if (!pull) glide = [0, 0];
-    view.draw({ move, clock, dt, wave: over && !reduced.matches });
+    if (peek !== shownPeek) { shownPeek = peek; view.set(level.dims, peek ? level.goal : tiles); $('goal').setAttribute('aria-pressed', peek); }
+    view.draw({ move: peek ? null : move, clock, dt, wave: over && !reduced.matches });
     if (document.hidden) return;
     if (sliding || queue.length || (hinted && !reduced.matches) || view.busy || glide[0] || glide[1] || (over && !reduced.matches && !shell.dialogOpen())) frame = requestAnimationFrame(tick);
   }
@@ -144,7 +151,7 @@
     glide = [0, 0];
     if (pull) { if (pull.move) settle(...pull.move, pull.slip, 0); pull = { id: e.pointerId, spin: true, x: e.clientX, y: e.clientY, at: performance.now() }; return; } // two fingers turn the whole box
     const [x, y] = share(e);
-    const hit = over || sliding ? null : view.pick(x, y);
+    const hit = over || sliding || peek ? null : view.pick(x, y);
     pull = { id: e.pointerId, x: e.clientX, y: e.clientY, hit, spin: !hit, slip: 0, at: performance.now() };
   });
   window.addEventListener('pointermove', (e) => {
@@ -207,7 +214,7 @@
     if (way) { e.preventDefault(); view.spin(way[0] * 0.4, way[1] * 0.4); wake(); return; }
     const key = e.key.toLowerCase();
     const belts = level.dims.flatMap((n, axis) => Array.from({ length: n }, (_, layer) => [axis, layer]));
-    if (/^[1-9]$/.test(key) && +key <= belts.length) { chosen = +key - 1; shell.say(`Row ${key} of ${belts.length}`); } else if (['+', '=', '-'].includes(key) && !over) {
+    if (/^[1-9]$/.test(key) && +key <= belts.length) { chosen = +key - 1; shell.say(`Row ${key} of ${belts.length}`); } else if (['+', '=', '-'].includes(key) && !over && !peek) {
       play([...belts[Math.min(chosen, belts.length - 1)], key === '-' ? -1 : 1]);
     } else if (key === 'z') undo();
     else if (key === 'h') hint();
@@ -216,6 +223,7 @@
   $('undo').addEventListener('click', undo);
   $('restart').addEventListener('click', restart);
   $('hint').addEventListener('click', hint);
+  $('goal').addEventListener('click', () => { if (over || sliding || queue.length) return; peek = !peek; hinted = null; Sound.flip(); shell.say(peek ? 'This is how it looks when it is whole' : ''); wake(); });
   for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', wake);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', wake);

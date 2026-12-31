@@ -14,7 +14,7 @@ test('a full layer goes and what lies above comes down', () => {
   assert.equal(s.layers, 1);
   assert.equal(s.cells[0], 2);
   assert.equal(s.cells.filter(Boolean).length, 1);
-  assert.equal(s.cells.length, 16 * 9);
+  assert.equal(s.cells.length, 16 * 7);
 });
 
 test('pieces turn round all three axes and stay whole; four quarters bring them back', () => {

@@ -3,3 +3,4 @@
 #app { touch-action: none; user-select: none; -webkit-user-select: none; }
 #sorry { margin: auto; padding: 20px; text-align: center; }
 @media (prefers-color-scheme: dark) { #stage #canvas { background: linear-gradient(#0f1a38, #22355a 42%); } }
+#goal[aria-pressed="true"] { background: var(--panel); color: var(--accent); }

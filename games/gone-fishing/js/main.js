@@ -61,9 +61,16 @@
     shell.enter(number);
     shell.save({ level: number, book });
     refresh();
+    showGoal(true);
     const special = level.wanted.map((e) => L.kindOf(e.id)).find((f) => f.when);
     shell.say(number === 1 ? 'Slide down to a fish, then pull it up' : number === 6 ? 'New: stay away from the jellyfish' : special ? `${special.name}: only ${special.when === 'rain' ? 'in the rain' : 'at night'}` : 'Slide to lower the hook');
     layout();
+  }
+
+  /** Shows the fish to bring home, each one drawn, until the player begins. */
+  function showGoal(on) {
+    $('goal').hidden = !on;
+    if (on) $('goal').firstElementChild.replaceChildren(...L.missing(level, state).flatMap(({ id, n }) => Array.from({ length: n }, () => { const img = new Image(); img.src = S.url(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-66 -52 136 104">${Art.fish(id)}</svg>`); img.alt = ''; return img; })));
   }
 
   function refresh() {
@@ -327,8 +334,8 @@
   /** The fish that are still wanted and how much of the day is left. */
   function drawWanted() {
     const list = L.missing(level, state);
-    const s = Math.min(u * 1.1, 42);
-    const each = s * 2.5;
+    const s = Math.min(u * 1.1, 42, (area.w - 16) / (3.1 * list.length + 0.7));
+    const each = s * 3.1;
     const w = each * list.length + s * 0.7;
     const [x, y] = [area.x + 8, area.y + 8];
     ctx.beginPath();
@@ -338,7 +345,7 @@
     list.forEach(({ id, n }, i) => {
       const cx = x + s * 0.35 + each * i;
       stamp(id, cx + s * 0.85, y + s * 0.7, id === 'seahorse' || id === 'angel' ? s * 0.0118 : s * 0.0142, { alpha: n ? 1 : 0.45 });
-      if (n) { ctx.font = `800 ${s * 0.76}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(n, cx + s * 2, y + s * 0.74); } else { ctx.beginPath(); ctx.moveTo(cx + s * 1.76, y + s * 0.72); ctx.lineTo(cx + s * 1.95, y + s * 0.92); ctx.lineTo(cx + s * 2.26, y + s * 0.48); ctx.lineWidth = s * 0.15; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#7fe08a'; ctx.stroke(); }
+      if (n) { ctx.font = `800 ${s * 0.76}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(`${level.wanted[i].n - n}/${level.wanted[i].n}`, cx + s * 2.3, y + s * 0.74); } else { ctx.beginPath(); ctx.moveTo(cx + s * 2, y + s * 0.72); ctx.lineTo(cx + s * 2.2, y + s * 0.92); ctx.lineTo(cx + s * 2.5, y + s * 0.48); ctx.lineWidth = s * 0.15; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#7fe08a'; ctx.stroke(); }
     });
     if (settings.calm) return;
     const left = Math.max(0, 1 - state.t / level.time);
@@ -404,7 +411,7 @@
   /* ---------- Input ---------- */
 
   const held = {};
-  function begin() { begun = true; Sound.whoosh(); if (level.number > 1) shell.say(''); refresh(); wake(); }
+  function begin() { begun = true; showGoal(false); Sound.whoosh(); if (level.number > 1) shell.say(''); refresh(); wake(); }
   let finger = null;
   $('app').addEventListener('pointerdown', (e) => {
     if (e.button || state.over || e.target.closest('button, a')) return;

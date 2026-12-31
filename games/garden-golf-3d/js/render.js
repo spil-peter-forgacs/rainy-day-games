@@ -22,6 +22,7 @@
     let eye = null; // [x, y, z] of the camera, and what it looks at
     let to = null;
     let above = false;
+    let glass = []; // how solid each mill looks now
     const high = (x, y) => L.height(level, x, y);
 
     /** The ground goes on outside the course, but gets flat there. */
@@ -203,7 +204,6 @@
       for (let i = 0; i < 9; i++) { const a = (i / 9) * TURN + range(0, 0.4); const [x, y, z] = [level.w / 2 + Math.cos(a) * 52, range(15, 25), level.h / 2 + Math.sin(a) * 52]; for (let k = -2; k < 3; k++) sky.ball(x - Math.sin(a) * k * 2.2, y + (k % 2 ? 0 : 0.7), z + Math.cos(a) * k * 2.2, 2.6 - Math.abs(k) * 0.6, { tall: 0.7, n: 10 }); }
       still.push({ mesh: own(sky), shade: false, glow: 0.55 });
 
-      for (const [x, y] of level.mills) still.push({ mesh: mill, at: place(x, high(x, y), y) });
       for (const [x, y, r] of level.mushrooms) still.push({ mesh: mushroom, at: place(x, high(x, y), y, { s: r }) });
       for (const z of level.water) {
         const k = new Shape();
@@ -249,7 +249,15 @@
       const list = still.slice();
       const put = (mesh, x, y, up, more, how = {}) => list.push({ mesh, at: place(x, high(x, y) + up, y, how), ...more });
 
-      for (const [x, y, n, turn] of level.mills) list.push({ mesh: sails[n - 3], at: place(x, high(x, y) + 2.12, y + 0.86, { rz: state.t * turn * TURN }) });
+      level.mills.forEach(([x, y], i) => { // like glass when the ball is inside or behind it
+        const [dx, dy] = [state.x - eye[0], state.y - eye[2]];
+        let hides = Math.abs(state.x - x) < 1.3 && Math.abs(state.y - y) < 2.4;
+        for (let k = 0.15; k < 1 && !hides && !above; k += 0.05) hides = Math.abs(eye[0] + dx * k - x) < 1.45 && Math.abs(eye[2] + dy * k - y) < 0.95;
+        const want = hides && !state.over ? 0.14 : 1;
+        glass[i] = glass[i] === undefined || reduced.matches ? want : glass[i] + Math.sign(want - glass[i]) * Math.min(Math.abs(want - glass[i]), dt * 4);
+        list.push({ mesh: mill, at: place(x, high(x, y), y), ...(glass[i] < 1 ? { alpha: glass[i] } : {}) });
+      });
+      level.mills.forEach(([x, y, n, turn], i) => list.push({ ...(glass[i] < 1 ? { alpha: glass[i] } : {}), mesh: sails[n - 3], at: place(x, high(x, y) + 2.12, y + 0.86, { rz: state.t * turn * TURN }) }));
       for (const [a, b, c, d] of L.moving({ ...level, mills: [] }, state.t)) list.push({ mesh: barrier, at: place(a, high(a, b), b, { ry: -Math.atan2(d - b, c - a), s: [Math.hypot(c - a, d - b), 1, 1] }) });
       level.water.forEach((z, i) => { if (Math.min(z[2], z[3]) < 0.95) return; const a = t * 0.3 + i * 2; put(duck, z[0] + Math.cos(a) * z[2] * 0.45, z[1] + Math.sin(a) * z[3] * 0.45, 0.02 + Math.sin(t * 2 + i) * 0.03, {}, { ry: -a - Math.PI / 2, s: 0.85 }); });
       const [cx, cy] = level.cup;
@@ -282,7 +290,7 @@
 
     return {
       draw, resize,
-      setLevel(l) { level = l; trail = []; rings = []; build(); above = true; const [e, target] = wanted(L.newGame(l), 0); above = false; if (!reduced.matches) [eye, to] = [e, target]; else eye = null; },
+      setLevel(l) { level = l; glass = []; trail = []; rings = []; build(); above = true; const [e, target] = wanted(L.newGame(l), 0); above = false; if (!reduced.matches) [eye, to] = [e, target]; else eye = null; },
       ring(x, y, color) { rings.push({ x, y, t: 0, color }); },
       look(up) { above = up; },
       get above() { return above; },

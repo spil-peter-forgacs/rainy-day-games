@@ -7,6 +7,8 @@
   const TURN = Math.PI * 2;
   const ANGLE = 0.62;
   const BODY = ['#ffd34d', '#ff9a3c'];
+  // The floor has one colour for every side of the box, as it is in the end: greens, browns and sand.
+  const FLOOR = ['#5fae58', '#b9793f', '#a8d65a', '#7a5a3a', '#e6cf8f', '#2f8a6a'];
   const WINGS = ['#ffd34d', '#ff9a3c', '#ff86bf', '#8f5fe0', '#4a8fe8', '#e2433f'];
 
   /** The leaf below everything: a plate with round corners; x right, y up, z out of the box. */
@@ -14,7 +16,7 @@
     const pts = [];
     const [half, round] = [0.94, 0.28];
     for (const [x, y, a] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let k = 0; k <= 5; k++) { const t = (a + k / 5) * Math.PI / 2; pts.push([x * (half - round) + Math.cos(t) * round, y * (half - round) + Math.sin(t) * round]); }
-    s.ink('#7cc05a');
+    s.ink('#ffffff');
     pts.forEach((a, k) => {
       const b = pts[(k + 1) % pts.length];
       const n = unit([a[0] + b[0], a[1] + b[1], 0.6]);
@@ -22,20 +24,20 @@
       s.quad([...a, 0.02], [...b, 0.02], [...b.map((v) => v * 0.95), 0.1], [...a.map((v) => v * 0.95), 0.1]);
       for (const v of [[...a, 0.02], [...b, -0.2], [...b, 0.02], [...a, 0.02], [...a, -0.2], [...b, -0.2]]) s.point(v, n);
     });
-    s.ink('#93d06f');
+    s.ink('#dfe9d2');
     for (const [x, y, w, h, a] of [[0, 0, 0.05, 1.5, 0.785], [0.28, -0.12, 0.04, 0.55, 0], [-0.12, 0.28, 0.04, 0.55, 1.571], [-0.2, -0.62, 0.04, 0.4, 0], [-0.62, -0.2, 0.04, 0.4, 1.571]]) s.at(x, y, 0.104, { rz: a }).quad([-w / 2, -h / 2, 0], [w / 2, -h / 2, 0], [w / 2, h / 2, 0], [-w / 2, h / 2, 0]).at();
     return s;
   }
-  /** A tile with its part of the caterpillar. The first opening is up, that of a bend goes to the left as well. */
-  function tileShape(kind) {
-    const s = plate(new Shape());
-    const ring = (x, y, a, i, r = 0.47) => { // a ring of the body with two feet; a is the way it goes
+  /** A part of the caterpillar. The first opening is up, that of a bend goes to the left as well; rings get smaller to the tail. */
+  function partShape(kind, size) {
+    const s = new Shape();
+    const ring = (x, y, a, i, r = 0.52 * size) => { // a ring of the body with two feet; a is the way it goes
       for (const w of [-1, 1]) s.ink('#7a3f1a').ball(x + Math.cos(a) * w * r * 0.92, y + Math.sin(a) * w * r * 0.92, 0.16, 0.12, { n: 7 });
       s.ink(BODY[i % 2]).ball(x, y, 0.14 + r * 0.72, r, { n: 16 });
     };
     if (kind === L.LINE) [0.667, 0, -0.667].forEach((y, i) => ring(0, y, 0, i));
     if (kind === L.BEND) [1, 3, 5].forEach((k, i) => { const a = -(k / 6) * Math.PI / 2; ring(-1 + Math.cos(a), 1 + Math.sin(a), a, i); });
-    if (kind === L.TAIL) { ring(0, 0.667, 0, 0, 0.45); ring(0, 0.06, 0, 1, 0.38); s.ink(BODY[0]).ball(0, -0.4, 0.26, 0.24, { n: 12 }).ink('#d6336c').ball(0, -0.62, 0.3, 0.09, { n: 8 }); }
+    if (kind === L.TAIL) { ring(0, 0.667, 0, 0, 0.3); ring(0, 0.2, 0, 1, 0.25); s.ink(BODY[0]).ball(0, -0.18, 0.24, 0.18, { n: 12 }).ink('#d6336c').ball(0, -0.38, 0.26, 0.09, { n: 8 }); }
     if (kind === L.HEAD) {
       ring(0, 0.667, 0, 0);
       const z = 0.56;
@@ -56,7 +58,17 @@
     const solid = create(canvas, { alpha: true });
     if (!solid) return null;
     const night = root.matchMedia('(prefers-color-scheme: dark)');
-    const tiles = [L.PLAIN, L.HEAD, L.TAIL, L.LINE, L.BEND].map((kind) => solid.mesh(tileShape(kind)));
+    const floor = solid.mesh(plate(new Shape()));
+    const parts = new Map();
+    /** The mesh for a part, made once for every kind and size. */
+    function partOf(kind, home) {
+      const size = kind === L.LINE || kind === L.BEND ? Math.round((1.08 - 0.5 * (order[home] / long)) * 20) / 20 : 1;
+      const key = `${kind}-${size}`;
+      if (!parts.has(key)) parts.set(key, solid.mesh(partShape(kind, size)));
+      return parts.get(key);
+    }
+    let order = [];
+    let long = 1;
     const wood = solid.mesh(new Shape().ink('#6b4327').box(0, -1, 0, 2, 2, 2));
     let dims = [2, 2, 2];
     let state = null;
@@ -136,6 +148,11 @@
       return [(p[1][0] - p[0][0]) * 20, (p[1][1] - p[0][1]) * 20];
     }
 
+    function push(list, kind, home, under, at) {
+      list.push({ mesh: floor, at: under, tint: FLOOR[L.boxOf(dims).cells[home].out], shine: 0.2 });
+      if (kind) list.push({ mesh: partOf(kind, home), at, shine: 0.25 });
+    }
+
     /** `move` is { axis, layer, slip } while a belt slides, in tiles; `wave` lets the caterpillar breathe. */
     function draw({ move, clock, dt, wave }) {
       const base = whole();
@@ -158,16 +175,17 @@
             at = mul(mul(mul(place(...p), about(move.axis, part * Math.PI / 2)), place(...p.map((x) => -x))), at);
           }
           moving.set(cell, true);
-          list.push({ mesh: tiles[slid.kind[cell]], at: mul(base, at), shine: 0.25 });
+          push(list, slid.kind[cell], slid.home[cell], mul(base, at), mul(base, at));
         });
       }
       const line = wave ? L.trace(dims, state) : [];
       box.cells.forEach((c, i) => {
         if (moving.has(i)) return;
-        let at = mul(base, frameOf(c.at, state.up[i], c.out));
+        const under = mul(base, frameOf(c.at, state.up[i], c.out));
+        let at = under;
         const k = line.indexOf(i);
         if (k >= 0) at = mul(at, place(0, 0, 0, { s: [1, 1, 1 + Math.max(0, Math.sin(clock * 7 - k * 0.7)) * 0.4] }));
-        list.push({ mesh: tiles[state.kind[i]], at, shine: 0.25 });
+        push(list, state.kind[i], state.home[i], under, at);
       });
       for (const f of flies) {
         f.t += dt;
@@ -185,12 +203,13 @@
 
     return {
       draw, resize, spin, pick, seen,
-      set(size, s, fresh) {
+      set(size, s, fresh, path) {
+        if (path) { order = path; long = Math.max(...path) + 1; }
         dims = size;
         state = s;
         if (fresh) {
-          // Begin so that one sees the face of the caterpillar.
-          const { out } = L.boxOf(dims).cells[state.kind.indexOf(L.HEAD)];
+          // Begin so that one sees where the caterpillar belongs.
+          const { out } = L.boxOf(dims).cells[order.indexOf(0)]; // the side where the head belongs
           let best = -Infinity;
           let good = null;
           for (let k = 0; k < 4; k++) for (const dy of [0.42, -0.42]) {

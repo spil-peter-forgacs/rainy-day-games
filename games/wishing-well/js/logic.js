@@ -10,7 +10,7 @@
   'use strict';
 
   const LOCK = 0.55; // seconds a piece may still move when it has landed
-  const MODES = [{ name: 'Little well', n: 4, high: 9, kinds: 8 }, { name: 'Big well', n: 5, high: 10, kinds: 9 }, { name: 'Knotty well', n: 5, high: 10, kinds: 12 }];
+  const MODES = [{ name: 'Little well', n: 4, high: 7, kinds: 8 }, { name: 'Big well', n: 5, high: 8, kinds: 9 }, { name: 'Knotty well', n: 5, high: 8, kinds: 12 }];
   // Every piece lives in a cube of `size` and turns inside it. The last ones are not flat.
   const KINDS = [
     { size: 1, weight: 3, cells: [[0, 0, 0]] },
