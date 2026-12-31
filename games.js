@@ -91,7 +91,7 @@ window.GAMES = [
   { id: 'jigsaw', group: 'puzzle', name: 'Jigsaw', about: 'Real pieces, also from your own photo', like: 'puzzle pieces picture photo' },
   { id: 'pairs', group: 'cards', name: 'Pairs', about: 'Remember where the same pictures are', like: 'memory concentration cards two players', names: true },
   { id: 'word-search', group: 'logic', name: 'Word Search', about: 'Find the words hidden among the letters', like: 'words letters find hidden' },
-  { id: 'little-garden', group: 'puzzle', name: 'Little Garden', about: 'Grows from day to day, other games bring seeds', like: 'grow plants flowers daily collect', names: true },
+  { id: 'little-garden', group: 'puzzle', name: 'Little Garden', about: 'Sow and water until all twelve animals move in', like: 'grow plants flowers farm collect', names: true },
   { id: 'free-cells', group: 'cards', name: 'Free Cells', about: 'All cards are open, four cells help', like: 'freecell solitaire patience cards' },
   { id: 'spider', group: 'cards', name: 'Spider', about: 'Build eight rows from king to ace', like: 'spider solitaire patience cards' },
   { id: 'mill', group: 'cards', name: 'Mill', about: 'Three in a line take a man away', like: 'nine mens morris merels board two players', names: true },

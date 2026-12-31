@@ -24,8 +24,21 @@
       if (boats.length === FLEET.length) return boats;
     }
   }
+  /** The place nearest to `at` where boat `i` may lie among the others that are in the pond, or -1. */
+  function nearest(boats, i, at, down, far = 99) {
+    const others = boats.filter((b, k) => k !== i && b.at >= 0);
+    const [x, y] = [at % N, Math.floor(at / N)];
+    let best = -1;
+    let least = far;
+    for (let c = 0; c < N * N; c++) { if (!fits(c, boats[i].long, down)) continue; const d = Math.hypot((c % N) - x, Math.floor(c / N) - y); if (d < least && free(others, cellsOf(c, boats[i].long, down))) { best = c; least = d; } }
+    return best;
+  }
+  /** Lays boat `i` there; with -1 it goes back to the shore. */
+  function lay(boats, i, at, down) { boats[i] = { ...boats[i], at, down, cells: at < 0 ? [] : cellsOf(at, boats[i].long, down) }; }
+  const ashore = () => FLEET.map((long) => ({ at: -1, long, down: false, cells: [] }));
+  const ready = (boats) => boats.every((b) => b.at >= 0);
   const pond = (boats) => ({ boats, thrown: new Array(N * N).fill(0) });
-  const isFound = (p, boat) => boat.cells.every((c) => p.thrown[c] === 2);
+  const isFound = (p, boat) => boat.cells.length > 0 && boat.cells.every((c) => p.thrown[c] === 2);
   const done = (p) => p.boats.every((b) => isFound(p, b));
 
   /** Throws a pebble: '' when that cell is known, 'water', 'hit' or 'found'. Water round a found boat is marked by itself. */
@@ -69,5 +82,5 @@
     const best = list.filter((c) => n[c] >= top * (skill === 3 ? 0.999 : 0.5) && n[c] > 0);
     return best.length ? best[Math.floor(random() * best.length)] : any();
   }
-  return { N, FLEET, RIVALS, cellsOf, fits, near, free, scatter, pond, isFound, done, toss, seen, chances, think };
+  return { N, FLEET, RIVALS, cellsOf, fits, near, free, scatter, nearest, lay, ashore, ready, pond, isFound, done, toss, seen, chances, think };
 });

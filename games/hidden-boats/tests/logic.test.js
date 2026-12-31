@@ -31,3 +31,18 @@ test('better players need fewer pebbles, and only use what they can see', () => 
   const need = L.RIVALS.map(({ skill }) => { let n = 0; for (let i = 0; i < 60; i++) { const p = L.pond(L.scatter(random)); while (!L.done(p)) { const c = L.think(p, skill, random); assert.equal(p.thrown[c], 0); L.toss(p, c); n++; } } return n / 60; });
   assert.ok(need[0] > need[1] + 1 && need[1] > need[2] && need[2] > need[3] + 1, need.join());
 });
+
+test('one can lay out the boats, but not on or beside each other', () => {
+  const boats = L.ashore();
+  assert.equal(L.ready(boats), false);
+  assert.equal(L.done(L.pond(boats)), false, 'boats on the shore are not found ones');
+  L.lay(boats, 0, 0, false); // cells 0 to 4
+  assert.equal(L.nearest(boats, 1, 0, false), 18, 'two rows further down');
+  assert.equal(L.nearest(boats, 1, 0, false, 1.5), -1, 'too far away to be meant');
+  assert.equal(L.nearest(boats, 0, 1, false), 1, 'its own place does not count');
+  for (let i = 1; i < boats.length; i++) { const at = L.nearest(boats, i, 0, false); L.lay(boats, i, at, false); }
+  assert.equal(L.ready(boats), true);
+  boats.forEach((b, i) => assert.ok(L.free(boats.filter((_, k) => k !== i), b.cells)));
+  L.lay(boats, 2, -1, false);
+  assert.equal(L.ready(boats), false);
+});

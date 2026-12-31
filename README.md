@@ -61,7 +61,7 @@ favourites and what you played last.
 | [Caterpillar Cube](https://spil-peter-forgacs.github.io/rainy-day-games/games/caterpillar-cube/) | Turn the layers until every caterpillar is whole |
 | [Caterpillar Twist 3D](https://spil-peter-forgacs.github.io/rainy-day-games/games/caterpillar-twist-3d/) | Slide rows round the box until it is whole |
 | [Jigsaw](https://spil-peter-forgacs.github.io/rainy-day-games/games/jigsaw/) | Real pieces, also from your own photo |
-| [Little Garden](https://spil-peter-forgacs.github.io/rainy-day-games/games/little-garden/) | Grows from day to day, other games bring seeds |
+| [Little Garden](https://spil-peter-forgacs.github.io/rainy-day-games/games/little-garden/) | Sow and water until all twelve animals move in |
 
 ### Quiet thinking
 
