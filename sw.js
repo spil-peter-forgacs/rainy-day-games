@@ -330,6 +330,14 @@ const FILES = [
   'games/umbrella-flight/js/main.js',
   'games/umbrella-flight/icons/icon.svg',
   'games/umbrella-flight/icons/picture.webp',
+
+  'games/hidden-things/index.html',
+  'games/hidden-things/css/style.css',
+  'games/hidden-things/js/scenes.js',
+  'games/hidden-things/js/logic.js',
+  'games/hidden-things/js/main.js',
+  'games/hidden-things/icons/icon.svg',
+  'games/hidden-things/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

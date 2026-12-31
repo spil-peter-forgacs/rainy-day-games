@@ -48,4 +48,5 @@ window.GAMES = [
   { id: 'garden-cafe', group: 'balls', name: 'Garden Cafe', about: 'Serve hungry animals before they lose patience', like: 'restaurant cooking diner serve time food' },
   { id: 'train-yard', group: 'logic', name: 'Train Yard', about: 'Put the wagons in the right order', like: 'shunting inglenook railway wagons sort engine' },
   { id: 'umbrella-flight', group: 'balls', name: 'Umbrella Flight', about: 'Glide through the rain, catch the right drops', like: 'fly fall clouds wind mole parachute catch' },
+  { id: 'hidden-things', group: 'puzzle', name: 'Hidden Things', about: 'Find the small things in a full picture', like: 'hidden object search seek spot look' },
 ];

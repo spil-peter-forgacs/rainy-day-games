@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hidden Things</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A mobile-friendly hidden object game: find the snail on the shelf, the ring in the grass and the key on the blanket.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="canvas" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage">
+      <div id="view" tabindex="0" role="application" aria-label="Picture. Move with the arrow keys, tap with Enter"><div id="scene"><img id="picture" alt=""><div id="marks"></div></div></div>
+      <ul id="list" aria-label="To find"></ul>
+    </div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="zoom" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M10.5 8v5M8 10.5h5"/></svg>Zoom</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="16" y="6" width="100" height="38" rx="7" fill="#a9d37f"/><g transform="translate(36 40) scale(0.26)"><path d="M-14-40h28l5 34q0 6-19 6t-19-6z" fill="#f6e7cc"/><path d="M-44-38Q-42-82 0-82T44-38Q0-24-44-38z" fill="#e23b3f"/><ellipse cx="0" cy="-36" rx="30" ry="5" fill="#d8c4a0"/><circle cx="-20" cy="-56" r="7" fill="#fff"/><circle cx="6" cy="-68" r="8" fill="#fff"/><circle cx="24" cy="-50" r="6" fill="#fff"/><circle cx="-2" cy="-48" r="4.5" fill="#fff"/></g><g transform="translate(62 40) scale(0.2)"><path d="M-52 0Q-60-14-34-14H30Q42-16 42-40 42-52 52-52 64-52 62-34 60 0 30 0z" fill="#e8a0b8"/><circle cx="-4" cy="-38" r="32" fill="#b5651d"/><path d="M-4-38q8-8 14 1t-6 18-26-3-2-32 34 0" fill="none" stroke="#ffe2b0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M48-50l-4-18M58-50l6-17" fill="none" stroke="#e8a0b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="-70" r="4" fill="#12323b"/><circle cx="64" cy="-69" r="4" fill="#12323b"/><path d="M50-28q6 4 10-1" fill="none" stroke="#12323b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(98 40) scale(0.28)"><path d="M-26-90h36v48q0 10 14 13 24 5 24 21v8h-74z" fill="#ffd034"/><rect x="-30" y="-96" width="44" height="13" fill="#f0a90c" rx="5"/><rect x="-28" y="-8" width="78" height="8" fill="#c98b2a" rx="4"/><path d="M-15-76v40" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><rect x="40" y="50" width="20" height="20" rx="5" fill="#d5e4e1"/><g transform="translate(50 68) scale(0.15)"><path d="M-52 0Q-60-14-34-14H30Q42-16 42-40 42-52 52-52 64-52 62-34 60 0 30 0z" fill="#e8a0b8"/><circle cx="-4" cy="-38" r="32" fill="#b5651d"/><path d="M-4-38q8-8 14 1t-6 18-26-3-2-32 34 0" fill="none" stroke="#ffe2b0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M48-50l-4-18M58-50l6-17" fill="none" stroke="#e8a0b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="-70" r="4" fill="#12323b"/><circle cx="64" cy="-69" r="4" fill="#12323b"/><path d="M50-28q6 4 10-1" fill="none" stroke="#12323b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="66" y="50" width="20" height="20" rx="5" fill="#d5e4e1"/><g transform="translate(76 68) scale(0.15)"><circle cx="-26" cy="-26" r="22" fill="#e6a817"/><circle cx="-26" cy="-26" r="11" fill="none" stroke="#fff" stroke-width="0"/><circle cx="-26" cy="-26" r="15" fill="none" stroke="#ffd35c" stroke-width="9"/><circle cx="-26" cy="-26" r="8.5" fill="#7a5410"/><rect x="-6" y="-31" width="60" height="10" fill="#e6a817" rx="3"/><rect x="34" y="-24" width="8" height="16" fill="#e6a817" rx="2"/><rect x="46" y="-24" width="8" height="21" fill="#e6a817" rx="2"/><path d="M0-29h44" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><circle cx="62" cy="34" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="62" cy="34" r="3.5" fill="var(--accent)"/></svg><p>Below the picture you see what is hidden. Tap it in the picture when you find it.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="16" y="10" width="100" height="52" rx="7" fill="#a9d37f"/><g transform="translate(66 44) scale(0.34)"><circle cx="26" cy="-20" r="13" fill="#12323b"/><path d="M-32-6a32 32 0 0 1 60-14Q30-6 20-6z" fill="#e23b3f"/><path d="M-4-38Q4-22 0-6" fill="none" stroke="#12323b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-18" cy="-18" r="5" fill="#12323b"/><circle cx="-12" cy="-31" r="4" fill="#12323b"/><circle cx="11" cy="-24" r="5" fill="#12323b"/><circle cx="31" cy="-23" r="3" fill="#fff"/><path d="M32-32l6-10M26-33l1-11M-20-4v4M-2-4v4M16-4v4" fill="none" stroke="#12323b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="42" cy="48" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="42" cy="48" r="3.5" fill="var(--accent)"/><circle cx="92" cy="22" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="92" cy="22" r="3.5" fill="var(--accent)"/><path d="M54 42l-6 4M80 28l6-4" fill="none" stroke="var(--accent)" stroke-width="3"/></svg><p>Too small? Spread two fingers or press Zoom, then push the picture around.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="18" y="24" width="28" height="28" rx="7" fill="#d5e4e1"/><g style="filter:brightness(0)" opacity=".8"><g transform="translate(32 46) scale(0.21)"><path d="M-40-30Q-56-52-60-58-38-52-28-44z" fill="#ffc021"/><ellipse cx="0" cy="-28" rx="46" ry="28" fill="#ffc021"/><circle cx="26" cy="-64" r="25" fill="#ffd034"/><ellipse cx="-8" cy="-30" rx="24" ry="14" fill="#f0a90c" transform="rotate(-12 -8 -30)"/><ellipse cx="53" cy="-60" rx="14" ry="7" fill="#f07f23"/><circle cx="33" cy="-70" r="5" fill="#12323b"/><circle cx="35" cy="-72" r="1.7" fill="#fff"/><path d="M12-76q4-8 12-9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/><path d="M-6-1h12M14-1h12" fill="none" stroke="#f07f23" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="56" y="24" width="60" height="28" rx="7" fill="#d5e4e1"/><text x="86" y="43" font-size="14" fill="#12323b" font-weight="800" text-anchor="middle">spoon</text></svg><p>Later you only get the shadow or the word.</p></li>
+      </ol>
+      <p class="note">Every one of them counts, if there are more. The time runs, but nobody hurries you.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="../../shared/scenery.js"></script>
+  <script src="../../shared/landscape.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
