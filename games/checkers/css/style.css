@@ -1,0 +1,28 @@
+:root { --dark: #6fa777; --light: #e9e3c6; --frame: #7a5230; }
+@media (prefers-color-scheme: dark) { :root { --dark: #3f7450; --light: #a9a98a; --frame: #5f4026; } }
+#stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#who { display: flex; gap: 8px; }
+#who span { display: flex; align-items: center; gap: 8px; min-width: 128px; padding: 6px 14px 6px 8px; border-radius: 16px; color: var(--muted); font-weight: 700; }
+#who span.busy { background: var(--panel); color: var(--ink); }
+#who img { width: 32px; height: 32px; }
+#who b { margin-left: auto; font-size: 1.3rem; }
+#board { position: relative; flex: none; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); width: calc(var(--cell) * 8); height: calc(var(--cell) * 8); border-radius: 6px; box-shadow: 0 0 0 7px var(--frame); touch-action: manipulation; }
+#board.round { transform: rotate(180deg); }
+#board button { position: relative; min-width: 0; min-height: 0; padding: 0; border-radius: 0; background: var(--dark); cursor: pointer; }
+#board > i { background: var(--light); }
+#board button.can::before { content: ''; position: absolute; inset: 1px; border: 3px solid rgba(255, 255, 255, .8); border-radius: 50%; }
+#board button.last { background: color-mix(in srgb, #ffd034 34%, var(--dark)); }
+#board button.picked { background: #ffd034; }
+#board button.to::after { content: ''; position: absolute; inset: 32%; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #d6336c; }
+#board button.hint { box-shadow: inset 0 0 0 5px #d6336c, inset 0 0 0 8px #fff; }
+#board button:focus-visible { outline: 4px solid var(--accent); outline-offset: -4px; z-index: 1; }
+#stones { position: absolute; inset: 0; pointer-events: none; }
+.stone { position: absolute; top: 0; left: 0; width: var(--cell); height: var(--cell); padding: calc(var(--cell) * .07); box-sizing: border-box; transition: transform .2s ease-in-out, opacity .2s; }
+.stone.gone { opacity: 0; }
+.stone img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 1px rgba(20, 40, 30, .4)); }
+.stone svg { position: absolute; left: 25%; top: 3%; width: 50%; height: 36%; overflow: visible; }
+.round .stone > * { rotate: 180deg; }
+.round .stone svg { left: 25%; top: auto; bottom: 3%; }
+#stage.wide { flex-direction: row; gap: 26px; }
+.wide #who { flex-direction: column; }
+@media (prefers-reduced-motion: reduce) { .stone { transition: none; } }

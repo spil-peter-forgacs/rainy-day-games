@@ -414,6 +414,13 @@ const FILES = [
   'games/gone-fishing/js/main.js',
   'games/gone-fishing/icons/icon.svg',
   'games/gone-fishing/icons/picture.webp',
+
+  'games/checkers/index.html',
+  'games/checkers/css/style.css',
+  'games/checkers/js/logic.js',
+  'games/checkers/js/main.js',
+  'games/checkers/icons/icon.svg',
+  'games/checkers/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

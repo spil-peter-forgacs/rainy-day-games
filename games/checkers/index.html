@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Checkers</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A mobile-friendly game of checkers, also called draughts: against five animals or for two players, with simple or international rules.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"><div id="who" aria-hidden="true"></div><div id="board" role="group" aria-label="Board"><div id="stones"></div></div></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg>Undo</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="2" y="6" width="60" height="60" rx="3" fill="#7a5230"/><rect x="4" y="8" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="18" y="8" width="14" height="14" rx="0" fill="#6fa777"/><rect x="32" y="8" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="46" y="8" width="14" height="14" rx="0" fill="#6fa777"/><rect x="4" y="22" width="14" height="14" rx="0" fill="#6fa777"/><rect x="18" y="22" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="32" y="22" width="14" height="14" rx="0" fill="#6fa777"/><rect x="46" y="22" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="4" y="36" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="18" y="36" width="14" height="14" rx="0" fill="#6fa777"/><circle cx="25" cy="43" r="5.4" fill="#ffc021"/><rect x="32" y="36" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="46" y="36" width="14" height="14" rx="0" fill="#6fa777"/><rect x="4" y="50" width="14" height="14" rx="0" fill="#6fa777"/><rect x="18" y="50" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="32" y="50" width="14" height="14" rx="0" fill="#6fa777"/><rect x="46" y="50" width="14" height="14" rx="0" fill="#e9e3c6"/><path d="M25 43L18 33M25 43L38 30" fill="none" stroke="#d6336c" stroke-width="3"/><rect x="68" y="6" width="60" height="60" rx="3" fill="#7a5230"/><rect x="70" y="8" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="84" y="8" width="14" height="14" rx="0" fill="#6fa777"/><rect x="98" y="8" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="112" y="8" width="14" height="14" rx="0" fill="#6fa777"/><rect x="70" y="22" width="14" height="14" rx="0" fill="#6fa777"/><rect x="84" y="22" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="98" y="22" width="14" height="14" rx="0" fill="#6fa777"/><circle cx="105" cy="29" r="5.4" fill="#5a62e0"/><rect x="112" y="22" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="70" y="36" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="84" y="36" width="14" height="14" rx="0" fill="#6fa777"/><circle cx="91" cy="43" r="5.4" fill="#ffc021"/><rect x="98" y="36" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="112" y="36" width="14" height="14" rx="0" fill="#6fa777"/><rect x="70" y="50" width="14" height="14" rx="0" fill="#6fa777"/><rect x="84" y="50" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="98" y="50" width="14" height="14" rx="0" fill="#6fa777"/><rect x="112" y="50" width="14" height="14" rx="0" fill="#e9e3c6"/><path d="M91 43Q100 18 119 15M113 11l6 4-3 6" fill="none" stroke="var(--accent)" stroke-width="3"/></svg><p>Stones move one step forward, slanting. Jump over a stone of the other one to take it. Whoever can take has to.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="34" y="6" width="60" height="60" rx="3" fill="#7a5230"/><rect x="36" y="8" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="50" y="8" width="14" height="14" rx="0" fill="#6fa777"/><circle cx="57" cy="15" r="5.4" fill="#ffc021"/><path d="M53 17v-5l2.5 2 1.5-3.5 1.5 3.5 2.5-2v5z" fill="none" stroke="#e23b3f" stroke-width="1.5"/><rect x="64" y="8" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="78" y="8" width="14" height="14" rx="0" fill="#6fa777"/><rect x="36" y="22" width="14" height="14" rx="0" fill="#6fa777"/><rect x="50" y="22" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="64" y="22" width="14" height="14" rx="0" fill="#6fa777"/><rect x="78" y="22" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="36" y="36" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="50" y="36" width="14" height="14" rx="0" fill="#6fa777"/><circle cx="57" cy="43" r="5.4" fill="#ffc021"/><rect x="64" y="36" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="78" y="36" width="14" height="14" rx="0" fill="#6fa777"/><rect x="36" y="50" width="14" height="14" rx="0" fill="#6fa777"/><rect x="50" y="50" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="64" y="50" width="14" height="14" rx="0" fill="#6fa777"/><rect x="78" y="50" width="14" height="14" rx="0" fill="#e9e3c6"/><path d="M64 33L64 20M60 24l4-5 4 5" fill="none" stroke="var(--accent)" stroke-width="3"/></svg><p>A stone that reaches the other side becomes a king. Kings go forward and backward.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="6" y="6" width="46" height="60" rx="3" fill="#7a5230"/><rect x="8" y="8" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="22" y="8" width="14" height="14" rx="0" fill="#6fa777"/><rect x="36" y="8" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="8" y="22" width="14" height="14" rx="0" fill="#6fa777"/><rect x="22" y="22" width="14" height="14" rx="0" fill="#e9e3c6"/><circle cx="29" cy="29" r="5.4" fill="#5a62e0"/><rect x="36" y="22" width="14" height="14" rx="0" fill="#6fa777"/><rect x="8" y="36" width="14" height="14" rx="0" fill="#e9e3c6"/><circle cx="15" cy="43" r="5.4" fill="#ffc021"/><rect x="22" y="36" width="14" height="14" rx="0" fill="#6fa777"/><rect x="36" y="36" width="14" height="14" rx="0" fill="#e9e3c6"/><rect x="8" y="50" width="14" height="14" rx="0" fill="#6fa777"/><rect x="22" y="50" width="14" height="14" rx="0" fill="#e9e3c6"/><circle cx="29" cy="57" r="5.4" fill="#5a62e0"/><rect x="36" y="50" width="14" height="14" rx="0" fill="#6fa777"/><path d="M15 43L36 22" fill="none" stroke="#d6336c" stroke-width="0"/><text x="92" y="30" font-size="18" fill="#12323b" font-weight="800" text-anchor="middle">1 + 1</text></svg><p>With one stone you can take several, one after the other. Whoever has no move left loses.</p></li>
+      </ol>
+      <p class="note">International rules in the settings: kings go as far as they like, stones take backwards too, and you have to take as many as possible.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+      <label><span>Play second<small>The other one begins</small></span><input type="checkbox" role="switch" id="set-second"></label>
+      <label><span>Show what can move<small>Rings round these stones</small></span><input type="checkbox" role="switch" id="set-dots"></label>
+      <label><span>International rules<small>From the next game: longer kings, more ways to take</small></span><input type="checkbox" role="switch" id="set-far"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
