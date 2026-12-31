@@ -383,6 +383,13 @@ const FILES = [
   'games/log-jam/js/main.js',
   'games/log-jam/icons/icon.svg',
   'games/log-jam/icons/picture.webp',
+
+  'games/animal-lines/index.html',
+  'games/animal-lines/css/style.css',
+  'games/animal-lines/js/logic.js',
+  'games/animal-lines/js/main.js',
+  'games/animal-lines/icons/icon.svg',
+  'games/animal-lines/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
