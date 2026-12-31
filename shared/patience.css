@@ -6,6 +6,7 @@
 .spot, .card { position: absolute; top: 0; left: 0; width: var(--hw); height: calc(var(--hw) * 1.42); border-radius: calc(var(--hw) * .12); }
 .spot { display: grid; place-items: center; border: 2px solid var(--line); background: color-mix(in srgb, var(--panel) 40%, transparent); }
 .spot .sign { width: 46%; height: auto; opacity: .3; stroke: none; }
+@media (prefers-color-scheme: dark) { .spot .sign { opacity: .5; filter: brightness(0) invert(.75); } }
 #stock { border-color: transparent; background: none; }
 #stock.empty { visibility: hidden; }
 .card { padding: 0; background: none; cursor: pointer; transition: transform .2s cubic-bezier(.3, .8, .4, 1); will-change: transform; }

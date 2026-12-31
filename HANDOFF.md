@@ -38,6 +38,15 @@ Decisions that hold everything together:
 - **Computer players** think in a worker made from the text of `logic.js`, so nothing stalls and files still open from a folder.
 - **Boards for two:** Chinese Chess, Shogi and Go share their page (`shared/duel.js`) and all but Go the look-ahead
   (`shared/thinker.js`). A new board game only needs its rules and its pieces.
+- **Card games** sit at the family's kitchen table: `shared/cardtable.js` is the table for four, `shared/deck.js` draws Hungarian,
+  French and tarokk cards, `shared/family.js` the four characters with their moods and what they say. They think with
+  `shared/cardmind.js`: it imagines the hidden cards many times over, never looks at the real ones, and plays each deal to the end.
+  A new card game needs its rules and a quick way to play a card. The family also plays Dominoes.
+- **Spider and Free Cells** share `shared/patience.js`. Their `DEALS` are deals that were solved beforehand, and the hint
+  comes from a solver, too.
+- **The name of the game** stands in its header by itself: `shell.js` takes it from the `<title>` of the page.
+- **Little Garden** grows with every finished level of any game. `shell.js` counts them under `rainy-day-games-seeds`; Water Sort
+  and 2048, which don't use the shell, count for themselves.
 - **Relatives share code:** Glass Tower uses the rules of Wishing Well, Grumpy Cloud the honeycomb of Cloudburst.
 - **When levels are made anew**, the option `renewed` of `shell.js` drops the scores of the old ones once.
 - **Numbers that were searched for**, like `PICKS`, are the random starts that gave good levels. After a change of the
@@ -86,4 +95,5 @@ Nothing here is promised; the owner decides.
   it, a fee per app, and a note about pictures and texts made with AI.
 - **Optional:** feedback and votes from players, an About page, a puzzle of the day, special levels made by hand.
 - **Only a real phone can tell** how fast the 3D games run on older devices, and whether the strength of the hit in golf, the
-  speed of Cloud Breaker, the time in Gone Fishing, the pace of Cloudburst and Rainbow Tunnel, and the wasps in Honey Paws feel right.
+  speed of Cloud Breaker, the time in Gone Fishing, the pace of Cloudburst and Rainbow Tunnel, the wasps in Honey Paws,
+  and tilting the phone in Marble Maze 3D feel right.

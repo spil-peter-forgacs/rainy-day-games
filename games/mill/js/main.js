@@ -223,7 +223,7 @@
   $('undo').addEventListener('click', undo);
   $('restart').addEventListener('click', () => { if (!game.moves.length) return; Sound.drop(); begin(fresh(game.level, { ...game, before: null })); });
   $('hint').addEventListener('click', hint);
-  function layout() { const r = $('stage').getBoundingClientRect(); const wide = r.width > r.height * 1.2; $('stage').classList.toggle('wide', wide); $('stage').style.setProperty('--size', `${Math.floor(Math.min(r.width - (wide ? 232 : 0), r.height - (wide ? 0 : 124), 640))}px`); }
+  function layout() { const r = $('stage').getBoundingClientRect(); const wide = r.width > r.height * 1.2; $('stage').classList.toggle('wide', wide); $('stage').style.setProperty('--size', `${Math.floor(Math.min(r.width - (wide ? 118 : 0), r.height - (wide ? 0 : 124), 640))}px`); }
   const { saved } = shell;
   shell.applySettings();
   begin(saved && saved.moves ? saved : fresh(saved ? saved.level : 1));
