@@ -64,9 +64,9 @@ window.GAMES = [
   { id: 'garden-golf', group: 'balls', name: 'Garden Golf', about: 'Into the cup with as few hits as you can', like: 'mini golf minigolf putt ball hole' },
   { id: 'garden-golf-3d', group: 'balls', name: 'Garden Golf 3D', about: 'Over hills and through mills, seen from behind the ball', like: 'mini golf minigolf putt ball hole three dimensions windmill' },
   { id: 'gone-fishing-3d', group: 'balls', name: 'Gone Fishing 3D', about: 'Cast from the jetty and reel in what bites', like: 'fish angling lake rod sea collect three dimensions' },
-  { id: 'caterpillar-cube', group: 'puzzle', name: 'Caterpillar Cube', about: 'Turn the layers until every caterpillar is whole', like: 'twisty cube magic three dimensions rotate layers' },
+  { id: 'caterpillar-cube', group: 'puzzle', name: 'Caterpillar Cube', about: 'Turn the layers until every caterpillar is whole', like: 'twisty cube magic 3d three dimensions rotate layers' },
   { id: 'backgammon', group: 'cards', name: 'Backgammon', about: 'Bring all your stones home first', like: 'tavli dice tables race board two players', names: true },
-  { id: 'wishing-well', group: 'balls', name: 'Wishing Well', about: 'Look down and fill the layers', like: 'falling blocks three dimensions pit layers', names: true },
-  { id: 'word-wreath', group: 'cards', name: 'Word Wreath', about: 'Make words from the letters in the wreath', like: 'letters crossword spelling vocabulary anagram' },
+  { id: 'wishing-well', group: 'balls', name: 'Wishing Well', about: 'Look down and fill the layers', like: 'falling blocks 3d three dimensions pit layers', names: true },
+  { id: 'word-wreath', group: 'logic', name: 'Word Wreath', about: 'Make words from the letters in the wreath', like: 'letters crossword spelling vocabulary anagram' },
   { id: 'caterpillar-twist-3d', group: 'puzzle', name: 'Caterpillar Twist 3D', about: 'Slide rows round the box until it is whole', like: 'cube loop slide tiles three dimensions' },
 ];
