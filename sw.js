@@ -223,6 +223,15 @@ const FILES = [
   'games/puddle-blocks-deluxe/js/main.js',
   'games/puddle-blocks-deluxe/icons/icon.svg',
   'games/puddle-blocks-deluxe/icons/picture.webp',
+
+  'games/sunny-spots/index.html',
+  'games/sunny-spots/css/style.css',
+  'games/sunny-spots/js/levels.js',
+  'games/sunny-spots/js/logic.js',
+  'games/sunny-spots/js/render.js',
+  'games/sunny-spots/js/main.js',
+  'games/sunny-spots/icons/icon.svg',
+  'games/sunny-spots/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
