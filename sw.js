@@ -559,6 +559,13 @@ const FILES = [
   'games/shogi/js/main.js',
   'games/shogi/icons/icon.svg',
   'games/shogi/icons/picture.webp',
+
+  'games/go/index.html',
+  'games/go/css/style.css',
+  'games/go/js/logic.js',
+  'games/go/js/main.js',
+  'games/go/icons/icon.svg',
+  'games/go/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

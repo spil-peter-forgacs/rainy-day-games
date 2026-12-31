@@ -116,7 +116,8 @@
       if (end) finish(); else if (L.danger(now()) >= 0) Sound.merge(6);
     }
     function tell(text = '') {
-      if (text) { shell.say(text); return; }
+      const more = o.say && !end ? o.say(now(), mine() && !two()) : '';
+      if (text || more) { shell.say(text || more); return; }
       if (end) {
         if (!end.winner) shell.say(`A draw: ${end.why}`);
         else shell.say(`${two() ? `${nameOf(end.winner)} wins` : end.winner === game.you ? 'You win' : `The ${rival().name.toLowerCase()} wins`}${end.why ? `, ${end.why}` : ''}`);
@@ -161,7 +162,7 @@
         hinted = result.move;
         picked = -1;
         show();
-        tell('Press Hint again to play this');
+        tell(L.to(hinted) < N ? 'Press Hint again to play this' : 'Better pass now. Press Hint again to do it');
         shell.announce(`Hint: ${L.tell(now(), hinted)}. Press Hint again to play it.`);
       });
     }
@@ -207,7 +208,7 @@
       $('undo').disabled = !game.moves.length && !game.before;
       $('restart').disabled = !game.moves.length;
       $('hint').disabled = !mine();
-      const low = flipped() ? -1 : 1;
+      const low = !two() && game.you < 0 ? -1 : 1;
       row($('far'), -low);
       row($('near'), low);
       shell.setMoves(Math.ceil(game.moves.length / 2));
@@ -325,6 +326,6 @@
     relayout();
     new ResizeObserver(relayout).observe($('stage'));
     root.addEventListener('resize', relayout);
-    return { play: (m) => { if (mine() && !asking) move(m); }, state: now, mine };
+    return { finished: () => !!end, play: (m) => { if (mine() && !asking) move(m); }, state: now, mine };
   };
 })(window);

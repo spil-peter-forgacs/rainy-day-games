@@ -36,6 +36,12 @@ Decisions that hold everything together:
 - **`shared/shell.js`** does saving, top scores, level list, settings and the result. Its first lines explain the options.
 - **Saved games** are in `localStorage` under `<id>-v1`. When the format changes, read the old one too, or count up the version.
 - **Computer players** think in a worker made from the text of `logic.js`, so nothing stalls and files still open from a folder.
+- **Boards for two:** Chinese Chess, Shogi and Go share their page (`shared/duel.js`) and all but Go the look-ahead
+  (`shared/thinker.js`). A new board game only needs its rules and its pieces.
+- **Relatives share code:** Glass Tower uses the rules of Wishing Well, Grumpy Cloud the honeycomb of Cloudburst.
+- **When levels are made anew**, the option `renewed` of `shell.js` drops the scores of the old ones once.
+- **Numbers that were searched for**, like `PICKS`, are the random starts that gave good levels. After a change of the
+  generator they have to be searched again: try starts, keep those that the robot in `logic.js` can solve.
 - **Backgammon** learned by itself: `tools/backgammon.js` plays against itself and writes `js/brain.js`.
 - **3D games** use `shared/solid.js`, a small WebGL 2 engine: shapes from coloured triangles, one sun with shadows, water.
   Where WebGL 2 is missing they say so and name the flat game to play instead.
@@ -50,7 +56,8 @@ Decisions that hold everything together:
 3. Run `python3 tools/check.py`: it opens every game in a browser without a network and reports errors.
    `python3 tools/check.py <id> <id>` checks only some of them and saves screenshots.
 4. Look at it, upright, lying, dark, and 320 pixels wide. Then try it on a real phone.
-5. Merge to `main` and push. That updates the website and releases a new Android app.
+5. After adding or renaming a game run `python3 tools/readme.py`, with `pictures` for new pictures in the README.
+6. Merge to `main` and push. That updates the website and releases a new Android app.
 
 For a new game follow the steps in the README, and take a similar game as a pattern: Rain Pipes for a puzzle,
 Checkers for a rival, Cloud Breaker for quick hands, Garden Golf 3D for 3D.
@@ -75,6 +82,8 @@ Nothing here is promised; the owner decides.
   language, best tried with one game and one language.
 - **Licence.** There is none yet, so by default nobody else may use the code.
 - **Google Play.** Account, app id, name check and a closed test, see RELEASING.md.
+- **Other shops.** itch.io and the Microsoft Store take the website nearly as it is; Steam needs a Windows program round
+  it, a fee per app, and a note about pictures and texts made with AI.
 - **Optional:** feedback and votes from players, an About page, a puzzle of the day, special levels made by hand.
 - **Only a real phone can tell** how fast the 3D games run on older devices, and whether the strength of the hit in golf, the
-  speed of Cloud Breaker and the time in Gone Fishing feel right.
+  speed of Cloud Breaker, the time in Gone Fishing, the pace of Cloudburst and Rainbow Tunnel, and the wasps in Honey Paws feel right.

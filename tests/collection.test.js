@@ -48,3 +48,9 @@ test('sw.js caches every file the games need, and nothing that is gone', () => {
     }
   }
 });
+
+test('README.md lists every game', () => {
+  const text = read('README.md');
+  assert.ok(text.includes(`**${ids.length} games**`), 'run tools/readme.py');
+  for (const { id, name, about } of sandbox.GAMES) assert.ok(text.includes(`[${name}](https://spil-peter-forgacs.github.io/rainy-day-games/games/${id}/) | ${about} |`), `${id}: run tools/readme.py`);
+});
