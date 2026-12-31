@@ -10,6 +10,9 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'cloudburst': (2, 0, .3, 'BURST'),
+    'grumpy-cloud': (9, 1, .1, ''),
+    'rainbow-tunnel': (2, 0, .3, 'TUNNEL'),
     'caterpillar-twist-3d': (19, 0, 1.5, ''),
     'word-wreath': (8, 0, 1, 'WREATH'),
     'glass-tower': (2, 0, .5, 'TOWER'),
@@ -143,8 +146,11 @@ def play(page, extra):
         page.keyboard.press(' ')
         page.wait_for_timeout(14000)
     elif extra in ('HEDGES', 'PEEK', 'DARTS', 'SNAKE', 'CHECKERS', 'BACKGAMMON', 'TOWER', 'WELL', 'WREATH'):
+    elif extra in ('BURST', 'TUNNEL', 'HEDGES', 'PEEK', 'DARTS', 'SNAKE', 'CHECKERS', 'BACKGAMMON', 'WELL', 'WREATH'):
         # Resumes a game in the middle; one tap ends the break.
         store, script = {
+            'BURST': ('cloudburst', '''() => { const s = Logic.newGame(1, 11); for (let i = 0; i < 900; i++) { if (i % 20 === 0 && !s.balls.length) { const r = Logic.robot(s); if (r.swap) Logic.swap(s); Logic.shoot(s, r.angle); } Logic.tick(s, .1, []); } return JSON.stringify({ current: { level: 2, state: { ...s, balls: [] } } }); }'''),
+            'TUNNEL': ('rainbow-tunnel', '''() => { const s = Logic.newGame(1, 4); for (let i = 0; i < 330; i++) { if (i % 24 === 0 && !s.ball) { const r = Logic.robot(s); if (r.swap) Logic.swap(s); Logic.shoot(s, r.d); } Logic.tick(s, .1, []); } return JSON.stringify({ current: { level: 2, state: { ...s, ball: null } } }); }'''),
             'HEDGES': ('four-hedges', '''() => { const s = Logic.newGame(0, 5); while (s.score < 27 || !s.star || Math.hypot(s.balls[0]?.x || 0, s.balls[0]?.y || 0) > .8) { for (const b of s.balls) { const a = Logic.ahead(s, b); if (a.time < .15) Logic.raise(s, a.side); } Logic.step(s, []); }
               s.walls[Logic.ahead(s, s.balls[0]).side] = Logic.UP + Logic.REST - .1; return JSON.stringify({ current: { level: 1, state: s } }); }'''),
             'BACKGAMMON': ('backgammon', '''() => { const net = Logic.unpack(Brain); const turns = [[]]; while (turns.length < 22) { const s = Logic.replay(77, turns); if (s.steps.length) for (const x of Logic.think(s.sides[s.who], s.sides[-s.who], s.left, { net }).steps) turns[turns.length - 1].push([x.from, x.die]); turns.push([]); } return JSON.stringify({ current: { level: 6, seed: 77, turns, hints: 0 } }); }'''),

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rainbow Tunnel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A 3D bubble shooter for phones: a wall of coloured balls comes towards you through a tunnel, and you shoot it apart.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage" role="img" aria-label="Tunnel"><canvas id="canvas" aria-hidden="true"></canvas></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg>Pause</button>
+        <button type="button" id="swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14M14 5l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg>Swap</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><circle cx="66" cy="36" r="34" fill="#f58a9b"/><circle cx="66" cy="36" r="29" fill="#ffb483"/><circle cx="66" cy="36" r="24" fill="#ffe08a"/><circle cx="66" cy="36" r="19" fill="#a5dda0"/><circle cx="66" cy="36" r="14" fill="#92cdf2"/><circle cx="58" cy="32" r="6" fill="#ffd034"/><path d="M54.4 30.8A3.9 3.9 0 0 1 57.4 28.3" fill="none" stroke="#fff" stroke-width="1.2000000000000002" stroke-opacity=".6"/><circle cx="70" cy="29" r="6" fill="#2b5ce0"/><path d="M66.4 27.8A3.9 3.9 0 0 1 69.4 25.3" fill="none" stroke="#fff" stroke-width="1.2000000000000002" stroke-opacity=".6"/><circle cx="76" cy="38" r="7" fill="#ffd034"/><path d="M71.8 36.6A4.5 4.5 0 0 1 75.3 33.7" fill="none" stroke="#fff" stroke-width="1.4000000000000001" stroke-opacity=".6"/><circle cx="63" cy="42" r="7" fill="#e23b3f"/><path d="M58.8 40.6A4.5 4.5 0 0 1 62.3 37.7" fill="none" stroke="#fff" stroke-width="1.4000000000000001" stroke-opacity=".6"/><circle cx="66" cy="64" r="11" fill="#ffd034"/><path d="M59.4 61.8A7.2 7.2 0 0 1 64.9 57.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-opacity=".6"/><circle cx="104" cy="38" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="104" cy="38" r="3.5" fill="var(--accent)"/><path d="M66 52L74 42" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="1 5"/></svg><p>Tap where the ball should go, or drag to aim and let go. The ring shows where it stays.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><circle cx="40" cy="30" r="9" fill="#ffd034"/><path d="M34.6 28.2A5.9 5.9 0 0 1 39.1 24.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="56" cy="30" r="9" fill="#ffd034"/><path d="M50.6 28.2A5.9 5.9 0 0 1 55.1 24.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="48" cy="44" r="9" fill="#ffd034"/><path d="M42.6 42.2A5.9 5.9 0 0 1 47.1 38.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><path d="M74 36L88 36M82.2 32L88 36L82.2 40" fill="none" stroke="var(--accent)" stroke-width="3.5"/><path d="M0-46C7-30 37-8 37 13A37 33 0 0 1-37 13C-37-8-7-30 0-46z" transform="translate(100 28) scale(0.4)" fill="#ffc021" stroke="#fff" stroke-width="7"/><path d="M0-46C7-30 37-8 37 13A37 33 0 0 1-37 13C-37-8-7-30 0-46z" transform="translate(112 24) scale(0.4)" fill="#ffc021" stroke="#fff" stroke-width="7"/><path d="M0-46C7-30 37-8 37 13A37 33 0 0 1-37 13C-37-8-7-30 0-46z" transform="translate(106 42) scale(0.4)" fill="#ffc021" stroke="#fff" stroke-width="7"/><path d="M0-46C7-30 37-8 37 13A37 33 0 0 1-37 13C-37-8-7-30 0-46z" transform="translate(118 40) scale(0.4)" fill="#ffc021" stroke="#fff" stroke-width="7"/></svg><p>Three or more of a colour that touch burst, also when they lie behind each other.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><circle cx="26" cy="36" r="5" fill="#e23b3f"/><path d="M23 35A3.2 3.2 0 0 1 25.5 32.9" fill="none" stroke="#fff" stroke-width="1" stroke-opacity=".6"/><circle cx="48" cy="36" r="8" fill="#e23b3f"/><path d="M43.2 34.4A5.2 5.2 0 0 1 47.2 31" fill="none" stroke="#fff" stroke-width="1.6" stroke-opacity=".6"/><circle cx="80" cy="36" r="13" fill="#e23b3f"/><path d="M72.2 33.4A8.5 8.5 0 0 1 78.7 27.9" fill="none" stroke="#fff" stroke-width="2.6" stroke-opacity=".6"/><path d="M104 10V62" fill="none" stroke="#e8336d" stroke-width="4"/><path d="M20 62H92M84 57l8 5-8 5" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg><p>The wall comes closer all the time. No ball may reach the red frame.</p></li>
+      </ol>
+      <p class="note">Balls that hang on nothing fall, and the wall goes back a little. Hit a sun, and everything round it goes too. Tap your ball to swap it.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+      <label><span>Symbols on colours<small>Tells colours apart by shape</small></span><input type="checkbox" role="switch" id="set-symbols"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/solid.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

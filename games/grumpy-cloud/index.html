@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Grumpy Cloud</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A mobile-friendly bubble shooter with a goal that moves: burst a way through the balls and hit the grumpy cloud above them.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage" role="img" aria-label="Sky"><canvas id="canvas" aria-hidden="true"></canvas></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg>Undo</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><g transform="translate(66 13)"><circle cx="-13" cy="2" r="8.8" fill="#33454f"/><circle cx="-6" cy="-4" r="10.8" fill="#33454f"/><circle cx="4" cy="-5" r="10.8" fill="#33454f"/><circle cx="13" cy="1" r="9.8" fill="#33454f"/><circle cx="0" cy="4" r="9.8" fill="#33454f"/><circle cx="-13" cy="2" r="7" fill="#7f90a2"/><circle cx="-6" cy="-4" r="9" fill="#7f90a2"/><circle cx="4" cy="-5" r="9" fill="#7f90a2"/><circle cx="13" cy="1" r="8" fill="#7f90a2"/><circle cx="0" cy="4" r="8" fill="#7f90a2"/><circle cx="-5" cy="0" r="1.6" fill="var(--ink)"/><circle cx="5" cy="0" r="1.6" fill="var(--ink)"/><path d="M-8-5l5 2M8-5l-5 2M-3 6q3-3 6 0" fill="none" stroke="var(--ink)" stroke-width="1.8"/></g><path d="M4 29H128" fill="none" stroke="#b98a55" stroke-width="2.5"/><circle cx="20" cy="39" r="9" fill="#e23b3f"/><path d="M14.6 37.2A5.9 5.9 0 0 1 19.1 33.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="38" cy="39" r="9" fill="#2b5ce0"/><path d="M32.6 37.2A5.9 5.9 0 0 1 37.1 33.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="94" cy="39" r="9" fill="#ffd034"/><path d="M88.6 37.2A5.9 5.9 0 0 1 93.1 33.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="112" cy="39" r="9" fill="#ffd034"/><path d="M106.6 37.2A5.9 5.9 0 0 1 111.1 33.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="66" cy="62" r="9" fill="#ffd034"/><path d="M60.6 60.2A5.9 5.9 0 0 1 65.1 56.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><path d="M66 51V27" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="1 6"/></svg><p>Shoot a hole through the balls, and hit the grumpy cloud above them when it passes.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><circle cx="30" cy="14" r="9" fill="#e23b3f"/><path d="M24.6 12.2A5.9 5.9 0 0 1 29.1 8.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="48" cy="14" r="9" fill="#2b5ce0"/><path d="M42.6 12.2A5.9 5.9 0 0 1 47.1 8.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="66" cy="14" r="9" fill="#2b5ce0"/><path d="M60.6 12.2A5.9 5.9 0 0 1 65.1 8.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="84" cy="14" r="9" fill="#ffd034"/><path d="M78.6 12.2A5.9 5.9 0 0 1 83.1 8.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="102" cy="14" r="9" fill="#2fd0bd"/><path d="M96.6 12.2A5.9 5.9 0 0 1 101.1 8.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="66" cy="60" r="9" fill="#2b5ce0"/><path d="M60.6 58.2A5.9 5.9 0 0 1 65.1 54.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><path d="M66 48L58 28" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="1 6"/></svg><p>Three or more of a colour burst. What hangs on nothing falls.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><circle cx="21" cy="40" r="9" fill="#e23b3f"/><path d="M15.6 38.2A5.9 5.9 0 0 1 20.1 34.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="39" cy="40" r="9" fill="#2b5ce0"/><path d="M33.6 38.2A5.9 5.9 0 0 1 38.1 34.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="57" cy="40" r="9" fill="#2fd0bd"/><path d="M51.6 38.2A5.9 5.9 0 0 1 56.1 34.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="75" cy="40" r="9" fill="#ffd034"/><path d="M69.6 38.2A5.9 5.9 0 0 1 74.1 34.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="93" cy="40" r="9" fill="#2fd0bd"/><path d="M87.6 38.2A5.9 5.9 0 0 1 92.1 34.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><circle cx="111" cy="40" r="9" fill="#e23b3f"/><path d="M105.6 38.2A5.9 5.9 0 0 1 110.1 34.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-opacity=".6"/><path d="M66 4v18M59 15l7 8 7-8" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="48" cy="60" r="4" fill="var(--ink)"/><path d="M44 60a4 4 0 1 0 8 0a4 4 0 1 0-8 0" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="60" cy="60" r="4" fill="none"/><path d="M56 60a4 4 0 1 0 8 0a4 4 0 1 0-8 0" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="72" cy="60" r="4" fill="none"/><path d="M68 60a4 4 0 1 0 8 0a4 4 0 1 0-8 0" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="84" cy="60" r="4" fill="none"/><path d="M80 60a4 4 0 1 0 8 0a4 4 0 1 0-8 0" fill="none" stroke="var(--ink)" stroke-width="1.6"/></svg><p>The dots beside your ball are the empty shots you have left. When they are gone, a new row comes.</p></li>
+      </ol>
+      <p class="note">The drops under the cloud show how many more hits it needs. Tap your ball to swap it with the next one.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+      <label><span>Symbols on colours<small>Tells colours apart by shape</small></span><input type="checkbox" role="switch" id="set-symbols"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="../../shared/scenery.js"></script>
+  <script src="../cloudburst/js/comb.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="../cloudburst/js/paint.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

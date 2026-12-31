@@ -70,4 +70,7 @@ window.GAMES = [
   { id: 'glass-tower', group: 'balls', name: 'Glass Tower', about: 'Fill layers, turn the tower', like: 'falling blocks 3d three dimensions side rotate layers', names: true },
   { id: 'word-wreath', group: 'logic', name: 'Word Wreath', about: 'Make words from the letters in the wreath', like: 'letters crossword spelling vocabulary anagram' },
   { id: 'caterpillar-twist-3d', group: 'puzzle', name: 'Caterpillar Twist 3D', about: 'Slide rows round the box until it is whole', like: 'cube loop slide tiles three dimensions' },
+  { id: 'cloudburst', group: 'balls', name: 'Cloudburst', about: 'Balls that keep coming down', like: 'bubble shooter endless shoot colours', names: true },
+  { id: 'grumpy-cloud', group: 'balls', name: 'Grumpy Cloud', about: 'Shoot a hole and cheer it up', like: 'bubble shooter moving target boss shoot colours' },
+  { id: 'rainbow-tunnel', group: 'balls', name: 'Rainbow Tunnel', about: 'Balls that come towards you', like: 'bubble shooter 3d three dimensions endless shoot colours', names: true },
 ];

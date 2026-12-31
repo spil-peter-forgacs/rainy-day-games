@@ -504,6 +504,30 @@ const FILES = [
   'games/caterpillar-twist-3d/js/main.js',
   'games/caterpillar-twist-3d/icons/icon.svg',
   'games/caterpillar-twist-3d/icons/picture.webp',
+
+  'games/cloudburst/index.html',
+  'games/cloudburst/css/style.css',
+  'games/cloudburst/js/comb.js',
+  'games/cloudburst/js/logic.js',
+  'games/cloudburst/js/paint.js',
+  'games/cloudburst/js/main.js',
+  'games/cloudburst/icons/icon.svg',
+  'games/cloudburst/icons/picture.webp',
+
+  'games/grumpy-cloud/index.html',
+  'games/grumpy-cloud/css/style.css',
+  'games/grumpy-cloud/js/logic.js',
+  'games/grumpy-cloud/js/main.js',
+  'games/grumpy-cloud/icons/icon.svg',
+  'games/grumpy-cloud/icons/picture.webp',
+
+  'games/rainbow-tunnel/index.html',
+  'games/rainbow-tunnel/css/style.css',
+  'games/rainbow-tunnel/js/logic.js',
+  'games/rainbow-tunnel/js/render.js',
+  'games/rainbow-tunnel/js/main.js',
+  'games/rainbow-tunnel/icons/icon.svg',
+  'games/rainbow-tunnel/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
