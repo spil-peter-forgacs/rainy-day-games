@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'honey-paws': (23, 0, .8, '() => { const e = (t, x, y) => document.getElementById("stage").dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, pointerId: 1, isPrimary: true, bubbles: true })); HTMLElement.prototype.setPointerCapture = () => {}; document.getElementById("counts").style.display = "none"; e("pointerdown", 200, 200); e("pointermove", 200, 170); }'),
     'cloudburst': (2, 0, .3, 'BURST'),
     'grumpy-cloud': (9, 1, .1, ''),
     'rainbow-tunnel': (2, 0, .3, 'TUNNEL'),

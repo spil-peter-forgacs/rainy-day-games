@@ -74,4 +74,5 @@ window.GAMES = [
   { id: 'grumpy-cloud', group: 'balls', name: 'Grumpy Cloud', about: 'Shoot a hole and cheer it up', like: 'bubble shooter moving target boss shoot colours' },
   { id: 'rainbow-tunnel', group: 'balls', name: 'Rainbow Tunnel', about: 'Balls that come towards you', like: 'bubble shooter 3d three dimensions endless shoot colours', names: true },
   { id: 'whistle-stop', group: 'balls', name: 'Whistle Stop', about: 'Stop, load, go, and never crash', like: 'trains stations passengers goods wagons crossing traffic' },
+  { id: 'honey-paws', group: 'balls', name: 'Honey Paws', about: 'Sneak past wasps to flowers and honey', like: 'stealth sneak bees bear collect hide avoid' },
 ];

@@ -535,6 +535,14 @@ const FILES = [
   'games/whistle-stop/js/main.js',
   'games/whistle-stop/icons/icon.svg',
   'games/whistle-stop/icons/picture.webp',
+
+  'games/honey-paws/index.html',
+  'games/honey-paws/css/style.css',
+  'games/honey-paws/js/logic.js',
+  'games/honey-paws/js/render.js',
+  'games/honey-paws/js/main.js',
+  'games/honey-paws/icons/icon.svg',
+  'games/honey-paws/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
