@@ -285,6 +285,14 @@ const FILES = [
   'games/picture-logic/js/main.js',
   'games/picture-logic/icons/icon.svg',
   'games/picture-logic/icons/picture.webp',
+
+  'games/solitaire/index.html',
+  'games/solitaire/css/style.css',
+  'games/solitaire/js/deals.js',
+  'games/solitaire/js/logic.js',
+  'games/solitaire/js/main.js',
+  'games/solitaire/icons/icon.svg',
+  'games/solitaire/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

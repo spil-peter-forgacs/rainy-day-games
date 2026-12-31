@@ -104,20 +104,22 @@
     refresh();
   }
 
+  const named = () => (level.thing === 'scissors' ? 'These are scissors' : `It is ${'aeiou'.includes(level.thing[0]) ? 'an' : 'a'} ${level.thing}`);
+
   function win() {
     won = true;
     shell.stopClock();
     shell.save({ level: level.number + 1 });
     refresh();
     shell.say('');
-    shell.announce(`The picture is ready: a ${level.thing}.`);
+    shell.announce(`The picture is ready. ${named()}.`);
     Sound.win();
     shell.buzz([20, 40, 60]);
     const mine = level;
     if (reduced.matches) reveal = 1;
     wake();
     setTimeout(() => {
-      if (level === mine && won) shell.finish(0, { note: hints ? `${hints} ${hints === 1 ? 'hint' : 'hints'}` : '', say: `It is ${'aeiou'.includes(level.thing[0]) ? 'an' : 'a'} ${level.thing}${hints ? '!' : ', and all by yourself!'}` });
+      if (level === mine && won) shell.finish(0, { note: hints ? `${hints} ${hints === 1 ? 'hint' : 'hints'}` : '', say: `${named()}${hints ? '!' : ', and all by yourself!'}` });
     }, 2500);
   }
 

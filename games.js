@@ -43,4 +43,5 @@ window.GAMES = [
   { id: 'peekaboo', group: 'balls', name: 'Peekaboo', about: 'Tap the animals before they hide again', like: 'whack mole tap reaction pop up', names: true },
   { id: 'darts', group: 'balls', name: 'Darts', about: 'Down to zero before the others, or for two', like: 'dartboard 301 501 throw two players', names: true },
   { id: 'picture-logic', group: 'logic', name: 'Picture Logic', about: 'Numbers tell which cells to fill, a drawing appears', like: 'nonogram picross griddlers hanjie' },
+  { id: 'solitaire', group: 'cards', name: 'Solitaire', about: 'The classic with seven piles, every deal can be won', like: 'klondike patience cards' },
 ];
