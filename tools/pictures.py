@@ -145,8 +145,7 @@ def play(page, extra):
           if (state.t > 9 && level.clouds.some((c) => Math.abs((c.at - state.t) * c.v) < 3)) window.requestAnimationFrame = () => 0; }; }''')
         page.keyboard.press(' ')
         page.wait_for_timeout(14000)
-    elif extra in ('HEDGES', 'PEEK', 'DARTS', 'SNAKE', 'CHECKERS', 'BACKGAMMON', 'TOWER', 'WELL', 'WREATH'):
-    elif extra in ('BURST', 'TUNNEL', 'HEDGES', 'PEEK', 'DARTS', 'SNAKE', 'CHECKERS', 'BACKGAMMON', 'WELL', 'WREATH'):
+    elif extra in ('BURST', 'TUNNEL', 'HEDGES', 'PEEK', 'DARTS', 'SNAKE', 'CHECKERS', 'BACKGAMMON', 'TOWER', 'WELL', 'WREATH'):
         # Resumes a game in the middle; one tap ends the break.
         store, script = {
             'BURST': ('cloudburst', '''() => { const s = Logic.newGame(1, 11); for (let i = 0; i < 900; i++) { if (i % 20 === 0 && !s.balls.length) { const r = Logic.robot(s); if (r.swap) Logic.swap(s); Logic.shoot(s, r.angle); } Logic.tick(s, .1, []); } return JSON.stringify({ current: { level: 2, state: { ...s, balls: [] } } }); }'''),
