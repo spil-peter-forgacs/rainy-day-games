@@ -78,4 +78,5 @@ window.GAMES = [
   { id: 'chinese-chess', group: 'cards', name: 'Chinese Chess', about: 'Generals, cannons and a river', like: 'xiangqi board two players cannon elephant', names: true },
   { id: 'shogi', group: 'cards', name: 'Shogi', about: 'Taken pieces come back for you', like: 'japanese chess board two players drop promote', names: true },
   { id: 'go', group: 'cards', name: 'Go', about: 'Fence off more than the other one', like: 'baduk weiqi igo stones two players territory', names: true },
+  { id: 'snapszer', group: 'cards', name: 'Snapszer', about: 'Call a card and find your secret partner', like: 'Snapszer with a called partner, Sixty-six', names: true },
 ];

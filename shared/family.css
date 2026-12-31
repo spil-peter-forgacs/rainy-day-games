@@ -1,0 +1,52 @@
+/* The family: faces and little movements. */
+.person { display: block; width: 100%; height: 100%; overflow: visible; stroke: none; }
+.person g { transform-box: view-box; }
+.person .shut, .person .glad, .person .smile, .person .frown, .person .oh, .person .zzz, .person .ladle { display: none; }
+.person .head { transform-origin: 0px -56px; animation: sway 4.200s ease-in-out infinite; }
+.person.eagle .head { animation-duration: 7s; }
+.person.mouse .head { animation-duration: 1.900s; }
+@keyframes sway { 0%, 100% { transform: rotate(-1.500deg); } 50% { transform: rotate(1.500deg) translateY(1px); } }
+.person .open { transform-origin: 0px -90px; animation: blink 4.700s infinite; }
+.person.rabbit .open { transform-origin: 0px -88px; animation-duration: 3.900s; }
+.person.eagle .open { transform-origin: 0px -100px; animation-duration: 7.300s; }
+.person.mouse .open { transform-origin: 0px -69px; animation-duration: 3.100s; }
+.person.hedgehog .open { transform-origin: 0px -76px; }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.500% { transform: scaleY(.08); } }
+.person .pupils { transition: transform .25s; transform: translate(var(--lx, 0px), var(--ly, 2px)); }
+.person .brows { transition: transform .2s; }
+.person .zzz text { fill: var(--ink); stroke: none; font: 800 18px 'Bricolage Grotesque', sans-serif; opacity: 0; animation: zzz 3s infinite; }
+.person .zzz text:nth-child(2) { font-size: 23px; animation-delay: .5s; }
+.person .zzz text:nth-child(3) { font-size: 29px; animation-delay: 1s; }
+@keyframes zzz { 0% { opacity: 0; transform: translate(-5px, 8px); } 25%, 60% { opacity: .9; } 100% { opacity: 0; transform: translate(7px, -12px); } }
+
+[data-mood=happy] .open, [data-mood=happy] .calm, [data-mood=sleep] .open, [data-mood=sad] .calm, [data-mood=angry] .calm, [data-mood=wow] .calm { display: none; }
+[data-mood=happy] .glad, [data-mood=happy] .smile, [data-mood=sleep] .shut, [data-mood=sleep] .zzz, [data-mood=sad] .frown, [data-mood=angry] .frown, [data-mood=wow] .oh { display: inline; }
+[data-mood=happy] .teeth, [data-mood=sad] .teeth, [data-mood=angry] .teeth, [data-mood=wow] .teeth { display: none; }
+[data-mood=wow] .brows, [data-mood=think] .brows { transform: translateY(-4px); }
+[data-mood=sad] .brows { transform: translateY(-2px); }
+.person[data-mood=happy] .head { animation: nod .42s ease-in-out infinite; }
+@keyframes nod { 50% { transform: translateY(-6px) rotate(3deg); } }
+.person.eagle[data-mood=happy] .head { animation-duration: .9s; }
+.person[data-mood=sad] .head { animation: none; transform: translateY(5px) rotate(-5deg); }
+.person[data-mood=angry] .head { animation: shake .18s linear 5; }
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.person[data-mood=think] .head { animation: none; transform: rotate(6deg); transition: transform .25s; }
+.person[data-mood=sleep] .head { animation: snore 3.400s ease-in-out infinite; }
+@keyframes snore { 0%, 100% { transform: translateY(7px) rotate(9deg); } 50% { transform: translateY(3px) rotate(6deg); } }
+.person.mouse[data-mood=happy] { animation: jump .38s ease-in-out infinite; }
+@keyframes jump { 50% { transform: translateY(-13%); } }
+.person.rabbit .flop { transform-origin: 14px -106px; animation: flop 3s ease-in-out infinite; }
+@keyframes flop { 50% { transform: rotate(5deg); } }
+.person[data-mood=cook] .ladle { display: inline; transform-origin: 35px -24px; animation: stir 1.300s ease-in-out infinite; }
+.person[data-mood=cook] .paws { display: none; }
+@keyframes stir { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(16deg); } }
+.person.mouse .tail { transform-origin: 30px -6px; animation: stir 1.100s ease-in-out infinite; }
+
+.stove, .chair, .window, .paper { display: block; width: 100%; height: 100%; overflow: visible; stroke: none; }
+.stove .steam path { opacity: 0; animation: steam 2.600s infinite; }
+.stove .steam path:last-child { animation-delay: 1.300s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: .8; } 100% { opacity: 0; transform: translateY(-14px); } }
+.stove .lid { animation: lid .5s infinite; }
+@keyframes lid { 50% { transform: translateY(-1.500px); } }
+.window .rain { animation: rain .9s linear infinite; }
+@keyframes rain { to { transform: translateY(92px); } }

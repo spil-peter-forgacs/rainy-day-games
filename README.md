@@ -35,7 +35,7 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
-**70 games** in 4 groups.
+**71 games** in 4 groups.
 
 ### Easy going
 
@@ -126,6 +126,7 @@ favourites and what you played last.
 | [Chinese Chess](https://spil-peter-forgacs.github.io/rainy-day-games/games/chinese-chess/) | Generals, cannons and a river |
 | [Shogi](https://spil-peter-forgacs.github.io/rainy-day-games/games/shogi/) | Taken pieces come back for you |
 | [Go](https://spil-peter-forgacs.github.io/rainy-day-games/games/go/) | Fence off more than the other one |
+| [Snapszer](https://spil-peter-forgacs.github.io/rainy-day-games/games/snapszer/) | Call a card and find your secret partner |
 <!-- /games -->
 
 The games in 3D need a browser with WebGL 2, which every current one has.

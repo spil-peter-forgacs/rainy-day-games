@@ -10,6 +10,8 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'snapszer': (1, 0, .9, '''() => { let k = 1; const luck = () => (k = (k * 48271) % 2147483647) / 2147483647; for (let n = 0; n < 9e4; n++) { const s = Logic.deal(3, luck); s.dealer = 1; s.caller = s.turn = 2; Logic.go(s, Logic.quick(s, luck)); for (let i = 0; i < 4; i++) Logic.go(s, -1); Logic.go(s, Logic.quick(s, luck));
+        if (s.turn === 3) Logic.go(s, Logic.quick(s, luck)); if (s.turn === 0 && s.trick.length === 2 && s.hands[0].includes(s.called) && s.hands[0].filter((c) => [0, 2, 3].includes(c % 6)).length > 4) { Table.load({ level: 1, state: s, scores: [3, 1, 2, 4], deals: 4, dealer: 1, past: [], helped: 0 }); Table.pose({ 1: 'sleep', 2: 'happy', 3: 'wow' }); Table.words(2, 'Who has it?!'); return; } } }'''),
     'go': (6, 0, .6, 'GO'),
     'honey-paws': (23, 0, .8, '() => { const e = (t, x, y) => document.getElementById("stage").dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, pointerId: 1, isPrimary: true, bubbles: true })); HTMLElement.prototype.setPointerCapture = () => {}; document.getElementById("counts").style.display = "none"; e("pointerdown", 200, 200); e("pointermove", 200, 170); }'),
     'chinese-chess': (6, 0, .6, 'XIANGQI'),
@@ -63,7 +65,7 @@ SHOTS = {
     'lettuce-watch': (9, 0, 7, 'WATCH'), 'marble-run': (20, 0, 2.6, "document.getElementById('go').click()"), 'table-tennis': (3, 0, .7, 'CLICK'),
 }
 # Games wider than the picture: how far to zoom out.
-WIDE = {'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'wizard-beads': 1.14, 'rain-chain-deluxe': 1.13, 'puddle-blocks-deluxe': 1.0, 'darts': 1.42, 'garden-cafe': 1.0, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
+WIDE = {'snapszer': 1.1, 'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'wizard-beads': 1.14, 'rain-chain-deluxe': 1.13, 'puddle-blocks-deluxe': 1.0, 'darts': 1.42, 'garden-cafe': 1.0, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
 SIZE = (480, 360)
 
 

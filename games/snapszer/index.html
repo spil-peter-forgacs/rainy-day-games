@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Snapszer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Four-player Snapszer, mobile-friendly, with a called card and a secret partner, against a family of animals at the kitchen table.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="../../shared/family.css">
+  <link rel="stylesheet" href="../../shared/cardtable.css">
+</head>
+<body>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage" aria-label="Card table"></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg>Undo</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="10" fill="#b9793f"/><g transform="translate(28 36)"><rect x="-14.1" y="-20" width="28.2" height="40" rx="3.6" fill="#fffdf8" stroke="#12323b" stroke-width="1"/><text x="0" y="-3.2" font-size="15.2" fill="#7a4a1c" font-weight="800" text-anchor="middle">9</text><g transform="translate(-7.2 2.4) scale(0.6)"><path d="M12 23Q4.5 18 5 10h14Q19.5 18 12 23z" fill="#c98b45"/><path d="M3.5 11Q4 4.5 12 4.5T20.5 11q-8.5 2.5-17 0z" fill="#5d7a35"/><path d="M12 4.5q0-2 1.5-3.5" fill="none" stroke="#5d7a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 14q0 3 1.5 5" fill="none" stroke="#f0c48a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(48 36)"><rect x="-14.1" y="-20" width="28.2" height="40" rx="3.6" fill="#fffdf8" stroke="#12323b" stroke-width="1"/><text x="0" y="-3.2" font-size="15.2" fill="#b8265a" font-weight="800" text-anchor="middle">O</text><g transform="translate(-7.2 2.4) scale(0.6)"><path d="M12 22Q1 14.5 2.5 7.5 4.5 1.5 12 6.5 19.5 1.5 21.5 7.5 23 14.5 12 22z" fill="#d6336c"/><path d="M5.5 8q.5-2.5 2.8-2.5" fill="none" stroke="#ff9dbb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(68 36)"><rect x="-14.1" y="-20" width="28.2" height="40" rx="3.6" fill="#fffdf8" stroke="#12323b" stroke-width="1"/><text x="0" y="-3.2" font-size="15.2" fill="#2e6b2a" font-weight="800" text-anchor="middle">K</text><g transform="translate(-7.2 2.4) scale(0.6)"><path d="M12 22Q1.5 17 4.5 8 8 5 12 1.5 16 5 19.5 8 22.5 17 12 22z" fill="#4c9a3f"/><path d="M12 23.5V7M12 18l-4.5-4M12 18l4.5-4M12 13L9 10M12 13l3-3" fill="none" stroke="#2e6b2a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g></g><rect x="75" y="9" width="50" height="18" rx="8" fill="#fff" stroke="#12323b" stroke-width="1"/><text x="100" y="22" font-size="6.5" fill="#12323b" font-weight="800" text-anchor="middle">Ace of leaves!</text><g transform="translate(103 46)"><rect x="-12" y="-17" width="23.9" height="34" rx="3.1" fill="#fffdf8" stroke="#d6336c" stroke-width="3"/><text x="0" y="-2.7" font-size="12.92" fill="#2e6b2a" font-weight="800" text-anchor="middle">A</text><g transform="translate(-6.1 2) scale(0.51)"><path d="M12 22Q1.5 17 4.5 8 8 5 12 1.5 16 5 19.5 8 22.5 17 12 22z" fill="#4c9a3f"/><path d="M12 23.5V7M12 18l-4.5-4M12 18l4.5-4M12 13L9 10M12 13l3-3" fill="none" stroke="#2e6b2a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg><p>Everybody gets three cards. Then the caller names a card that is not in his hand. Its suit is trump, the strongest suit of the deal.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="10" fill="#b9793f"/><g transform="translate(30 66) scale(0.52)"><g><path d="M30-6Q62-10 54-34T64-60" fill="none" stroke="#d59aa6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g><path d="M-32 0Q-34-36-15-44H15Q34-36 32 0z" fill="#e0b83c"/><path d="M-32 0Q-33-12-31-20H31Q33-12 32 0z" fill="#d9822b"/><circle cx="-10" cy="-10" r="3" fill="#fff"/><circle cx="10" cy="-10" r="3" fill="#fff"/></g><g><g><circle cx="-30" cy="-92" r="24" fill="#9aa1ad"/><circle cx="-30" cy="-91" r="16" fill="#f0b9c4"/><circle cx="30" cy="-92" r="24" fill="#9aa1ad"/><circle cx="30" cy="-91" r="16" fill="#f0b9c4"/></g><path d="M-31-68Q-32-98 0-98T31-68Q29-42 0-38-29-42-31-68z" fill="#b4bac5"/><ellipse cx="0" cy="-52" rx="16" ry="11" fill="#e4e7ec"/><path d="M-5-97q-4-12 4-14-2 5 2 7 2-7 8-6-6 4-6 13z" fill="#9aa1ad"/><g><circle cx="-12" cy="-69" r="8.5" fill="#fff"/><circle cx="12" cy="-69" r="8.5" fill="#fff"/><g><circle cx="-12" cy="-69" r="5.1" fill="#12323b"/><circle cx="-10.1" cy="-71" r="1.7" fill="#fff"/><circle cx="12" cy="-69" r="5.1" fill="#12323b"/><circle cx="13.9" cy="-71" r="1.7" fill="#fff"/></g></g><g><path d="M-18 -83q5 -4 10 0M8 -83q5 -4 10 0" fill="none" stroke="#7f8693" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g><path d="M-7 -47q7 3.5 14 0" fill="none" stroke="#12323b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g><rect x="-4" y="-47" width="8" height="6" fill="#fff" rx="1.5"/></g><circle cx="0" cy="-55" r="5" fill="#e2627a"/><circle cx="-1.5" cy="-57" r="1.4" fill="#fff"/><circle cx="-23" cy="-56" r="5" fill="#f0a6b0" opacity=".8"/><circle cx="23" cy="-56" r="5" fill="#f0a6b0" opacity=".8"/><path d="M-15-52l-20-4M-15-49l-20 4M15-52l20-4M15-49l20 4" fill="none" stroke="#8a909b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g><g><path d="M-22-44Q0-32 22-44l4 9Q0-20-26-35z" fill="#d6336c"/><path d="M8-34l14-3 6 26-12 4z" fill="#d6336c"/><path d="M-13-38l-2 9M-3-36v9M8-37l1 9M13-24l12-4M15-15l11-3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(66 66) scale(0.46)"><g><path d="M-50 0Q-56-54-24-66H24Q56-54 50 0z" fill="#5a3d2b"/><path d="M-24 0L-14-62H14L24 0z" fill="#f4f1ea"/><path d="M-32 0Q-30-40-17-62L0-30V0zM32 0Q30-40 17-62L0-30V0z" fill="#7a2d3f"/><circle cx="5" cy="-16" r="2.4" fill="#e6b84a"/><circle cx="5" cy="-6" r="2.4" fill="#e6b84a"/><path d="M-46-14q6 6 2 14M-38-18q6 8 3 18M46-14q-6 6-2 14M38-18q-6 8-3 18" fill="none" stroke="#472d1e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g><path d="M-30-56l8-8-14-6 8-10-12-10 12-6Q-28-134 4-134 36-132 34-96l10 8-12 8 6 10-12 4 6 10-14-2-8 8-8-7-10 7-8-9z" fill="#fbf8f1"/><path d="M-8-132q4-16 18-14-6 5-4 10 8-6 14-2-8 3-10 10z" fill="#fbf8f1"/><path d="M-26-66q4 6 10 6M26-66q-4 6-10 6M-6-60q6 5 12 0" fill="none" stroke="#d8d2c4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g><circle cx="-13" cy="-100" r="7" fill="#ffd867"/><circle cx="13" cy="-100" r="7" fill="#ffd867"/><g><circle cx="-13" cy="-100" r="4.2" fill="#12323b"/><circle cx="-11.5" cy="-101.7" r="1.4" fill="#fff"/><circle cx="13" cy="-100" r="4.2" fill="#12323b"/><circle cx="14.5" cy="-101.7" r="1.4" fill="#fff"/></g></g><g><path d="M-23 -110q9 -4 18 0M5 -110q9 -4 18 0" fill="none" stroke="#8a7f6a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g><path d="M-13-90Q0-101 13-90 16-76 4-70 2-60-3-64-14-74-13-90z" fill="#f0a520"/><path d="M-13-82Q0-76 13-83q0 8-9 12-2 9-7 6-9-7-10-17z" fill="#d98a12"/><circle cx="-5" cy="-88" r="1.6" fill="#8a5a10"/><circle cx="5" cy="-88" r="1.6" fill="#8a5a10"/></g></g><g><path d="M0-58l-16-9v18zM0-58l16-9v18z" fill="#2f6f8c"/><circle cx="0" cy="-58" r="5" fill="#245a73"/></g></g><g transform="translate(102 66) scale(0.5)"><g><path d="M-58 0L-62 -14L-49.7 -23.9L-60.4 -37.1L-47.2 -43.5L-55.9 -59.1L-42.4 -61.7L-48.5 -78.8L-35.4 -77.5L-38.7 -95.3L-26.7 -90.1L-26.9 -107.7L-16.6 -98.9L-13.8 -115.4L-5.7 -103.4L-0 -118L5.5 -103.5L13.8 -115.4L16.4 -99L26.9 -107.7L26.5 -90.3L38.7 -95.3L35.3 -77.8L48.5 -78.8L42.3 -62.1L55.9 -59.1L47.2 -43.9L60.4 -37.1L49.7 -24.3L62 -14L49.7 -4.1L56 0z" fill="#7d6a5c"/><path d="M-48 0L-51 -14L-41.6 -24.9L-48.9 -39.4L-38.3 -46.2L-42.9 -62.7L-31.8 -64.9L-33.4 -82L-22.8 -79.5L-21.2 -95.9L-11.9 -88.8L-7.3 -103.1L-0.1 -92L7.3 -103.1L11.7 -88.9L21.2 -95.9L22.6 -79.7L33.4 -82L31.7 -65.2L42.9 -62.7L38.2 -46.6L48.9 -39.4L41.6 -25.3L51 -14L41.6 -3.1L46 0z" fill="#a09084"/></g><g><path d="M-40 0Q-42-44-18-52H18Q42-44 40 0z" fill="#4c7a5a"/><path d="M-10-52L0-22 10-52z" fill="#fff6ea"/><path d="M0-22V0" fill="none" stroke="#3a6147" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-6" cy="-14" r="2.5" fill="#e6b84a"/><circle cx="-6" cy="-4" r="2.5" fill="#e6b84a"/><path d="M-28-30h10M18-30h10" fill="none" stroke="#3a6147" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g><ellipse cx="0" cy="-72" rx="32" ry="28" fill="#f0cfa4"/><circle cx="-25" cy="-92" r="8" fill="#c99e72"/><circle cx="25" cy="-92" r="8" fill="#c99e72"/><g><path d="M-30-88Q-26-118 2-118 34-120 48-92 36-100 28-88 0-100-30-88z" fill="#3f6fb0"/><path d="M-29-88Q0-101 29-88" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="-88" r="7" fill="#fff"/></g><g><path d="M-18.5 -76q6.5 5.8500000000000005 13 0" fill="none" stroke="#12323b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 -76q6.5 5.8500000000000005 13 0" fill="none" stroke="#12323b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g><g fill="none" stroke="#c98b2a" stroke-width="2.5"><circle cx="-12" cy="-76" r="10.5"/><circle cx="12" cy="-76" r="10.5"/><path d="M-1.5-76h3M-22.5-77l-8-3M22.5-77l8-3"/></g><g><path d="M-19 -89q6 -4 12 0M7 -89q6 -4 12 0" fill="none" stroke="#f7f3ea" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g><path d="M-6 -54q6 3 12 0" fill="none" stroke="#12323b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g><path d="M0-62Q-14-66-26-54-14-52-6-55L0-58 6-55Q14-52 26-54 14-66 0-62z" fill="#f7f3ea"/></g><ellipse cx="0" cy="-65" rx="6.5" ry="5" fill="#12323b"/><circle cx="-2" cy="-67" r="1.6" fill="#fff"/></g></g><text x="30" y="14" font-size="15" fill="#fff" font-weight="800" text-anchor="middle">?</text><text x="66" y="14" font-size="15" fill="#fff" font-weight="800" text-anchor="middle">?</text><text x="102" y="14" font-size="15" fill="#fff" font-weight="800" text-anchor="middle">?</text></svg><p>Who holds the called card is the caller’s partner, but says nothing. You only find out when that card is played!</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="10" fill="#b9793f"/><g transform="translate(34 40)"><rect x="-14.1" y="-20" width="28.2" height="40" rx="3.6" fill="#fffdf8" stroke="#12323b" stroke-width="1"/><text x="0" y="-3.2" font-size="15.2" fill="#8f5f06" font-weight="800" text-anchor="middle">10</text><g transform="translate(-7.2 2.4) scale(0.6)"><circle cx="12" cy="12.5" r="10" fill="#e6a817"/><path d="M2.5 11.5h19M2.5 14.5h19" fill="none" stroke="#b5790d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="18" r="1.8" fill="#7a5410"/><path d="M12 18v4" fill="none" stroke="#7a5410" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 3.5L12 .5l2.5 3z" fill="#d6336c"/><path d="M6 8q2-3 5-3" fill="none" stroke="#ffe08a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(62 40)"><rect x="-14.1" y="-20" width="28.2" height="40" rx="3.6" fill="#fffdf8" stroke="#12323b" stroke-width="1"/><text x="0" y="-3.2" font-size="15.2" fill="#8f5f06" font-weight="800" text-anchor="middle">A</text><g transform="translate(-7.2 2.4) scale(0.6)"><circle cx="12" cy="12.5" r="10" fill="#e6a817"/><path d="M2.5 11.5h19M2.5 14.5h19" fill="none" stroke="#b5790d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="18" r="1.8" fill="#7a5410"/><path d="M12 18v4" fill="none" stroke="#7a5410" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 3.5L12 .5l2.5 3z" fill="#d6336c"/><path d="M6 8q2-3 5-3" fill="none" stroke="#ffe08a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(98 40)"><rect x="-14.1" y="-20" width="28.2" height="40" rx="3.6" fill="#fffdf8" stroke="#d6336c" stroke-width="3"/><text x="0" y="-3.2" font-size="15.2" fill="#2e6b2a" font-weight="800" text-anchor="middle">9</text><g transform="translate(-7.2 2.4) scale(0.6)"><path d="M12 22Q1.5 17 4.5 8 8 5 12 1.5 16 5 19.5 8 22.5 17 12 22z" fill="#4c9a3f"/><path d="M12 23.5V7M12 18l-4.5-4M12 18l4.5-4M12 13L9 10M12 13l3-3" fill="none" stroke="#2e6b2a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g></g><text x="98" y="15" font-size="9" fill="#fff" font-weight="800" text-anchor="middle">trump</text><path d="M77 40L82 40M76.2 36L82 40L76.2 44" fill="none" stroke="#fff" stroke-width="3"/></svg><p>Follow the suit that was led, and beat what lies there if you can. Without that suit you must play trump. Ace, ten, king, over, under, nine is the order.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="4" y="2" width="124" height="68" rx="10" fill="#b9793f"/><g transform="translate(38 36)"><rect x="-14.1" y="-20" width="28.2" height="40" rx="3.6" fill="#fffdf8" stroke="#12323b" stroke-width="1"/><text x="0" y="-3.2" font-size="15.2" fill="#b8265a" font-weight="800" text-anchor="middle">K</text><g transform="translate(-7.2 2.4) scale(0.6)"><path d="M12 22Q1 14.5 2.5 7.5 4.5 1.5 12 6.5 19.5 1.5 21.5 7.5 23 14.5 12 22z" fill="#d6336c"/><path d="M5.5 8q.5-2.5 2.8-2.5" fill="none" stroke="#ff9dbb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(60 36)"><rect x="-14.1" y="-20" width="28.2" height="40" rx="3.6" fill="#fffdf8" stroke="#12323b" stroke-width="1"/><text x="0" y="-3.2" font-size="15.2" fill="#b8265a" font-weight="800" text-anchor="middle">O</text><g transform="translate(-7.2 2.4) scale(0.6)"><path d="M12 22Q1 14.5 2.5 7.5 4.5 1.5 12 6.5 19.5 1.5 21.5 7.5 23 14.5 12 22z" fill="#d6336c"/><path d="M5.5 8q.5-2.5 2.8-2.5" fill="none" stroke="#ff9dbb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></g><text x="98" y="34" font-size="19" fill="#fff" font-weight="800" text-anchor="middle">+20</text><text x="98" y="54" font-size="9.5" fill="#fff" font-weight="800" text-anchor="middle">trump +40</text></svg><p>Aces count 11, tens 10, kings 4, overs 3, unders 2. Lead a king or an over while you hold both of one suit for 20 extra, or 40 in trumps.</p></li>
+      </ol>
+      <p class="note">The first side with 66 wins the deal: one point, two if the others stay below 33, three if they get no trick. As long as nobody knows the partners, everybody counts alone. The first one with 7 points wins the evening. Tap the animals, they like to talk.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+      <label><span>Quick play<small>Less waiting and less talking</small></span><input type="checkbox" role="switch" id="set-fast"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="../../shared/scenery.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/cardmind.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="../../shared/family.js"></script>
+  <script src="../../shared/deck.js"></script>
+  <script src="../../shared/cardtable.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

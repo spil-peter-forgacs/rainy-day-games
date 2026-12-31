@@ -16,6 +16,12 @@ const FILES = [
   'shared/scenery.js',
   'shared/solid.js',
   'shared/thinker.js',
+  'shared/cardmind.js',
+  'shared/family.js',
+  'shared/family.css',
+  'shared/deck.js',
+  'shared/cardtable.js',
+  'shared/cardtable.css',
   'shared/duel.js',
   'shared/duel.css',
   'shared/landscape.js',
@@ -566,6 +572,12 @@ const FILES = [
   'games/go/js/main.js',
   'games/go/icons/icon.svg',
   'games/go/icons/picture.webp',
+
+  'games/snapszer/index.html',
+  'games/snapszer/js/logic.js',
+  'games/snapszer/js/main.js',
+  'games/snapszer/icons/icon.svg',
+  'games/snapszer/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
