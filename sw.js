@@ -617,6 +617,13 @@ const FILES = [
   'games/duck-bridge/js/main.js',
   'games/duck-bridge/icons/icon.svg',
   'games/duck-bridge/icons/picture.webp',
+  'games/mole-crew/index.html',
+  'games/mole-crew/css/style.css',
+  'games/mole-crew/js/logic.js',
+  'games/mole-crew/js/render.js',
+  'games/mole-crew/js/main.js',
+  'games/mole-crew/icons/icon.svg',
+  'games/mole-crew/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

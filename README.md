@@ -35,7 +35,7 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
-**77 games** in 4 groups.
+**78 games** in 4 groups.
 
 ### Easy going
 
@@ -112,6 +112,7 @@ favourites and what you played last.
 | [Whistle Stop](https://spil-peter-forgacs.github.io/rainy-day-games/games/whistle-stop/) | Stop, load, go, and never crash |
 | [Honey Paws](https://spil-peter-forgacs.github.io/rainy-day-games/games/honey-paws/) | Sneak past wasps to flowers and honey |
 | [Garden Guard](https://spil-peter-forgacs.github.io/rainy-day-games/games/garden-guard/) | Plant flowers that guard your cabbages |
+| [Mole Crew](https://spil-peter-forgacs.github.io/rainy-day-games/games/mole-crew/) | Give every mole a job and bring them home |
 
 ### Cards and stones
 
