@@ -716,6 +716,14 @@ const FILES = [
   'games/race-home/js/main.js',
   'games/race-home/icons/icon.svg',
   'games/race-home/icons/picture.webp',
+
+  'games/merchant-road/index.html',
+  'games/merchant-road/css/style.css',
+  'games/merchant-road/js/logic.js',
+  'games/merchant-road/js/render.js',
+  'games/merchant-road/js/main.js',
+  'games/merchant-road/icons/icon.svg',
+  'games/merchant-road/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

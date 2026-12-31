@@ -99,4 +99,5 @@ window.GAMES = [
   { id: 'hidden-boats', group: 'cards', name: 'Hidden Boats', about: 'Throw pebbles, find the boats', like: 'sea battle fleet ships', names: true },
   { id: 'dice-garden', group: 'cards', name: 'Dice Garden', about: 'Five dice and a card to fill', like: 'five dice poker yacht score card', names: true },
   { id: 'race-home', group: 'cards', name: 'Race Home', about: 'Throw the die, bring four animals home', like: 'ludo dice race family two three four players', names: true },
+  { id: 'merchant-road', group: 'logic', name: 'Merchant Road', about: 'Buy cheap, sell dear, mind the robbers', like: 'trade trading robbers caravan smuggler' },
 ];
