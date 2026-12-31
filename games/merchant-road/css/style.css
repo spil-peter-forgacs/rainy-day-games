@@ -5,16 +5,46 @@
 #counts small { color: var(--muted); font-size: .9rem; font-weight: 600; }
 #own:not([hidden]) { gap: 10px; }
 #own b { margin-left: -6px; }
-#map { --grass: #8cbf68; --wood: #a5d08a; --stone: #cfd6d3; --shore: #e8d9a8; --lake: #62b9e6; --edge: #c39a63; --road: #ecd3a2; position: relative; place-self: center; overflow: hidden; border-radius: 22px; background: #c4e6a2; touch-action: manipulation; cursor: pointer; }
+#map { --grass: #8cbf68; --wood: #a5d08a; --stone: #cfd6d3; --shore: #e8d9a8; --lake: #62b9e6; --edge: #c39a63; --road: #ecd3a2; position: relative; place-self: center; overflow: hidden; border-radius: 22px; background: #c4e6a2; touch-action: none; cursor: pointer; }
 @media (prefers-color-scheme: dark) { #map { --grass: #4a7a5a; --wood: #2f5f48; --stone: #56666b; --shore: #7d7350; --lake: #2f7599; --edge: #57452f; --road: #9b8259; background: #37634c; } }
 #map > svg { display: block; width: 100%; height: 100%; stroke: none; }
 #map text { fill: #fff; font: 800 26px 'Bricolage Grotesque', sans-serif; text-anchor: middle; }
-.town { position: absolute; display: grid; place-items: end center; width: 88px; height: 62px; margin: -50px 0 0 -44px; padding: 0; background: none; }
-.town span { padding: 1px 8px 2px; border-radius: 9px; background: rgba(18, 50, 59, .82); color: #fff; font-size: .8rem; font-weight: 700; line-height: 1.25; transform: translateY(9px); }
+.town { z-index: 1;  pointer-events: none; position: absolute; display: grid; place-items: end center; width: 88px; height: 62px; margin: -50px 0 0 -44px; padding: 0; background: none; }
+.town span { padding: 1px 8px 2px; border-radius: 9px; background: rgba(18, 50, 59, .82); color: #fff; font-size: .74rem; font-weight: 700; line-height: 1.25; transform: translateY(9px); }
 .town.here span { background: #d6336c; }
-.flip { transition: transform .15s; }
-.hunt, .birds path { animation: beat .6s ease-in-out infinite alternate; }
+#map > svg, #folk, #words { position: absolute; inset: 0; pointer-events: none; }
+#folk > div { position: absolute; top: 0; left: 0; margin-left: calc(var(--u) * -.5); transform-origin: 0 0; will-change: transform; }
+#folk svg { position: absolute; bottom: 0; left: 0; display: block; width: 100%; height: auto; stroke: none; overflow: visible; }
+#folk .me { margin-left: calc(var(--u) * -.875); }
+#folk .fox { margin-left: calc(var(--u) * -.7); }
+#folk .soldier { margin-left: calc(var(--u) * -.75); }
+#folk .left svg { transform: scaleX(-1); }
+#folk .gone { visibility: hidden; }
+#folk .walks svg { animation: trot .34s ease-in-out infinite alternate; }
+#folk .left.walks svg { animation-name: trot-left; }
+@keyframes trot { from { transform: rotate(-3deg); } to { transform: translateY(-7%) rotate(3deg); } }
+@keyframes trot-left { from { transform: scaleX(-1) rotate(-3deg); } to { transform: translateY(-7%) scaleX(-1) rotate(3deg); } }
+#folk .safe { opacity: .6; }
+.eyes, .sack, .stars, #folk .mark { display: none; }
+.hides .body { display: none; }
+.hides .eyes { display: inline; animation: blink 3.4s infinite; }
+@keyframes blink { 0%, 44%, 52%, 100% { opacity: 1; } 48% { opacity: 0; } }
+.loot .sack, .dizzy .stars, #folk .hunt .mark, #folk .halt .mark { display: inline; }
+.dizzy .body { transform: rotate(80deg) translate(-26px, -8px); }
+.stars { animation: beat .4s ease-in-out infinite alternate; }
+#folk .hunt .mark { animation: beat .35s ease-in-out infinite alternate; }
 @keyframes beat { to { transform: translateY(-9px); } }
+#folk .aimed svg { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff); }
+#folk .chest svg { animation: beat .8s ease-in-out infinite alternate; }
+#words b { position: absolute; padding: 1px 9px; border-radius: 10px; background: #2f7a4d; color: #fff; font-weight: 800; white-space: nowrap; transform: translate(-50%, 0); animation: rise 1.5s ease-out both; }
+#words .bad { background: #b3245b; }
+@keyframes rise { from { opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } to { transform: translate(-50%, -34px); opacity: 0; } }
+#throw { position: relative; overflow: hidden; }
+#throw::before { content: ''; position: absolute; inset: auto 0 0; height: calc(var(--wait, 0) * 100%); border-radius: inherit; background: var(--line); opacity: .7; }
+#throw > * { position: relative; }
+#throw.now { background: var(--accent); color: #fff; }
+#tools #throw.now:hover:enabled { background: var(--accent); }
+@media (prefers-reduced-motion: reduce) { #folk svg, .stars, #folk .mark, .hides .eyes { animation: none !important; } #folk .left svg { transform: scaleX(-1); } }
 .purse { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; }
 #tip { min-height: 40px; padding: 0 14px; border: 2px solid var(--line); border-radius: 13px; font-weight: 700; }
 #news { margin: 6px 0; line-height: 1.25; }
@@ -44,21 +74,9 @@
 #roads button { flex: 1; min-width: 0; min-height: 52px; padding: 4px; border-radius: 15px; background: var(--ink); color: var(--bg); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
 #roads small { display: block; color: inherit; font-weight: 500; font-size: .8rem; }
 #roads .hint { background: var(--accent); color: #fff; }
-#meet { text-align: center; }
-#who svg { display: block; width: 190px; height: 165px; margin: 0 auto; stroke: none; }
-#meet p { margin: 6px 0 14px; }
-#choices { display: grid; gap: 8px; }
-#choices button { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 54px; padding: 4px 16px; border: 2px solid var(--line); border-radius: 16px; font-weight: 700; line-height: 1.15; text-align: left; }
-#choices button:only-child { justify-content: center; background: var(--ink); color: var(--bg); }
-#choices small { display: block; font-weight: 500; }
-#choices em { font-size: 1.15rem; font-style: normal; font-weight: 800; }
 @media (orientation: landscape) and (max-height: 520px) {
   #counts { justify-content: center; }
   #counts span { min-height: 28px; }
-  #meet .sheet { display: grid; grid-template-columns: 170px 1fr; column-gap: 14px; }
-  #who { grid-row: 1 / 4; } #who svg { width: 160px; height: 140px; }
   .town span { font-size: .72rem; }
 }
 @media (max-width: 350px) { .trade { grid-template-columns: 36px 1.4em 36px; } .row { gap: 6px; } }
-#meet:focus { outline: 0; }
-.birds path { stroke: var(--ink); }

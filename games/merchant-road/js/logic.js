@@ -1,8 +1,9 @@
 /*
  * Rules of Merchant Road, without any drawing. The land is COLS x ROWS tiles with three or four towns. The merchant buys
- * where things are cheap and sells where they are dear. Robbers hide in forests and mountains, soldiers walk the roads:
- * they chase robbers, but they also look into the cart for forbidden goods. Whenever the merchant moves, time passes and
- * all the others move as well. All luck comes out of `state.luck`, so a saved game goes on just as it would have.
+ * where things are cheap and sells where they are dear. On the way everybody moves at the same time, in steps of STEP
+ * seconds: foxes lurk in the woods, and as soon as they see the cart they run after it, half as fast as the horses.
+ * Mountains and lakes are in everybody's way. Soldiers walk the roads; they drive foxes away, but they also look for
+ * forbidden goods. Who moves is { c, n, t }: from tile c to tile n, t of the way done. All luck comes out of `luck`.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -10,11 +11,15 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const COLS = 8;
-  const ROWS = 11;
+  const COLS = 10;
+  const ROWS = 13;
+  const STEP = 1 / 30;
   const [MEADOW, FOREST, ROCK, LAKE] = [0, 1, 2, 3];
-  const DAY = 10; // time in a day; a tile of road takes 1 at first
-  const COST = [1.5, 2, 3, 2.6];
+  const DAY = 12; // seconds on the road
+  const FOX = 0.9; // tiles in a second
+  const [ROAD, GRASS, WOOD] = [2, 1.8, 1.4]; // how many times faster the cart is, on each ground
+  const SIGHT = 3.3;
+  const TOUCH = 0.6;
   const NAMES = ['Oakham', 'Millbrook', 'Foxley', 'Stonebridge', 'Rookhill', 'Appleby', 'Thornwick', 'Greenport'];
 
   // `from` tells the level where one meets them first. The Queen has forbidden the secret ones.
@@ -25,8 +30,8 @@
   const KINDS = Object.keys(GOODS);
   const SHOP = {
     cart: { name: 'Bigger cart', about: 'Room for', steps: [6, 10, 15, 22, 32], price: [70, 180, 420, 900] },
-    horse: { name: 'Faster horses', about: 'Speed', steps: [1, 1.25, 1.55, 1.9, 2.3], price: [60, 160, 380, 800] },
-    arms: { name: 'Better weapons', about: 'Strength', steps: [1, 2.2, 3.8, 6, 9], price: [50, 140, 340, 720], names: ['A stick', 'Clubs', 'Slingshots', 'Bows', 'A catapult'] },
+    horse: { name: 'Faster horses', about: 'Speed', steps: [1, 1.12, 1.25, 1.4, 1.55], price: [60, 160, 380, 800] },
+    arms: { name: 'Better weapons', about: 'Throws', steps: [10, 7.5, 5.5, 4, 2.8], reach: [2.2, 2.5, 2.9, 3.3, 3.8], price: [50, 140, 340, 720], names: ['Sticks', 'Pine cones', 'A slingshot', 'A bow', 'A catapult'] },
     floor: { name: 'Double floor', about: 'Hides secrets', steps: [0, 0.4, 0.65, 0.85], price: [60, 180, 440] },
   };
   const THINGS = Object.keys(SHOP);
@@ -57,6 +62,7 @@
 
   /* ---------- Levels ---------- */
 
+  const open = (land, c) => land[c] !== ROCK && land[c] !== LAKE;
   function makeLand(level, seed) {
     const s = { luck: level * 7919 + seed * 104729 };
     const random = () => roll(s);
@@ -66,21 +72,30 @@
     for (let tries = 0; towns.length < count; tries++) {
       if (tries > 300) { towns.length = 0; tries = 0; }
       const c = (1 + any(ROWS - 2)) * COLS + 1 + any(COLS - 2);
-      if (towns.every((t) => far(t, c) >= (count === 3 ? 6 : 5))) towns.push(c);
+      if (towns.every((t) => far(t, c) >= (count === 3 ? 8 : 7))) towns.push(c);
     }
-    const land = new Array(COLS * ROWS).fill(MEADOW);
-    const blob = (kind, size) => {
+    let land = new Array(COLS * ROWS).fill(MEADOW);
+    /** A ridge or a lake, but only where everybody still gets everywhere, and where there is another way beside each way. */
+    const wall = (kind, size) => {
+      const next = land.slice();
       let c = any(COLS * ROWS);
-      for (let i = 0; i < size; i++) { if (land[c] === MEADOW && !towns.some((t) => far(t, c) < 1)) land[c] = kind; const n = sides(c); c = n[any(n.length)]; }
+      const way0 = any(4);
+      for (let i = 0; i < size; i++) { if (next[c] === MEADOW && towns.every((t) => far(t, c) > 1)) next[c] = kind; const n = sides(c); const on = [c - COLS, c + 1, c + COLS, c - 1][way0]; c = n.includes(on) && random() < 0.6 ? on : n[any(n.length)]; }
+      const cost = (q) => (open(next, q) ? 1 : Infinity);
+      const all = next.map((_, q) => q).filter((q) => open(next, q));
+      const seen = new Set([towns[0]]);
+      for (const q of seen) for (const n of sides(q)) if (open(next, n)) seen.add(n);
+      if (seen.size !== all.length) return;
+      for (let a = 0; a < count; a++) for (let b = a + 1; b < count; b++) { const one = way(towns[a], towns[b], cost); const shut = new Set(one.filter((q) => far(q, towns[a]) > 1 && far(q, towns[b]) > 1)); if (!way(towns[a], towns[b], (q) => (shut.has(q) ? Infinity : cost(q)))) return; }
+      land = next;
     };
-    for (let i = 0; i < 2; i++) blob(LAKE, 9);
-    for (let i = 0; i < 3; i++) blob(ROCK, 8);
-    for (let i = 0; i < 5; i++) blob(FOREST, 13);
-    for (const t of towns) land[t] = MEADOW;
+    for (let i = 0; i < 6; i++) wall(ROCK, 5 + any(3));
+    for (let i = 0; i < 4; i++) wall(LAKE, 6 + any(3));
+    for (let i = 0; i < 6; i++) { let c = any(COLS * ROWS); for (let k = 0; k < 12; k++) { if (land[c] === MEADOW && towns.every((t) => far(t, c) > 1)) land[c] = FOREST; const n = sides(c); c = n[any(n.length)]; } }
     const road = new Array(COLS * ROWS).fill(false);
-    // Roads join each town to the nearest one that is joined already, and the two ends to each other.
+    // Roads join each town to the nearest one that is joined already.
     const joined = [towns[0]];
-    const lay = (a, b) => { const path = way(a, b, (c) => (road[c] ? 0.5 : [1, 1.5, 3, 12][land[c]])); road[a] = true; for (const c of path) { road[c] = true; if (land[c] === LAKE) land[c] = MEADOW; } };
+    const lay = (a, b) => { road[a] = true; for (const c of way(a, b, (q) => (road[q] ? 0.5 : [1, 1.4, Infinity, Infinity][land[q]]))) road[c] = true; };
     while (joined.length < towns.length) { const rest = towns.filter((t) => !joined.includes(t)); let best = null; for (const a of joined) for (const b of rest) if (!best || far(a, b) < far(...best)) best = [a, b]; lay(...best); joined.push(best[1]); }
     // Who makes what and who wants it.
     const kinds = KINDS.filter((k) => GOODS[k].from <= level);
@@ -93,22 +108,28 @@
     });
     const names = NAMES.slice();
     const called = towns.map(() => names.splice(any(names.length), 1)[0]);
-    const dens = land.map((k, c) => c).filter((c) => (land[c] === FOREST || land[c] === ROCK) && !road[c] && towns.every((t) => far(t, c) > 1) && sides(c).some((n) => road[n] || sides(n).some((m) => road[m])));
-    return { level, land, road, towns, names: called, kinds, market, dens, start: any(count), bands: Math.min(6, (level < 3 ? 2 : 3) + Math.floor(level / 7)), patrols: level < 3 ? 1 : level < 14 ? 2 : 3, tough: Math.min(6, 1.1 + level * 0.14) };
+    const wood = land.map((k, c) => c).filter((c) => land[c] === FOREST && !road[c] && towns.every((t) => far(t, c) > 2));
+    const dens = wood.filter((c) => sides(c).some((n) => road[n] || sides(n).some((m) => road[m])));
+    // One starts where something can be bought that is worth it.
+    const luck = towns.map((_, t) => Math.max(...kinds.filter((k) => GOODS[k].price < 45).map((k) => Math.max(...towns.map((__, b) => market[b][k])) / market[t][k])));
+    const start = luck.indexOf(Math.max(...luck));
+    return { level, land, road, towns, names: called, kinds, market, dens: dens.length > 6 ? dens : wood, start, foxes: Math.min(9, 2 + Math.floor((level + 1) / 2)), patrols: level < 3 ? 1 : level < 14 ? 2 : 3 };
   }
-  const goalOf = (level) => Math.round((level < 4 ? [0, 150, 250, 400][level] : Math.min(3500, 300 + level * 80 + level * level * 1.2)) / 10) * 10;
+  const goalOf = (level) => Math.round((level < 4 ? [0, 110, 160, 230][level] : Math.min(2000, 180 + level * 42 + level * level * 0.9)) / 10) * 10;
 
   /* ---------- The market ---------- */
 
+  const stand = (c) => ({ c, n: c, t: 0 });
   function newGame(g, luck = 0) {
-    const s = { luck: g.level * 31337 + 77 + luck * 7001, at: g.towns[g.start], from: g.towns[g.start], clock: 0, money: 50 + Math.min(100, g.level * 5), cart: {}, own: { cart: 0, horse: 0, arms: 0, floor: 0 }, push: g.towns.map(() => ({})), book: [], bands: [], soldiers: [], rumours: [], birds: [], calm: { bands: 0, soldiers: 0 }, news: null, nextNews: 25, meet: null, lost: 0, goal: -1 };
-    for (let i = 0; i < g.bands; i++) s.bands.push(settle(g, s, { strong: g.tough * (0.75 + 0.15 * i) }));
-    for (let i = 0; i < g.patrols; i++) { const t = (g.start + 1 + i) % g.towns.length; s.soldiers.push({ c: g.towns[t], from: g.towns[t], to: g.towns[(t + 1) % g.towns.length], wait: 0 }); }
+    const s = { v: 2, luck: g.level * 31337 + 77 + luck * 7001, me: { ...stand(g.towns[g.start]), path: [] }, clock: 0, time: 0, money: 50 + Math.min(100, g.level * 5), cart: {}, own: { cart: 0, horse: 0, arms: 0, floor: 0 }, push: g.towns.map(() => ({})), book: [], foxes: [], soldiers: [], news: null, nextNews: 30, safe: 0, checked: 0, ready: 0, shots: [], chest: null, nextChest: 5, lost: 0, goal: -1 };
+    for (let i = 0; i < g.foxes; i++) { const f = { state: 'lurk', wait: roll(s) * 3 }; s.foxes.push(f); settle(g, s, f); }
+    for (let i = 0; i < g.patrols; i++) { const t = (g.start + 1 + i) % g.towns.length; s.soldiers.push({ ...stand(g.towns[t]), to: g.towns[(t + 1) % g.towns.length], calm: 0 }); }
     s.book = g.towns.map((_, t) => Object.fromEntries(g.kinds.map((k) => [k, priceAt(g, s, t, k)])));
-    hear(g, s);
     return s;
   }
   const townAt = (g, c) => g.towns.indexOf(c);
+  /** The town in which the merchant stands, or -1. */
+  const inTown = (g, s) => (s.me.n === s.me.c ? townAt(g, s.me.c) : -1);
   function priceAt(g, s, t, kind) {
     const wave = Math.sin(s.clock / 37 + t * 2.1 + KINDS.indexOf(kind) * 1.3) * 0.07;
     const fair = s.news && s.news.town === t && s.news.kind === kind ? 1.6 : 1;
@@ -118,10 +139,10 @@
   const room = (s) => SHOP.cart.steps[s.own.cart] - load(s);
   const speed = (s) => SHOP.horse.steps[s.own.horse];
   const secrets = (s) => KINDS.filter((k) => GOODS[k].secret && s.cart[k]);
-  function note(g, s) { const t = townAt(g, s.at); if (t >= 0) for (const k of g.kinds) s.book[t][k] = priceAt(g, s, t, k); }
+  function note(g, s) { const t = inTown(g, s); if (t >= 0) for (const k of g.kinds) s.book[t][k] = priceAt(g, s, t, k); }
   function buy(g, s, kind) {
-    const t = townAt(g, s.at);
-    if (t < 0 || s.meet || !g.kinds.includes(kind) || room(s) < 1) return 0;
+    const t = inTown(g, s);
+    if (t < 0 || !g.kinds.includes(kind) || room(s) < 1) return 0;
     const price = priceAt(g, s, t, kind);
     if (price > s.money) return 0;
     s.money -= price;
@@ -131,8 +152,8 @@
     return price;
   }
   function sell(g, s, kind) {
-    const t = townAt(g, s.at);
-    if (t < 0 || s.meet || !s.cart[kind]) return 0;
+    const t = inTown(g, s);
+    if (t < 0 || !s.cart[kind]) return 0;
     s.push[t][kind] = (s.push[t][kind] || 0) - 0.03;
     const price = priceAt(g, s, t, kind);
     s.money += price;
@@ -141,140 +162,190 @@
     return price;
   }
   const costOf = (s, thing) => SHOP[thing].price[s.own[thing]] || 0;
-  function improve(g, s, thing) { const cost = costOf(s, thing); if (townAt(g, s.at) < 0 || !cost || cost > s.money) return 0; s.money -= cost; s.own[thing]++; return cost; }
+  function improve(g, s, thing) { const cost = costOf(s, thing); if (inTown(g, s) < 0 || !cost || cost > s.money) return 0; s.money -= cost; s.own[thing]++; return cost; }
 
-  /* ---------- The others ---------- */
+  /* ---------- Moving ---------- */
 
-  const wild = (g, c) => g.land[c] === FOREST || g.land[c] === ROCK;
-  /** Puts a band into a den far from the merchant; `quiet`: how long it stays there. */
-  function settle(g, s, band, quiet = 0) {
-    const dens = g.dens.filter((c) => far(c, s.at) > 3 && !s.bands.some((b) => b !== band && far(b.c, c) < 3));
-    const list = dens.length ? dens : g.dens;
-    const c = list[Math.floor(roll(s) * list.length)];
-    return Object.assign(band, { c, from: c, den: c, wait: quiet, hunting: false });
+  const spot = (m) => { const [[ax, ay], [bx, by]] = [xy(m.c), xy(m.n)]; return [ax + (bx - ax) * m.t, ay + (by - ay) * m.t]; };
+  const apart = (a, b) => { const [[ax, ay], [bx, by]] = [spot(a), spot(b)]; return Math.hypot(ax - bx, ay - by); };
+  const nearest = (m) => (m.t > 0.5 ? m.n : m.c);
+  const fast = (g, s, c) => FOX * speed(s) * (g.road[c] || g.towns.includes(c) ? ROAD : g.land[c] === FOREST ? WOOD : GRASS);
+  const takes = (g, s, c) => (open(g.land, c) ? 1 / fast(g, s, c) : Infinity);
+  /** Steps from every tile to `goal`, 99 where one can't go. */
+  function field(g, goal, shut = () => false) {
+    const d = new Array(COLS * ROWS).fill(99);
+    d[goal] = 0;
+    const list = [goal];
+    for (let i = 0; i < list.length; i++) for (const n of sides(list[i])) if (d[n] === 99 && open(g.land, n) && !shut(n)) { d[n] = d[list[i]] + 1; list.push(n); }
+    return d;
   }
-  /** Bands are only seen from near by, in the open a little further. Soldiers have shiny hats. */
-  const sees = (g, s, c, soldier = false) => far(s.at, c) <= (soldier ? 3 : wild(g, c) ? 1 : 2);
-  /** What people in town say about the robbers. */
-  function hear(g, s) { s.rumours = s.bands.map((b) => ({ c: b.c, at: s.clock })); }
-  function toward(g, c, goal, ok) { const path = way(c, goal, (n) => (ok(n) ? 1 : Infinity)); return path && path.length ? path[0] : c; }
-
-  function moveBand(g, s, b) {
-    const ok = (c) => g.land[c] !== LAKE && !g.towns.includes(c);
-    const safe = townAt(g, s.at) >= 0 || g.land[s.at] === LAKE || s.calm.bands > 0;
-    const near = far(b.c, s.at);
-    b.hunting = !safe && near <= (b.hunting ? 4 : 3);
-    let next = b.c;
-    if (b.hunting) next = toward(g, b.c, s.at, (c) => ok(c) || c === s.at);
-    else if (far(b.c, b.den) > 2) next = toward(g, b.c, b.den, ok);
-    else { const list = sides(b.c).filter((c) => wild(g, c) && ok(c)); if (list.length && roll(s) < 0.6) next = list[Math.floor(roll(s) * list.length)]; }
-    b.from = b.c;
-    b.c = next;
-    b.wait += b.hunting ? 1.15 : 2.4;
-    if (!b.hunting && next !== b.from && far(next, s.at) <= 4 && !sees(g, s, next)) s.birds.push({ c: next, at: s.clock });
+  /** Sends the merchant to a tile; in the middle between two tiles he may turn round. */
+  function drive(g, s, goal, cost = (c) => takes(g, s, c)) {
+    const { me } = s;
+    if (!open(g.land, goal)) return false;
+    const on = way(me.n, goal, cost) || (me.n === goal ? [] : null);
+    if (me.n === me.c) { if (!on) return false; me.path = on; return true; }
+    const back = me.c === goal ? [] : way(me.c, goal, cost);
+    const sum = (list) => (list ? list.reduce((n, c) => n + cost(c), 0) : Infinity);
+    const [a, b] = [(1 - me.t) * cost(me.n) + sum(on), me.t * cost(me.c) + sum(back)];
+    if (a === Infinity && b === Infinity) return false;
+    if (b < a) { [me.c, me.n] = [me.n, me.c]; me.t = 1 - me.t; me.path = back; } else me.path = on;
+    return true;
   }
-  function moveSoldiers(g, s, p) {
-    const prey = s.bands.filter((b) => far(b.c, p.c) <= 2 && g.land[b.c] !== LAKE).sort((a, b) => far(a.c, p.c) - far(b.c, p.c))[0];
-    p.from = p.c;
-    if (prey) p.c = toward(g, p.c, prey.c, (c) => g.land[c] !== LAKE);
-    else {
-      if (p.c === p.to) { const list = g.towns.filter((t) => t !== p.to); p.to = list[Math.floor(roll(s) * list.length)]; }
-      const path = way(p.c, p.to, (c) => (g.road[c] ? 1 : g.land[c] === LAKE ? Infinity : 4));
-      if (path && path.length) p.c = path[0];
+  /** Stops at the next tile. */
+  const halt = (s) => { s.me.path = []; };
+  /** Moves somebody by `way`; `next(m)` gives the tile to go on to, or -1. */
+  function walk(m, dist, next) {
+    if (m.n === m.c) { const n = next(m); if (n < 0 || n === m.c) return; m.n = n; m.t = 0; }
+    m.t += dist;
+    while (m.t >= 1) { m.t -= 1; m.c = m.n; const n = next(m); if (n < 0 || n === m.c) { m.t = 0; return; } m.n = n; }
+  }
+  const down = (d, c) => sides(c).reduce((a, n) => (d[n] < d[a] ? n : a), c);
+  /** Whether nothing but air and trees is between two figures. */
+  function clear(g, a, b) {
+    const [[ax, ay], [bx, by]] = [spot(a), spot(b)];
+    const n = Math.ceil(Math.hypot(ax - bx, ay - by) * 3);
+    for (let i = 1; i < n; i++) if (g.land[Math.round(ay + ((by - ay) * i) / n) * COLS + Math.round(ax + ((bx - ax) * i) / n)] === ROCK) return false;
+    return true;
+  }
+
+  /* ---------- Foxes and soldiers ---------- */
+
+  function settle(g, s, f) {
+    const list = g.dens.filter((c) => far(c, s.me.c) > 4 && !s.foxes.some((o) => o !== f && o.den >= 0 && far(o.den, c) < 3));
+    const from = list.length ? list : g.dens;
+    f.den = from[Math.floor(roll(s) * from.length)];
+    Object.assign(f, stand(f.den), { state: 'lurk', loot: null, wait: 1 + roll(s) * 3 });
+  }
+  /** Only the eyes of a fox can be seen while it sits among the trees. */
+  const hidden = (g, f) => f.state === 'lurk' && f.n === f.c && g.land[f.c] === FOREST;
+  function moveFox(g, s, f, i, me, safe, events) {
+    const shut = (c) => g.towns.includes(c);
+    f.wait -= STEP;
+    if (f.state === 'dizzy') { if (f.wait > 0) return; f.state = 'home'; f.wait = 2; }
+    const gap = apart(f, s.me);
+    if (f.state === 'loot') {
+      walk(f, FOX * 1.35 * STEP, (m) => (m.c === f.den ? -1 : down(f.path, m.c)));
+      if (gap < TOUCH && f.wait <= 0) { regain(s, f, events); return; }
+      if (f.c === f.den && f.n === f.c) { events.push({ type: 'gone' }); settle(g, s, f); }
+      return;
     }
-    p.wait += prey ? 1.2 : 1.7;
-  }
-  /** Lets the time pass; stops when somebody meets the merchant. Tells what happened in `events`. */
-  function pass(g, s, time, events) {
-    const end = s.clock + time;
-    while (s.clock < end - 1e-9 && !s.meet) {
-      const dt = Math.min(0.5, end - s.clock);
-      s.clock += dt;
-      for (const k of Object.keys(s.calm)) s.calm[k] = Math.max(0, s.calm[k] - dt);
-      for (const p of s.push) for (const k of Object.keys(p)) p[k] *= Math.exp(-dt / 28);
-      for (const b of s.bands) { b.wait -= dt; if (b.wait <= 0) moveBand(g, s, b); }
-      for (const p of s.soldiers) { p.wait -= dt; if (p.wait <= 0) moveSoldiers(g, s, p); }
-      for (const p of s.soldiers) for (const b of s.bands) if (p.c === b.c && b.wait < 20) { const { c } = b; settle(g, s, b, 25); events.push({ type: 'chased', c, seen: far(c, s.at) <= 4 }); }
-      s.birds = s.birds.filter((b) => s.clock - b.at < 3);
-      if (s.news && s.clock > s.news.until) { s.news = null; s.nextNews = s.clock + 15; }
-      if (!s.news && s.clock > s.nextNews) { s.news = { town: Math.floor(roll(s) * g.towns.length), kind: g.kinds[Math.floor(roll(s) * g.kinds.length)], until: s.clock + 60 }; events.push({ type: 'news' }); }
-      meeting(g, s, events);
+    const sees = !safe && gap < (f.state === 'hunt' ? SIGHT + 1.4 : SIGHT) && clear(g, f, s.me);
+    if (sees && (f.state === 'lurk' || (f.state === 'home' && f.wait <= 0))) { f.state = 'hunt'; f.wait = 2.5; events.push({ type: 'spotted', i }); }
+    if (f.state === 'hunt') {
+      if (sees) f.wait = 2.5;
+      if (safe || f.wait <= 0) { f.state = 'home'; f.wait = 2.2; return; } // a moment's peace
+      // Every third one doesn't follow, but tries to cut off the way.
+      const ahead = i % 3 === 1 && gap > 1.6 && s.me.path.length > 1 ? s.me.path[Math.min(2, s.me.path.length - 1)] : -1;
+      const d = ahead >= 0 && !shut(ahead) ? field(g, ahead) : me;
+      if (f.n !== f.c && d[f.c] < d[f.n]) { [f.c, f.n] = [f.n, f.c]; f.t = 1 - f.t; }
+      walk(f, FOX * STEP, (m) => { const n = down(d, m.c); return shut(n) ? -1 : n; });
+      if (gap < TOUCH && !safe) rob(g, s, f, events);
+      return;
     }
+    if (f.state === 'home') { const d = field(g, f.den, shut); walk(f, FOX * 0.8 * STEP, (m) => (m.c === f.den ? -1 : down(d, m.c))); if (f.c === f.den && f.n === f.c) { f.state = 'lurk'; f.wait = 1 + roll(s) * 2; } return; }
+    // Lurking: sits for a while, then strolls to a place near by.
+    if (f.n !== f.c || f.wait <= 0) walk(f, FOX * 0.55 * STEP, (m) => { if (f.wait > 0) return -1; const list = sides(m.c).filter((c) => open(g.land, c) && !shut(c) && far(c, f.den) <= 3); if (roll(s) < 0.45 && g.land[m.c] === FOREST) { f.wait = 1.5 + roll(s) * 3; return -1; } return list.length ? list[Math.floor(roll(s) * list.length)] : -1; });
   }
-  function meeting(g, s, events) {
-    if (s.meet || townAt(g, s.at) >= 0) return;
-    if (!s.calm.soldiers) {
-      const p = s.soldiers.find((q) => q.c === s.at);
-      if (p) { if (secrets(s).length) { s.meet = { who: 'soldiers', i: s.soldiers.indexOf(p) }; events.push({ type: 'meet' }); return; } s.calm.soldiers = 5; events.push({ type: 'greet' }); }
-    }
-    if (!s.calm.bands && g.land[s.at] !== LAKE) { const b = s.bands.find((q) => q.c === s.at); if (b) { s.meet = { who: 'robbers', i: s.bands.indexOf(b), strong: b.strong }; events.push({ type: 'meet' }); } }
+  function rob(g, s, f, events) {
+    const goods = load(s) > 0;
+    const coins = goods ? 0 : Math.ceil(s.money * 0.15);
+    f.loot = goods ? { goods: s.cart } : { coins };
+    if (goods) s.cart = {}; else s.money -= coins;
+    f.state = 'loot';
+    f.wait = 1; // a moment's start
+    const d = field(g, nearest(f), (c) => g.towns.includes(c));
+    const dens = g.dens.filter((c) => d[c] < 99 && d[c] > 4);
+    f.den = dens.length ? dens.reduce((a, b) => (Math.abs(d[b] - 9) < Math.abs(d[a] - 9) ? b : a)) : f.den;
+    f.path = field(g, f.den, (c) => g.towns.includes(c));
+    s.lost++;
+    s.safe = 2.2;
+    events.push({ type: 'robbed', goods, coins });
   }
-
-  /* ---------- On the way ---------- */
-
-  const takes = (g, s, c) => (g.road[c] ? 1 : COST[g.land[c]]) / speed(s);
-  /** One tile further. Returns what happened. */
-  function go(g, s, c) {
-    const events = [];
-    if (s.meet || !sides(s.at).includes(c)) return events;
-    const before = new Set(spotted(g, s));
-    const time = takes(g, s, c);
-    s.from = s.at;
-    s.at = c;
-    pass(g, s, time, events);
-    if (!s.meet && townAt(g, c) >= 0) { note(g, s); hear(g, s); events.push({ type: 'town' }); }
-    if (!s.meet && spotted(g, s).some((i) => !before.has(i))) events.push({ type: 'seen' });
-    return events;
+  function regain(s, f, events) {
+    const { loot } = f;
+    f.loot = null;
+    f.state = 'dizzy';
+    f.wait = 4;
+    if (loot.goods) { let left = room(s); for (const k of KINDS) { const n = Math.min(left, loot.goods[k] || 0); if (n) { s.cart[k] = (s.cart[k] || 0) + n; left -= n; } } } else s.money += loot.coins;
+    events.push({ type: 'regained' });
   }
-  function rest(g, s, time = 2) { const events = []; if (s.meet) return events; s.from = s.at; pass(g, s, time, events); if (townAt(g, s.at) >= 0) { note(g, s); hear(g, s); } return events; }
-  const spotted = (g, s) => s.bands.map((b, i) => (sees(g, s, b.c) ? i : -1)).filter((i) => i >= 0);
-  /** The way to a tile, quick but round the robbers one can see. `wary`: what a tile near a rumour costs more. */
-  function plan(g, s, goal, wary = 0) {
-    const seen = spotted(g, s).map((i) => s.bands[i].c);
-    const said = s.rumours.filter((r) => s.clock - r.at < 25).map((r) => r.c);
-    return way(s.at, goal, (c) => takes(g, s, c) + (c !== goal && g.towns.includes(c) ? 0 : 0) + (seen.some((b) => far(b, c) < 2) ? 6 : 0) + (wary && said.some((b) => far(b, c) < 2) ? wary : 0)) || [];
+  const reach = (s) => SHOP.arms.reach[s.own.arms];
+  /** The fox a throw would hit: a thief first, then the nearest one that hunts. -1 when there is none. */
+  function aimAt(g, s) {
+    let best = -1;
+    let least = Infinity;
+    s.foxes.forEach((f, i) => { if (f.state === 'dizzy' || hidden(g, f)) return; const d = apart(f, s.me); if (d > reach(s)) return; const v = d - (f.loot ? 10 : 0); if (v < least) { least = v; best = i; } });
+    return best;
   }
-  const lasts = (g, s, path) => path.reduce((n, c) => n + takes(g, s, c), 0);
-
-  /* ---------- Meetings ---------- */
-
-  const clamp = (x) => Math.max(0.05, Math.min(0.95, x));
-  const light = (s) => 0.12 * (1 - load(s) / SHOP.cart.steps[s.own.cart]);
-  function odds(s) {
-    if (!s.meet) return null;
-    if (s.meet.who === 'soldiers') return { run: clamp(0.12 + 0.42 * (speed(s) - 1) + light(s)), show: SHOP.floor.steps[s.own.floor] };
-    const own = SHOP.arms.steps[s.own.arms] ** 1.7;
-    return { run: clamp(0.28 + 0.45 * (speed(s) - 1) + light(s)), fight: clamp(own / (own + s.meet.strong ** 1.7)) };
+  function hurl(g, s, i = aimAt(g, s)) {
+    if (s.ready > 0 || i < 0 || inTown(g, s) >= 0 || apart(s.foxes[i], s.me) > reach(s)) return false;
+    s.ready = SHOP.arms.steps[s.own.arms];
+    s.shots.push({ i, from: spot(s.me), left: 0.3 });
+    return true;
+  }
+  function moveSoldier(g, s, p, safe, events) {
+    p.calm = Math.max(0, p.calm - STEP);
+    const wants = !safe && secrets(s).length && !s.checked && !p.calm && apart(p, s.me) < 2.8 && clear(g, p, s.me);
+    if (wants && !p.after) events.push({ type: 'halt' });
+    p.after = !!wants;
+    const goal = wants ? nearest(s.me) : p.to;
+    if (!wants && p.c === p.to && p.n === p.c) { const list = g.towns.filter((t) => t !== p.to); p.to = list[Math.floor(roll(s) * list.length)]; return; }
+    walk(p, FOX * (wants ? 1.1 : 0.7) * STEP, (m) => { if (m.c === goal) return -1; const path = way(m.c, goal, (c) => (!open(g.land, c) ? Infinity : g.road[c] ? 1 : 2.5)); return path ? path[0] : -1; });
+    if (wants && apart(p, s.me) < TOUCH) check(s, p, events);
+    for (const f of s.foxes) if (f.state !== 'dizzy' && !hidden(g, f) && apart(f, p) < 1.1) { if (f.loot) regain(s, f, events); f.state = 'dizzy'; f.wait = 5; events.push({ type: 'chased' }); }
   }
   const value = (s, kinds = KINDS) => kinds.reduce((n, k) => n + (s.cart[k] || 0) * GOODS[k].price, 0);
   /** What the soldiers want on top when they find something. */
-  const fine = (s, twice = false) => Math.min(Math.floor(s.money * 0.4), Math.round(value(s, secrets(s)) * 0.25 * (twice ? 2 : 1)));
-  /** What the robbers want so that they let one go: every second piece, or some coins. */
-  const toll = (s) => (load(s) ? { goods: Math.ceil(load(s) / 2) } : { coins: Math.ceil(s.money * 0.12) });
-  function empty(s, kinds = KINDS) { let n = 0; for (const k of kinds) { n += s.cart[k] || 0; delete s.cart[k]; } return n; }
-
-  /** choice: 'run', 'fight', 'give' with robbers; 'run', 'show' with soldiers. Returns { ok, goods, coins }: what was lost or won. */
-  function decide(g, s, choice) {
-    if (!s.meet) return null;
-    const { who, i } = s.meet;
-    const chance = odds(s);
-    const ok = choice === 'give' || roll(s) < chance[choice];
-    const out = { who, choice, ok, goods: 0, coins: 0 };
-    s.meet = null;
-    if (who === 'robbers') {
-      const band = s.bands[i];
-      if (choice === 'give') { const t = toll(s); if (t.coins) { s.money -= t.coins; out.coins = -t.coins; } else for (let n = t.goods; n > 0; n--) { const k = KINDS.filter((q) => s.cart[q]).sort((a, b) => GOODS[b].price - GOODS[a].price)[(t.goods - n) % 2 ? 0 : KINDS.filter((q) => s.cart[q]).length - 1]; if (!--s.cart[k]) delete s.cart[k]; out.goods++; } }
-      if (!ok) { out.goods = empty(s); if (!out.goods) { const c = Math.ceil(s.money * 0.25); s.money -= c; out.coins = -c; } s.lost++; }
-      if (ok && choice === 'fight') { out.coins = Math.round(8 + band.strong * 9); s.money += out.coins; settle(g, s, band, 30); } else { band.wait = 6; band.hunting = false; }
-      s.calm.bands = 5;
-    } else {
-      if (!ok) { const coins = fine(s, choice === 'run'); out.goods = empty(s, secrets(s)); s.money -= coins; out.coins = -coins; s.lost++; }
-      s.calm.soldiers = 8;
-    }
-    // Nobody is ever left with nothing at all.
-    if (s.money + value(s) < 25) { out.gift = 25 - s.money; s.money = 25; }
-    return out;
+  const fine = (s) => Math.min(Math.floor(s.money * 0.4), Math.round(value(s, secrets(s)) * 0.25));
+  function check(s, p, events) {
+    p.calm = 9;
+    s.checked = 7;
+    if (roll(s) < SHOP.floor.steps[s.own.floor]) { events.push({ type: 'fooled' }); return; }
+    const coins = fine(s);
+    let goods = 0;
+    for (const k of secrets(s)) { goods += s.cart[k]; delete s.cart[k]; }
+    s.money -= coins;
+    s.lost++;
+    events.push({ type: 'found', goods, coins });
   }
+
+  /** One step of STEP seconds. Whatever happens goes into `events`. */
+  function step(g, s, events) {
+    const { me } = s;
+    const home = inTown(g, s) >= 0;
+    s.time += STEP;
+    if (!home) s.clock += STEP;
+    s.safe = Math.max(0, s.safe - STEP);
+    s.checked = Math.max(0, s.checked - STEP);
+    s.ready = Math.max(0, s.ready - STEP);
+    if (!home) for (const p of s.push) for (const k of Object.keys(p)) p[k] *= Math.exp(-STEP / 34);
+    const moving = me.n !== me.c || me.path.length > 0;
+    walk(me, fast(g, s, nearest(me)) * STEP, (m) => { const n = m.path.length ? m.path.shift() : -1; return n; });
+    const town = townAt(g, nearest(me));
+    if (moving && inTown(g, s) >= 0) { note(g, s); events.push({ type: 'town' }); }
+    const safe = town >= 0 || s.safe > 0;
+    const d = field(g, nearest(me));
+    s.foxes.forEach((f, i) => moveFox(g, s, f, i, d, safe, events));
+    for (const p of s.soldiers) moveSoldier(g, s, p, town >= 0, events);
+    for (const shot of s.shots) {
+      shot.left -= STEP;
+      if (shot.left > 0) continue;
+      const f = s.foxes[shot.i];
+      if (f.loot) regain(s, f, events);
+      else { const coins = 3 + Math.floor(roll(s) * (4 + g.level)); s.money += coins; events.push({ type: 'hit', coins, i: shot.i }); }
+      f.state = 'dizzy';
+      f.wait = 5;
+    }
+    s.shots = s.shots.filter((x) => x.left > 0);
+    if (s.chest && apart({ c: s.chest.c, n: s.chest.c, t: 0 }, me) < 0.6) { s.money += s.chest.coins; events.push({ type: 'chest', coins: s.chest.coins }); s.chest = null; s.nextChest = s.clock + 14; }
+    if (!s.chest && s.clock > s.nextChest) { const list = g.land.map((_, c) => c).filter((c) => open(g.land, c) && !g.road[c] && far(c, me.c) > 4 && g.towns.every((t) => far(t, c) > 2)); if (list.length) s.chest = { c: list[Math.floor(roll(s) * list.length)], coins: 8 + Math.round(g.level * 2.5 * (0.7 + roll(s) * 0.6)) }; }
+    if (s.news && s.clock > s.news.until) { s.news = null; s.nextNews = s.clock + 20; }
+    if (!s.news && s.clock > s.nextNews) { s.news = { town: Math.floor(roll(s) * g.towns.length), kind: g.kinds[Math.floor(roll(s) * g.kinds.length)], until: s.clock + 60 }; events.push({ type: 'news' }); }
+    // Nobody is ever left with nothing at all.
+    if (inTown(g, s) >= 0 && s.money + value(s) < 25 && !s.foxes.some((f) => f.loot)) { s.money = 25; events.push({ type: 'gift' }); }
+  }
+  const lasts = (g, s, a, b) => { const path = way(a, b, (c) => takes(g, s, c)); return path ? path.reduce((n, c) => n + takes(g, s, c), 0) : 99; };
   const done = (g, s) => s.money >= g.goal;
   const days = (s) => Math.floor(s.clock / DAY) + 1;
 
@@ -298,18 +369,54 @@
     for (const o of kinds) if (o.n) list.push([o.k, o.n]);
     return { profit, list };
   }
-  function advise(g, s) {
-    if (s.meet) {
-      const o = odds(s);
-      if (s.meet.who === 'soldiers') return { act: 'decide', choice: o.show >= o.run ? 'show' : 'run' };
-      const best = Math.max(o.run, o.fight);
-      return { act: 'decide', choice: best < 0.5 ? 'give' : o.fight >= o.run ? 'fight' : 'run' };
+  /** A way to `goal` on which no fox can be there first, or null. `calm`: seconds one wants to be ahead. */
+  function dodge(g, s, goal, calm = 0.45) {
+    const { me } = s;
+    const danger = s.foxes.filter((f) => f.state !== 'dizzy' && f.state !== 'loot' && apart(f, me) < 8).map((f) => { const d = field(g, nearest(f)); return { d, lag: f.state === 'hunt' ? 0 : 0.6 }; });
+    const start = nearest(me);
+    const at = new Array(COLS * ROWS).fill(Infinity);
+    const from = new Array(COLS * ROWS).fill(-1);
+    const list = new Set([start]);
+    at[start] = 0;
+    while (list.size) {
+      let c = -1;
+      for (const o of list) if (c < 0 || at[o] < at[c]) c = o;
+      list.delete(c);
+      if (c === goal) break;
+      for (const n of sides(c)) {
+        const t = at[c] + takes(g, s, n);
+        if (t >= at[n]) continue;
+        if (!g.towns.includes(n) && danger.some((f) => (f.d[n] - 0.6) / FOX + f.lag < t + calm)) continue;
+        at[n] = t;
+        from[n] = c;
+        list.add(n);
+      }
     }
-    const t = townAt(g, s.at);
-    if (t < 0) { const goal = s.goal >= 0 ? s.goal : g.towns.reduce((a, b) => (far(s.at, a) <= far(s.at, b) ? a : b)); return { act: 'go', to: goal }; }
-    const times = g.towns.map((c) => (c === s.at ? Infinity : lasts(g, s, plan(g, s, c, 2))));
+    if (at[goal] === Infinity) return null;
+    const out = [];
+    for (let c = goal; c !== start; c = from[c]) out.unshift(c);
+    return out;
+  }
+  /** Drives on for a moment as a careful merchant would. */
+  function careful(g, s, goal) {
+    for (const calm of [0.8, 0.4, 0.1]) { const path = dodge(g, s, goal, calm); if (path && path.length) { const keep = new Set(path); drive(g, s, goal, (c) => (keep.has(c) || c === nearest(s.me) ? takes(g, s, c) : 50 + takes(g, s, c))); return true; } }
+    // Shut in: away from them, to where they are longest in coming.
+    const fields = s.foxes.filter((f) => f.state === 'hunt').map((f) => field(g, nearest(f)));
+    if (!fields.length) { drive(g, s, goal); return false; }
+    const mine = field(g, nearest(s.me));
+    let best = -1;
+    let most = -Infinity;
+    for (let c = 0; c < COLS * ROWS; c++) { if (mine[c] > 6 || !open(g.land, c)) continue; const v = Math.min(...fields.map((d) => d[c])) - mine[c] * 0.5 + (g.towns.includes(c) ? 5 : 0); if (v > most) { most = v; best = c; } }
+    if (best >= 0) drive(g, s, best);
+    return false;
+  }
+  function advise(g, s) {
+    const t = inTown(g, s);
+    if (t < 0) { const near = nearest(s.me); return { act: 'go', to: s.goal >= 0 ? s.goal : g.towns.reduce((a, b) => (far(near, a) <= far(near, b) ? a : b)) }; }
+    const { c: here } = s.me;
+    const times = g.towns.map((c) => (c === here ? Infinity : lasts(g, s, here, c)));
     // On the way with goods already: fill up for the same town, then go.
-    if (s.goal >= 0 && s.goal !== s.at && load(s)) {
+    if (s.goal >= 0 && s.goal !== here && load(s)) {
       const risky = secrets(s).length > 0 || s.own.floor > 0;
       const [more] = deal(g, s, t, townAt(g, s.goal), s.money, room(s), risky).list;
       return more ? { act: 'buy', kind: more[0], n: more[1], to: s.goal } : { act: 'go', to: s.goal };
@@ -328,7 +435,7 @@
       for (const secret of [true, false]) {
         const d = deal(g, s, t, b, s.money, room(s), secret);
         let next = 0;
-        g.towns.forEach((_, e) => { if (e !== b) next = Math.max(next, deal(g, s, b, e, s.money + d.profit, SHOP.cart.steps[s.own.cart], true).profit / (4 + far(g.towns[b], g.towns[e]) / speed(s))); });
+        g.towns.forEach((_, e) => { if (e !== b) next = Math.max(next, deal(g, s, b, e, s.money + d.profit, SHOP.cart.steps[s.own.cart], true).profit / (3 + (far(g.towns[b], g.towns[e]) * 0.7) / speed(s))); });
         const rate = (d.profit * (secret && d.list.some(([k]) => GOODS[k].secret) ? 1 - risk * 0.35 : 1) + held) / (times[b] + 1) + next * 0.5;
         if (!best || rate > best.rate) best = { rate, b, list: d.list };
       }
@@ -337,34 +444,48 @@
     if (want) return { act: 'buy', kind: want[0], n: want[1], to: g.towns[best.b] };
     return { act: 'go', to: g.towns[best.b] };
   }
-  function robot(g, luck = 0, limit = 4000) {
+  /** Drives to a town; `bold`: always straight ahead, whatever comes. Returns whether he arrived within two minutes. */
+  function journey(g, s, goal, bold = false, count = null) {
+    s.goal = goal;
+    for (let i = 0; i < 3600; i++) {
+      const thief = s.foxes.find((f) => f.loot && apart(f, s.me) < 7);
+      if (i % 5 === 0) { if (thief && !bold) drive(g, s, nearest(thief)); else if (bold) drive(g, s, goal); else careful(g, s, goal); }
+      const k = aimAt(g, s);
+      if (!bold && k >= 0 && !s.ready && (s.foxes[k].loot || apart(s.foxes[k], s.me) < 1.7)) hurl(g, s, k);
+      const events = [];
+      step(g, s, events);
+      if (count) for (const e of events) count[e.type] = (count[e.type] || 0) + 1;
+      if (inTown(g, s) >= 0 && s.me.c === goal) { s.goal = -1; return true; }
+    }
+    return false;
+  }
+  function robot(g, luck = 0, { limit = 1500, bold = false, count = null } = {}) {
     const s = newGame(g, luck);
+    let trips = 0;
     let steps = 0;
     while (!done(g, s) && steps++ < limit) {
       const a = advise(g, s);
-      if (a.act === 'decide') decide(g, s, a.choice);
-      else if (a.act === 'sell') for (let i = 0; i < a.n; i++) sell(g, s, a.kind);
+      if (a.act === 'sell') for (let i = 0; i < a.n; i++) sell(g, s, a.kind);
       else if (a.act === 'improve') improve(g, s, a.thing);
       else if (a.act === 'done') break;
       else {
         s.goal = a.to;
         if (a.act === 'buy') { let n = 0; while (n < a.n && buy(g, s, a.kind)) n++; if (n) continue; }
-        for (let i = 0; i < 80 && s.at !== a.to && !s.meet; i++) { const path = plan(g, s, a.to, 2); if (!path.length) break; go(g, s, path[0]); }
-        if (s.at === a.to) s.goal = -1;
+        trips++;
+        if (!journey(g, s, a.to, bold, count)) break;
       }
     }
-    return { s, days: days(s), ok: done(g, s), steps };
+    return { s, days: days(s), ok: done(g, s), steps, trips };
   }
-
   /** Days the robot needs, the middle one of five tries with other luck. */
   const robotDays = (g) => [0, 1, 2, 3, 4].map((k) => { const r = robot(g, k); return r.ok ? r.days : 999; }).sort((a, b) => a - b)[2];
 
   // For every level the land, and the days the robot needs there.
-  const PICKS = '10:4 12:4 1:5 3:5 24:6 23:7 20:7 24:7 19:8 20:10 5:9 14:10 9:10 0:11 19:12 25:12 11:12 29:12 16:13 21:14 16:14 24:14 11:15 3:17 17:16 23:18 7:19 12:18 14:19 15:18 8:20 23:20 1:19 22:18 7:19 1:20 15:22 27:20 13:20 3:20'.split(' ').map((s) => s.split(':').map(Number));
+  const PICKS = '15:2 6:2 13:3 19:8 53:5 10:8 8:6 2:9 24:3 13:7 24:9 1:9 16:8 18:13 11:9 21:7 23:17 56:18 23:18 7:7 2:12 17:23 8:13 24:15 4:10 0:10 12:17 21:12 21:11 13:18 34:16 68:11 20:16 15:21 3:11 12:9 13:14 25:12 14:9 23:2'.split(' ').map((s) => s.split(':').map(Number));
   function createLevel(level) {
     const n = level <= PICKS.length ? level : 21 + ((level - 21) % (PICKS.length - 20));
     const [seed, target] = PICKS[n - 1];
     return { ...makeLand(n, seed), level, goal: goalOf(n), target };
   }
-  return { COLS, ROWS, MEADOW, FOREST, ROCK, LAKE, DAY, GOODS, KINDS, SHOP, THINGS, roll, xy, far, sides, way, makeLand, goalOf, createLevel, newGame, townAt, priceAt, load, room, speed, secrets, buy, sell, costOf, improve, sees, spotted, pass, takes, go, rest, plan, lasts, odds, value, fine, toll, decide, done, days, deal, advise, robot, robotDays, settle };
+  return { COLS, ROWS, STEP, MEADOW, FOREST, ROCK, LAKE, DAY, FOX, GOODS, KINDS, SHOP, THINGS, xy, far, sides, way, open, makeLand, goalOf, createLevel, newGame, townAt, inTown, priceAt, load, room, speed, secrets, buy, sell, costOf, improve, spot, apart, nearest, takes, field, drive, halt, clear, hidden, settle, reach, aimAt, hurl, fine, step, lasts, done, days, deal, dodge, careful, advise, journey, robot, robotDays };
 });

@@ -49,7 +49,8 @@ Decisions that hold everything together:
   and 2048, which don't use the shell, count for themselves.
 - **Garden Guard** has no path: `field` in its rules gives every tile its distance to the cabbages round all that is planted, and visitors
   walk downhill in it. The number in the middle of its `PICKS` is how tough the visitors are.
-- **Merchant Road** gets its towns, roads and prices from the level number. `robotDays` plays each level with five kinds of luck.
+- **Merchant Road** moves everybody in small steps (`step`). `robotDays` plays each level with five kinds of luck; the robot dodges foxes
+  (`dodge`), and with `bold` it drives straight on. The tests want the bold one to be robbed far more often: that is what makes it a game.
 - **Amoeba** thinks in rows of five squares (`ROWS`). The owl also looks for wins by fours alone (`chain`), and never allows one.
 - **Relatives share code:** Glass Tower uses the rules of Wishing Well, Grumpy Cloud the honeycomb of Cloudburst.
 - **When levels are made anew**, the option `renewed` of `shell.js` drops the scores of the old ones once.

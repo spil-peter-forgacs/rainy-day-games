@@ -1,4 +1,4 @@
-/* The map as one SVG: land, roads and towns are drawn once, everybody who moves is a group that slides from tile to tile. */
+/* The land is one SVG that is drawn once. Everybody who moves is a small picture above it that is only shifted. */
 (function (root) {
   'use strict';
 
@@ -38,11 +38,11 @@
     return `<g transform="translate(-4 0) scale(.86)">${E(4, 0, 66, 9, 'rgba(18,50,59,.2)')}${second}<g transform="translate(40 0) scale(.62)">${pony(own.horse > 2 ? '#f5efe2' : '#b5793f', own.horse > 2 ? '#c9b48c' : '#6b4326')}</g><g transform="translate(-24 0) scale(${k})">${R(-38, -40, 76, 22, '#c98f52', 5)}${P('M-34-40Q-36-80 0-80T34-40z', cover)}${line('M-14-42Q-16-74-5-79M14-42Q16-74 5-79', 'rgba(107,67,38,.3)', 3)}${C(-20, -12, 12, '#6b4326')}${C(-20, -12, 4, '#e6c08a')}${C(20, -12, 12, '#6b4326')}${C(20, -12, 4, '#e6c08a')}</g><g transform="translate(12 -30) scale(.36)">${S.thing('mole')}${P('M-34-70h68l-12-10v-22h-44v22z', '#3f7fc4')}</g></g>`;
   }
   const fox = (hat = '#3b4a57') => E(0, 0, 24, 6, 'rgba(18,50,59,.22)') + P('M-20-2Q-24-44 0-46T20-2z', '#5a4a6b') + P('M12-14Q34-14 32-38 22-34 10-26z', '#f28c38') + P('M-24-58l-4-26 18 12h20l18-12-4 26Q18-36 0-34T-24-58z', '#f28c38') + P('M-18-52Q-8-50 0-36 8-50 18-52 14-34 0-32T-18-52z', '#fff4e6') + P('M-25-66Q0-56 25-66L22-52Q12-48 4-55H-4Q-12-48-22-52z', '#2a2f38') + C(-11, -57, 3.4, '#fff') + C(11, -57, 3.4, '#fff') + C(-10, -57, 1.7, INK) + C(12, -57, 1.7, INK) + C(0, -40, 3.4, INK) + P('M-22-72Q0-96 22-72z', hat);
-  function robbers(strong) {
-    const n = strong < 2.4 ? 1 : strong < 4.2 ? 2 : 3;
-    const at = [[[0, 0]], [[-20, -4], [18, 0]], [[-26, -4], [26, -4], [0, 2]]][n - 1];
-    return at.map(([x, y], i) => `<g transform="translate(${x} ${y}) scale(${n === 1 ? 0.95 : 0.8})">${fox(['#3b4a57', '#7a2f3f', '#2f5b46'][i])}</g>`).join('');
-  }
+  const EYES = '<g class="eyes">' + C(-9, -40, 6.5, '#fff') + C(9, -40, 6.5, '#fff') + C(-8, -40, 3, INK) + C(10, -40, 3, INK) + '</g>';
+  const SACK = '<g class="sack">' + P('M-46-20Q-52-52-34-56l-6-10h18l-6 10Q-10-48-14-18-30-8-46-20z', '#a3703c') + line('M-40-56h14', '#6b4326', 4) + '</g>';
+  const STARS = '<g class="stars">' + [[-24, -92], [0, -102], [24, -92]].map(([x, y]) => P(`M${x} ${y - 9}l3 6 6 1-5 4 2 7-6-4-6 4 2-7-5-4 6-1z`, '#ffc928')).join('') + '</g>';
+  const MARK = '<g class="mark">' + C(26, -96, 15, '#d6336c') + line('M26-104v10M26-88v1', '#fff', 5) + '</g>';
+  const foxes = ['#3b4a57', '#7a2f3f', '#2f5b46'].map((hat) => `<g class="body">${fox(hat)}</g>${EYES}${SACK}${STARS}${MARK}`);
   const goose = () => E(0, 0, 24, 6, 'rgba(18,50,59,.22)') + line('M-6-8V-1M6-8V-1', '#f07f23', 5) + E(-2, -22, 23, 16, '#fff') + P('M-26-26l-14-10 2 18z', '#fff') + R(-20, -30, 28, 14, '#2f6fb5', 6) + line('M12-26Q20-40 14-56', '#fff', 13) + C(15, -60, 10, '#fff') + P('M22-64l16 5-16 5z', '#f07f23') + C(17, -62, 2, INK) + R(4, -92, 22, 26, '#c22f45', 4) + R(4, -72, 22, 5, '#ffd034', 1) + line('M-16-2L-16-84', '#8a5a33', 4) + P('M-21-82h10l-5-18z', '#c3ced4');
   const soldiers = () => `<g transform="translate(-19 -3) scale(.78)">${goose()}</g><g transform="translate(19 1) scale(.78)">${goose()}</g>`;
 
@@ -69,7 +69,7 @@
     function houses(t) {
       const color = ROOFS[t];
       const house = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${R(-20, -28, 40, 28, '#fff4dc', 2)}${P('M-27-26L0-54 27-26z', color)}${R(-6, -16, 12, 16, '#8a5a33', 2)}${R(9, -21, 8, 8, '#7fb7d1', 1)}</g>`;
-      return E(0, 14, 62, 20, 'rgba(120,95,50,.35)') + house(-28, 2, 0.95) + house(30, 4, 0.85) + `<g transform="translate(2 -14)">${R(-11, -52, 22, 52, '#f3e3c2', 2)}${P('M-16-50L0-80 16-50z', color)}${line('M0-78V-94', INK, 2.5)}${P('M0-94h20l-6 6 6 6H0z', '#ffd034')}${C(0, -38, 5, INK)}</g>` + house(-2, 18, 1.05);
+      return '<g transform="scale(1.18)">' + E(0, 14, 62, 20, 'rgba(120,95,50,.35)') + house(-28, 2, 0.95) + house(30, 4, 0.85) + `<g transform="translate(2 -14)">${R(-11, -52, 22, 52, '#f3e3c2', 2)}${P('M-16-50L0-80 16-50z', color)}${line('M0-78V-94', INK, 2.5)}${P('M0-94h20l-6 6 6 6H0z', '#ffd034')}${C(0, -38, 5, INK)}</g>` + house(-2, 18, 1.05) + '</g>';
     }
     function land() {
       const back = [];
@@ -93,15 +93,17 @@
     function set(next) { g = next; build(); }
     function build() {
       const [w, h] = wide ? [L.ROWS, L.COLS] : [L.COLS, L.ROWS];
-      el.innerHTML = `<svg viewBox="0 0 ${w * 100} ${h * 100}" aria-hidden="true">${land()}<g id="trail"></g><g id="signs"></g><g id="folk"></g></svg>${g.towns.map((c, t) => { const [x, y] = mid(c); return `<button type="button" class="town" data-town="${t}" style="left:${x / w}%;top:${(y + 52) / h}%"><span>${g.names[t]}</span></button>`; }).join('')}`;
+      el.innerHTML = `<svg viewBox="0 0 ${w * 100} ${h * 100}" aria-hidden="true">${land()}</svg><svg id="trail" viewBox="0 0 ${w * 100} ${h * 100}" aria-hidden="true"></svg><div id="folk" aria-hidden="true"></div>${g.towns.map((c, t) => { const [x, y] = mid(c); return `<button type="button" class="town" data-town="${t}" style="left:${x / w}%;top:${(y + 62) / h}%"><span>${g.names[t]}</span></button>`; }).join('')}<div id="words" aria-hidden="true"></div>`;
       el.style.width = `${w * unit}px`;
       el.style.height = `${h * unit}px`;
+      el.style.setProperty('--u', `${unit}px`);
       folk.clear();
+      trailKey = '';
     }
     function layout(area) {
       const [up, side] = [Math.min(area.width / L.COLS, area.height / L.ROWS), Math.min(area.width / L.ROWS, area.height / L.COLS)];
       const turned = side > up * 1.05;
-      const u = Math.floor(Math.min(Math.max(up, side), 84) * 10) / 10;
+      const u = Math.floor(Math.min(Math.max(up, side), 74) * 10) / 10;
       if (u === unit && turned === wide) return false;
       [unit, wide] = [u, turned];
       if (g) build();
@@ -112,41 +114,68 @@
     /* ---------- Who moves ---------- */
 
     const folk = new Map();
-    /** Puts a figure on a tile; it slides there in `ms`. */
-    function person(key, c, inner, { ms = 0, left = null, show = true, side = 0 } = {}) {
+    const pixels = ([x, y]) => (wide ? [(y + 0.5) * unit, (L.COLS - 0.5 - x) * unit] : [(x + 0.5) * unit, (y + 0.5) * unit]);
+    function person(key, where, inner, cls, size) {
       let f = folk.get(key);
-      const [x, y] = mid(c);
       if (!f) {
-        if (!show) return;
-        const box = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        box.innerHTML = '<g class="flip"></g>';
+        const box = document.createElement('div');
+        box.innerHTML = '<svg viewBox="-60 -110 120 118"></svg>';
+        box.style.width = `${size * unit}px`;
         el.querySelector('#folk').append(box);
-        f = { box, inner: '', flip: 1, fresh: true };
+        f = { box, inner: '', cls: '', x: 0, left: false };
         folk.set(key, f);
       }
       if (f.inner !== inner) { f.box.firstChild.innerHTML = inner; f.inner = inner; }
-      if (left !== null) f.flip = left ? -1 : 1;
-      f.box.style.transition = f.fresh || f.hidden ? 'opacity .25s' : `transform ${ms}ms linear, opacity .25s`;
-      f.box.style.transform = `translate(${x + side}px, ${y + 30}px)`;
-      f.box.firstChild.style.transform = `scaleX(${f.flip})`;
-      f.box.style.opacity = show ? 1 : 0;
-      f.fresh = false;
-      f.hidden = !show;
+      const [x, y] = pixels(where);
+      if (Math.abs(x - f.x) > 0.15) { f.left = x < f.x; f.x = x; }
+      const all = `${cls}${f.left ? ' left' : ''}`;
+      if (f.cls !== all) { f.box.className = all; f.cls = all; }
+      f.box.style.transform = `translate3d(${x.toFixed(1)}px, ${(y + unit * 0.34).toFixed(1)}px, 0)`;
+      f.box.style.zIndex = Math.round(y);
     }
-    const goesLeft = (a, b) => { const [[x], [u]] = [at(a), at(b)]; return u === x ? null : u < x; };
-    function show(s, { ms = 0, path = [], goal = -1 } = {}) {
-      const pulse = s.bands.map((b, i) => [`band${i}`, b, robbers(b.strong) + (b.hunting ? `<g class="hunt">${C(0, -104, 17, '#d6336c')}${line('M0-113v11M0-96v1', '#fff', 6)}</g>` : ''), L.sees(g, s, b.c)]);
-      for (const [key, b, inner, seen] of pulse) person(key, b.c, inner, { ms, show: seen, left: goesLeft(b.from, b.c), side: b.c === s.at ? 30 : 0 });
-      s.soldiers.forEach((p, i) => person(`soldier${i}`, p.c, soldiers(), { ms, show: L.sees(g, s, p.c, true) || g.towns.includes(p.c), left: goesLeft(p.from, p.c), side: p.c === s.at || g.towns.includes(p.c) ? 34 : 0 }));
-      person('me', s.at, coach(s.own), { ms, left: goesLeft(s.from, s.at) });
-      const old = (r) => Math.min(1, (s.clock - r.at) / 45);
-      el.querySelector('#signs').innerHTML = s.rumours.filter((r, i) => old(r) < 1 && !L.sees(g, s, s.bands[i].c)).map((r) => { const [x, y] = mid(r.c); return `<g transform="translate(${x} ${y + 26}) scale(.62)" opacity="${(0.85 - old(r) * 0.6).toFixed(2)}">${C(0, -40, 46, '#fff')}<g transform="translate(0 0) scale(.9)">${fox()}</g>${C(34, -76, 17, '#d6336c')}<text x="34" y="-68">?</text></g>`; }).join('')
-        + s.birds.map((b) => { const [x, y] = mid(b.c); return `<g class="birds" transform="translate(${x} ${y - 24})">${line('M-26-6q8-10 13 0 5-10 13 0M4-20q7-9 12 0 5-9 12 0M-4 10q6-8 10 0 4-8 10 0', INK, 5)}</g>`; }).join('');
-      el.querySelector('#trail').innerHTML = path.map((c) => { const [x, y] = mid(c); return C(x, y, c === goal ? 15 : 8, c === goal ? '#d6336c' : 'rgba(255,255,255,.95)') + (c === goal ? C(x, y, 6, '#fff') : ''); }).join('');
-      el.querySelectorAll('.town').forEach((b, t) => b.classList.toggle('here', g.towns[t] === s.at));
+    let trailKey = '';
+    let coachKey = '';
+    let coachInner = '';
+    function draw(s, goal) {
+      const { me } = s;
+      if (coachKey !== `${s.own.cart}${s.own.horse}`) { coachKey = `${s.own.cart}${s.own.horse}`; coachInner = coach(s.own); }
+      const drives = me.n !== me.c;
+      person('me', L.spot(me), coachInner, `me${drives ? ' walks' : ''}${s.safe > 0 ? ' safe' : ''}`, 1.75);
+      s.foxes.forEach((f, i) => person(`fox${i}`, L.spot(f), foxes[i % 3], `fox ${L.hidden(g, f) ? 'hides' : f.state}${f.n !== f.c && f.state !== 'dizzy' ? ' walks' : ''}`, 1.4));
+      s.soldiers.forEach((p, i) => person(`soldier${i}`, L.spot(p), SOLDIERS, `soldier${p.n !== p.c ? ' walks' : ''}${p.after ? ' halt' : ''}`, 1.5));
+      person('chest', s.chest ? L.xy(s.chest.c) : [0, 0], CHEST, s.chest ? 'chest' : 'gone', 1);
+      const shot = s.shots[0];
+      let at = [0, 0];
+      if (shot) { const k = 1 - shot.left / 0.3; const [a, b] = L.spot(s.foxes[shot.i]); at = [shot.from[0] + (a - shot.from[0]) * k, shot.from[1] + (b - shot.from[1]) * k]; }
+      person('shot', at, C(0, -60, 15, '#6b4326') + C(-4, -64, 5, '#a3703c'), shot ? 'shot' : 'gone', 1);
+      const near = s.ready <= 0 && L.aimAt(g, s) >= 0 && L.inTown(g, s) < 0;
+      const key = `${goal}|${me.path}|${me.n}|${near}`;
+      if (key !== trailKey) {
+        trailKey = key;
+        const dots = drives || me.path.length ? me.path.map((c) => { const [x, y] = mid(c); return C(x, y, c === goal ? 16 : 7, c === goal ? '#d6336c' : 'rgba(255,255,255,.85)') + (c === goal ? C(x, y, 6, '#fff') : ''); }).join('') : '';
+        el.querySelector('#trail').innerHTML = dots;
+      }
+      const mark = s.foxes.length && near ? L.aimAt(g, s) : -1;
+      folk.forEach((f, k) => { if (k.startsWith('fox')) f.box.classList.toggle('aimed', k === `fox${mark}`); });
+      const town = L.inTown(g, s);
+      el.querySelectorAll('.town').forEach((b, t) => b.classList.toggle('here', t === town));
     }
-    return { set, layout, show, tileAt, get wide() { return wide; } };
+    /** A word that rises from the merchant. */
+    function word(s, text, good = true) {
+      const [x, y] = pixels(L.spot(s.me));
+      const w = document.createElement('b');
+      w.textContent = text;
+      w.className = good ? '' : 'bad';
+      w.style.left = `${Math.max(60, Math.min(el.clientWidth - 60, x))}px`;
+      w.style.top = `${Math.max(40, y - unit)}px`;
+      el.querySelector('#words').append(w);
+      setTimeout(() => w.remove(), 1500);
+    }
+    /** A point of the map in tiles, the middle of the first tile being 0, 0. */
+    const point = (px, py) => { const [a, b] = [px / unit - 0.5, py / unit - 0.5]; return wide ? [L.COLS - 1 - b, a] : [a, b]; };
+    return { set, layout, draw, tileAt, point, word, get wide() { return wide; } };
   }
-  const picture = (who, strong) => `<svg viewBox="-70 -112 140 122" aria-hidden="true">${who === 'robbers' ? robbers(strong) : who === 'soldiers' ? soldiers() : coach(who)}</svg>`;
-  root.RoadMap = { createMap, icon, picture, THINGS, coach, robbers, soldiers };
+  const SOLDIERS = soldiers() + MARK;
+  const CHEST = E(0, 0, 34, 8, 'rgba(18,50,59,.2)') + R(-30, -36, 60, 36, '#a3703c', 4) + P('M-32-34Q-32-62 0-62T32-34z', '#c98f52') + R(-32, -38, 64, 7, '#ffc928', 2) + R(-7, -42, 14, 16, '#ffd35c', 3) + C(0, -34, 3, INK);
+  root.RoadMap = { createMap, icon, THINGS, coach, fox, soldiers };
 })(window);
