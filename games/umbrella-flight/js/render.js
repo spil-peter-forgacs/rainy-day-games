@@ -40,6 +40,7 @@
     let area = { x: 0, y: 0, w: 1, h: 1, round: 0 };
     let [u, left, high] = [40, 0, 200]; // size of one, left side of the field, where the umbrella is
     let tilt = 0;
+    let blue = '#9cc4d6';
     let pops = []; // { x, y, text, c, t }
     const random = S.rng(77);
     const sky = S.range(11).map((i) => ({ x: random(), y: i / 11 + random() * 0.06, size: 0.9 + random() * 1.9, near: 0.35 + random() * 0.5 }));
@@ -47,7 +48,7 @@
 
     function resize(box) {
       area = { round: 0, ...box };
-      const dpr = Math.min(root.devicePixelRatio || 1, 3);
+      const dpr = Math.min(root.devicePixelRatio || 1, 2); // everything moves, so finer than this only costs time
       canvas.width = Math.round(root.innerWidth * dpr);
       canvas.height = Math.round(root.innerHeight * dpr);
       canvas.dpr = dpr;
@@ -55,6 +56,10 @@
       left = area.x + (area.w - u * L.WIDE) / 2;
       high = area.y + area.h * 0.4;
       sprites = {};
+      blue = ctx.createLinearGradient(0, area.y, 0, area.y + area.h);
+      blue.addColorStop(0, '#5f86a0');
+      blue.addColorStop(0.45, '#9cc4d6');
+      blue.addColorStop(1, '#e4efe6');
       const at = root.Village.place(area.w, area.h);
       if (!village || village.file !== at.art.file) village = { file: at.art.file, img: load(base + at.art.file) };
       village.at = at;
@@ -94,11 +99,7 @@
     }
 
     function drawSky(t, wind) {
-      const g = ctx.createLinearGradient(0, area.y, 0, area.y + area.h);
-      g.addColorStop(0, '#5f86a0');
-      g.addColorStop(0.45, '#9cc4d6');
-      g.addColorStop(1, '#e4efe6');
-      ctx.fillStyle = g;
+      ctx.fillStyle = blue;
       ctx.fillRect(area.x, area.y, area.w, area.h);
       for (const c of sky) { // white clouds far away
         const y = ((((c.y - (t * c.near) / 14) % 1.3) + 1.3) % 1.3) - 0.12;
