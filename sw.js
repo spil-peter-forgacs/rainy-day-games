@@ -390,6 +390,14 @@ const FILES = [
   'games/animal-lines/js/main.js',
   'games/animal-lines/icons/icon.svg',
   'games/animal-lines/icons/picture.webp',
+
+  'games/dot-to-dot/index.html',
+  'games/dot-to-dot/css/style.css',
+  'games/dot-to-dot/js/outlines.js',
+  'games/dot-to-dot/js/logic.js',
+  'games/dot-to-dot/js/main.js',
+  'games/dot-to-dot/icons/icon.svg',
+  'games/dot-to-dot/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

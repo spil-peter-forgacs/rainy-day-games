@@ -10,7 +10,7 @@ Plain HTML, CSS and JavaScript, no build step. Open `index.html` to play.
 | `shared/` | Files used by more than one game |
 | `android/` | Android app that shows the same files |
 | `sw.js` | Offline support |
-| `tools/` | Takes the pictures for the menu (`pictures.py`) and draws the village (`village.js`) |
+| `tools/` | Takes the pictures for the menu (`pictures.py`) and draws the village (`village.js`), traces outlines for Dot to Dot (`outlines.py`) |
 
 ## Add a game
 

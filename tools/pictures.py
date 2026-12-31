@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'dot-to-dot': (17, 22, .3, ''),
     'animal-lines': (13, 4, .9, ''),
     'log-jam': (150, 3, .6, ''),
     'one-thread': (12, 0, .6, '() => { for (let i = 0; i < 22; i++) document.getElementById("hint").click(); }'),
