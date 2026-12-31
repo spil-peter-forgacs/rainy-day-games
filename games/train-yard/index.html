@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Train Yard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A mobile-friendly shunting puzzle: sort the wagons over a few tracks until the train on the platform is right.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="canvas" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"><button type="button" id="board" aria-label="Tracks"></button></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg>Undo</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="36" y="2" width="62" height="24" rx="5" fill="#1d4652"/><g transform="translate(48 16) scale(0.17)"><circle cx="0" cy="-32" r="32" fill="#e23b3f"/><path d="M0-64Q-26-32 0 0 26-32 0-64z" fill="#fff"/><path d="M-31-40Q-28-58-12-62-24-48-26-20-34-30-31-40zM31-40Q28-58 12-62 24-48 26-20 34-30 31-40z" fill="#2b7fc0"/><circle cx="0" cy="-61" r="5" fill="#ffd034"/><path d="M-20-44q3-8 9-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><path d="M39 10h18l-2 9h-14z" fill="#4a62b0"/><circle cx="43" cy="21" r="2.6" fill="#26343c"/><circle cx="53" cy="21" r="2.6" fill="#26343c"/><g transform="translate(67 16) scale(0.17)"><path d="M0-52Q-16-64-32-50-44-28-24-6-12 4 0-3 12 4 24-6 44-28 32-50 16-64 0-52z" fill="#e23b3f"/><path d="M0-52q0-14 8-20" fill="none" stroke="#7b5330" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="19" cy="-68" rx="15" ry="7" fill="#57ad55" transform="rotate(-24 19 -68)"/><path d="M-24-40q2-8 9-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><path d="M58 10h18l-2 9h-14z" fill="#c8503c"/><circle cx="62" cy="21" r="2.6" fill="#26343c"/><circle cx="72" cy="21" r="2.6" fill="#26343c"/><g transform="translate(86 16) scale(0.17)"><ellipse cx="-20" cy="-28" rx="22" ry="28" fill="#e87a1e"/><ellipse cx="20" cy="-28" rx="22" ry="28" fill="#e87a1e"/><ellipse cx="0" cy="-28" rx="22" ry="30" fill="#f7922e"/><path d="M0-56q-2-12 8-16" fill="none" stroke="#57803a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-10-44q1-6 5-8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><path d="M77 10h18l-2 9h-14z" fill="#2f7a8c"/><circle cx="81" cy="21" r="2.6" fill="#26343c"/><circle cx="91" cy="21" r="2.6" fill="#26343c"/><rect x="6" y="60" width="120" height="2" rx="1" fill="#74838c"/><rect x="30" y="40" width="9" height="17" rx="2" fill="#d23b41"/><rect x="38" y="47" width="12" height="10" rx="4" fill="#e8575c"/><rect x="44" y="41" width="3" height="7" rx="1" fill="#26343c"/><circle cx="34" cy="57" r="3.5" fill="#26343c"/><circle cx="43" cy="57.5" r="2.6" fill="#26343c"/><circle cx="48" cy="57.5" r="2.6" fill="#26343c"/><g transform="translate(62 53) scale(0.17)"><circle cx="0" cy="-32" r="32" fill="#e23b3f"/><path d="M0-64Q-26-32 0 0 26-32 0-64z" fill="#fff"/><path d="M-31-40Q-28-58-12-62-24-48-26-20-34-30-31-40zM31-40Q28-58 12-62 24-48 26-20 34-30 31-40z" fill="#2b7fc0"/><circle cx="0" cy="-61" r="5" fill="#ffd034"/><path d="M-20-44q3-8 9-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><path d="M53 47h18l-2 9h-14z" fill="#4a62b0"/><circle cx="57" cy="58" r="2.6" fill="#26343c"/><circle cx="67" cy="58" r="2.6" fill="#26343c"/><g transform="translate(82 53) scale(0.17)"><path d="M0-52Q-16-64-32-50-44-28-24-6-12 4 0-3 12 4 24-6 44-28 32-50 16-64 0-52z" fill="#e23b3f"/><path d="M0-52q0-14 8-20" fill="none" stroke="#7b5330" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="19" cy="-68" rx="15" ry="7" fill="#57ad55" transform="rotate(-24 19 -68)"/><path d="M-24-40q2-8 9-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><path d="M73 47h18l-2 9h-14z" fill="#c8503c"/><circle cx="77" cy="58" r="2.6" fill="#26343c"/><circle cx="87" cy="58" r="2.6" fill="#26343c"/><g transform="translate(102 53) scale(0.17)"><ellipse cx="-20" cy="-28" rx="22" ry="28" fill="#e87a1e"/><ellipse cx="20" cy="-28" rx="22" ry="28" fill="#e87a1e"/><ellipse cx="0" cy="-28" rx="22" ry="30" fill="#f7922e"/><path d="M0-56q-2-12 8-16" fill="none" stroke="#57803a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-10-44q1-6 5-8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><path d="M93 47h18l-2 9h-14z" fill="#2f7a8c"/><circle cx="97" cy="58" r="2.6" fill="#26343c"/><circle cx="107" cy="58" r="2.6" fill="#26343c"/></svg><p>The board shows the train that is wanted. Exactly these wagons have to stand on the platform, the top track, in this order.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="6" y="28" width="120" height="2" rx="1" fill="#74838c"/><rect x="12" y="8" width="9" height="17" rx="2" fill="#d23b41"/><rect x="20" y="15" width="12" height="10" rx="4" fill="#e8575c"/><rect x="26" y="9" width="3" height="7" rx="1" fill="#26343c"/><circle cx="16" cy="25" r="3.5" fill="#26343c"/><circle cx="25" cy="25.5" r="2.6" fill="#26343c"/><circle cx="30" cy="25.5" r="2.6" fill="#26343c"/><g transform="translate(66 21) scale(0.17)"><path d="M-34-52l14-20h40l14 20L0-4z" fill="#5fd3c4"/><path d="M-34-52h22L0-4zM34-52H12L0-4z" fill="#2fb5a3"/><path d="M-20-72l8 20h24l8-20z" fill="#b5f0e6"/></g><path d="M57 15h18l-2 9h-14z" fill="#3f8f6a"/><circle cx="61" cy="26" r="2.6" fill="#26343c"/><circle cx="71" cy="26" r="2.6" fill="#26343c"/><g transform="translate(86 21) scale(0.17)"><path d="M0-52Q-16-64-32-50-44-28-24-6-12 4 0-3 12 4 24-6 44-28 32-50 16-64 0-52z" fill="#e23b3f"/><path d="M0-52q0-14 8-20" fill="none" stroke="#7b5330" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="19" cy="-68" rx="15" ry="7" fill="#57ad55" transform="rotate(-24 19 -68)"/><path d="M-24-40q2-8 9-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><path d="M77 15h18l-2 9h-14z" fill="#c8503c"/><circle cx="81" cy="26" r="2.6" fill="#26343c"/><circle cx="91" cy="26" r="2.6" fill="#26343c"/><circle cx="66" cy="20" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="66" cy="20" r="3.5" fill="var(--accent)"/><rect x="6" y="62" width="120" height="2" rx="1" fill="#74838c"/><g transform="translate(106 55) scale(0.17)"><circle cx="0" cy="-32" r="32" fill="#e23b3f"/><path d="M0-64Q-26-32 0 0 26-32 0-64z" fill="#fff"/><path d="M-31-40Q-28-58-12-62-24-48-26-20-34-30-31-40zM31-40Q28-58 12-62 24-48 26-20 34-30 31-40z" fill="#2b7fc0"/><circle cx="0" cy="-61" r="5" fill="#ffd034"/><path d="M-20-44q3-8 9-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><path d="M97 49h18l-2 9h-14z" fill="#4a62b0"/><circle cx="101" cy="60" r="2.6" fill="#26343c"/><circle cx="111" cy="60" r="2.6" fill="#26343c"/><path d="M66 34V52" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M61 47l5 6 5-6" fill="none" stroke="var(--accent)" stroke-width="3"/></svg><p>Tap a wagon, then the track it should go to. Or drag it there. Wagons in front of it come along.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="6" y="50" width="120" height="2" rx="1" fill="#74838c"/><rect x="40" y="30" width="9" height="17" rx="2" fill="#d23b41"/><rect x="48" y="37" width="12" height="10" rx="4" fill="#e8575c"/><rect x="54" y="31" width="3" height="7" rx="1" fill="#26343c"/><circle cx="44" cy="47" r="3.5" fill="#26343c"/><circle cx="53" cy="47.5" r="2.6" fill="#26343c"/><circle cx="58" cy="47.5" r="2.6" fill="#26343c"/><circle cx="44" cy="24" r="8" fill="#12323b"/><text x="44" y="29" font-size="13" fill="#ffd034" font-weight="800" text-anchor="middle">2</text><g transform="translate(72 43) scale(0.17)"><path d="M-34-52l14-20h40l14 20L0-4z" fill="#5fd3c4"/><path d="M-34-52h22L0-4zM34-52H12L0-4z" fill="#2fb5a3"/><path d="M-20-72l8 20h24l8-20z" fill="#b5f0e6"/></g><path d="M63 37h18l-2 9h-14z" fill="#3f8f6a"/><circle cx="67" cy="48" r="2.6" fill="#26343c"/><circle cx="77" cy="48" r="2.6" fill="#26343c"/><g transform="translate(92 43) scale(0.17)"><path d="M0-52Q-16-64-32-50-44-28-24-6-12 4 0-3 12 4 24-6 44-28 32-50 16-64 0-52z" fill="#e23b3f"/><path d="M0-52q0-14 8-20" fill="none" stroke="#7b5330" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="19" cy="-68" rx="15" ry="7" fill="#57ad55" transform="rotate(-24 19 -68)"/><path d="M-24-40q2-8 9-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><path d="M83 37h18l-2 9h-14z" fill="#c8503c"/><circle cx="87" cy="48" r="2.6" fill="#26343c"/><circle cx="97" cy="48" r="2.6" fill="#26343c"/></svg><p>The number on the engine tells how many wagons it can pull at a time.</p></li>
+      </ol>
+      <p class="note">Every track only has room for a few wagons. The empty places are drawn on it.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="../../shared/scenery.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

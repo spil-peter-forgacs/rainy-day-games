@@ -46,4 +46,5 @@ window.GAMES = [
   { id: 'solitaire', group: 'cards', name: 'Solitaire', about: 'The classic with seven piles, every deal can be won', like: 'klondike patience cards' },
   { id: 'gem-digger', group: 'logic', name: 'Gem Digger', about: 'Dig for gems, but mind the falling stones', like: 'boulder dash digging mine rocks diamonds mole' },
   { id: 'garden-cafe', group: 'balls', name: 'Garden Cafe', about: 'Serve hungry animals before they lose patience', like: 'restaurant cooking diner serve time food' },
+  { id: 'train-yard', group: 'logic', name: 'Train Yard', about: 'Put the wagons in the right order', like: 'shunting inglenook railway wagons sort engine' },
 ];

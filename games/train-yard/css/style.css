@@ -1,0 +1,6 @@
+/* The canvas shows the yard; this button on top of it takes the finger and the keys. */
+:root { --grass: #b7dc8f; --grass2: #a9d37f; }
+@media (prefers-color-scheme: dark) { :root { --grass: #4d7a4a; --grass2: #457043; } }
+#stage { position: relative; }
+#board { position: absolute; inset: 0; z-index: 2; width: 100%; border-radius: 14px; touch-action: none; cursor: pointer; }
+@media (hover: hover) { #board:hover:enabled { background: none; } }

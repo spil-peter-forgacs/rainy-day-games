@@ -309,6 +309,15 @@ const FILES = [
   'games/garden-cafe/js/main.js',
   'games/garden-cafe/icons/icon.svg',
   'games/garden-cafe/icons/picture.webp',
+
+  'games/train-yard/index.html',
+  'games/train-yard/css/style.css',
+  'games/train-yard/js/levels.js',
+  'games/train-yard/js/logic.js',
+  'games/train-yard/js/render.js',
+  'games/train-yard/js/main.js',
+  'games/train-yard/icons/icon.svg',
+  'games/train-yard/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
