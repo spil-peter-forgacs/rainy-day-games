@@ -528,6 +528,13 @@ const FILES = [
   'games/rainbow-tunnel/js/main.js',
   'games/rainbow-tunnel/icons/icon.svg',
   'games/rainbow-tunnel/icons/picture.webp',
+  'games/whistle-stop/index.html',
+  'games/whistle-stop/css/style.css',
+  'games/whistle-stop/js/logic.js',
+  'games/whistle-stop/js/render.js',
+  'games/whistle-stop/js/main.js',
+  'games/whistle-stop/icons/icon.svg',
+  'games/whistle-stop/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

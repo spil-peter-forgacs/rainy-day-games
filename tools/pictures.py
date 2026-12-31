@@ -13,6 +13,7 @@ SHOTS = {
     'cloudburst': (2, 0, .3, 'BURST'),
     'grumpy-cloud': (9, 1, .1, ''),
     'rainbow-tunnel': (2, 0, .3, 'TUNNEL'),
+    'whistle-stop': (12, 0, 3.5, '() => { for (const i of [0, 1]) document.querySelectorAll(".train")[i].click(); document.getElementById("stage").style.gridTemplateColumns = "1fr"; for (const id of ["counts", "pad"]) document.getElementById(id).style.display = "none"; }'),
     'caterpillar-twist-3d': (19, 0, 1.5, ''),
     'word-wreath': (8, 0, 1, 'WREATH'),
     'glass-tower': (2, 0, .5, 'TOWER'),

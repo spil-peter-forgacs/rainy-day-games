@@ -73,4 +73,5 @@ window.GAMES = [
   { id: 'cloudburst', group: 'balls', name: 'Cloudburst', about: 'Balls that keep coming down', like: 'bubble shooter endless shoot colours', names: true },
   { id: 'grumpy-cloud', group: 'balls', name: 'Grumpy Cloud', about: 'Shoot a hole and cheer it up', like: 'bubble shooter moving target boss shoot colours' },
   { id: 'rainbow-tunnel', group: 'balls', name: 'Rainbow Tunnel', about: 'Balls that come towards you', like: 'bubble shooter 3d three dimensions endless shoot colours', names: true },
+  { id: 'whistle-stop', group: 'balls', name: 'Whistle Stop', about: 'Stop, load, go, and never crash', like: 'trains stations passengers goods wagons crossing traffic' },
 ];
