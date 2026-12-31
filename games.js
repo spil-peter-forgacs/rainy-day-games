@@ -75,4 +75,6 @@ window.GAMES = [
   { id: 'rainbow-tunnel', group: 'balls', name: 'Rainbow Tunnel', about: 'Balls that come towards you', like: 'bubble shooter 3d three dimensions endless shoot colours', names: true },
   { id: 'whistle-stop', group: 'balls', name: 'Whistle Stop', about: 'Stop, load, go, and never crash', like: 'trains stations passengers goods wagons crossing traffic' },
   { id: 'honey-paws', group: 'balls', name: 'Honey Paws', about: 'Sneak past wasps to flowers and honey', like: 'stealth sneak bees bear collect hide avoid' },
+  { id: 'chinese-chess', group: 'cards', name: 'Chinese Chess', about: 'Generals, cannons and a river', like: 'xiangqi board two players cannon elephant', names: true },
+  { id: 'shogi', group: 'cards', name: 'Shogi', about: 'Taken pieces come back for you', like: 'japanese chess board two players drop promote', names: true },
 ];

@@ -11,6 +11,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
     'honey-paws': (23, 0, .8, '() => { const e = (t, x, y) => document.getElementById("stage").dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, pointerId: 1, isPrimary: true, bubbles: true })); HTMLElement.prototype.setPointerCapture = () => {}; document.getElementById("counts").style.display = "none"; e("pointerdown", 200, 200); e("pointermove", 200, 170); }'),
+    'chinese-chess': (6, 0, .6, 'XIANGQI'),
+    'shogi': (6, 0, .6, 'SHOGI'),
     'cloudburst': (2, 0, .3, 'BURST'),
     'grumpy-cloud': (9, 1, .1, ''),
     'rainbow-tunnel': (2, 0, .3, 'TUNNEL'),
@@ -147,11 +149,13 @@ def play(page, extra):
           if (state.t > 9 && level.clouds.some((c) => Math.abs((c.at - state.t) * c.v) < 3)) window.requestAnimationFrame = () => 0; }; }''')
         page.keyboard.press(' ')
         page.wait_for_timeout(14000)
-    elif extra in ('BURST', 'TUNNEL', 'HEDGES', 'PEEK', 'DARTS', 'SNAKE', 'CHECKERS', 'BACKGAMMON', 'TOWER', 'WELL', 'WREATH'):
+    elif extra in ('XIANGQI', 'SHOGI', 'BURST', 'TUNNEL', 'HEDGES', 'PEEK', 'DARTS', 'SNAKE', 'CHECKERS', 'BACKGAMMON', 'TOWER', 'WELL', 'WREATH'):
         # Resumes a game in the middle; one tap ends the break.
         store, script = {
             'BURST': ('cloudburst', '''() => { const s = Logic.newGame(1, 11); for (let i = 0; i < 900; i++) { if (i % 20 === 0 && !s.balls.length) { const r = Logic.robot(s); if (r.swap) Logic.swap(s); Logic.shoot(s, r.angle); } Logic.tick(s, .1, []); } return JSON.stringify({ current: { level: 2, state: { ...s, balls: [] } } }); }'''),
             'TUNNEL': ('rainbow-tunnel', '''() => { const s = Logic.newGame(1, 4); for (let i = 0; i < 330; i++) { if (i % 24 === 0 && !s.ball) { const r = Logic.robot(s); if (r.swap) Logic.swap(s); Logic.shoot(s, r.d); } Logic.tick(s, .1, []); } return JSON.stringify({ current: { level: 2, state: { ...s, ball: null } } }); }'''),
+            'XIANGQI': ('chinese-chess', '''() => { const s = [Logic.start()]; const moves = []; let k = 7; const luck = () => (k = (k * 48271) % 2147483647) / 2147483647; while (moves.length < 18) { const p = s[s.length - 1]; const { move } = Logic.think(p, { depth: 2, ms: 9000, noise: 50, luck }); moves.push(move); s.push(Logic.play(p, move)); } return JSON.stringify({ current: { level: 6, you: 1, moves, hints: 0 } }); }'''),
+            'SHOGI': ('shogi', '''() => { const s = [Logic.start()]; const moves = []; let k = 7; const luck = () => (k = (k * 48271) % 2147483647) / 2147483647; while (moves.length < 40) { const p = s[s.length - 1]; const { move } = Logic.think(p, { depth: 2, ms: 9000, noise: 50, luck }); moves.push(move); s.push(Logic.play(p, move)); } return JSON.stringify({ current: { level: 6, you: 1, moves, hints: 0 } }); }'''),
             'HEDGES': ('four-hedges', '''() => { const s = Logic.newGame(0, 5); while (s.score < 27 || !s.star || Math.hypot(s.balls[0]?.x || 0, s.balls[0]?.y || 0) > .8) { for (const b of s.balls) { const a = Logic.ahead(s, b); if (a.time < .15) Logic.raise(s, a.side); } Logic.step(s, []); }
               s.walls[Logic.ahead(s, s.balls[0]).side] = Logic.UP + Logic.REST - .1; return JSON.stringify({ current: { level: 1, state: s } }); }'''),
             'BACKGAMMON': ('backgammon', '''() => { const net = Logic.unpack(Brain); const turns = [[]]; while (turns.length < 22) { const s = Logic.replay(77, turns); if (s.steps.length) for (const x of Logic.think(s.sides[s.who], s.sides[-s.who], s.left, { net }).steps) turns[turns.length - 1].push([x.from, x.die]); turns.push([]); } return JSON.stringify({ current: { level: 6, seed: 77, turns, hints: 0 } }); }'''),
@@ -171,7 +175,7 @@ def play(page, extra):
             page.wait_for_timeout(500)
         if extra == 'WELL':
             page.add_style_tag(content='#info, #turns { display: none !important }')
-        if extra not in ('DARTS', 'SNAKE', 'CHECKERS', 'BACKGAMMON', 'WREATH'):
+        if extra not in ('DARTS', 'SNAKE', 'CHECKERS', 'BACKGAMMON', 'WREATH', 'XIANGQI', 'SHOGI'):
             page.mouse.click(x, y - 60 if extra == 'HEDGES' else y)
             page.wait_for_timeout(60)
             page.evaluate("window.requestAnimationFrame = () => 0")

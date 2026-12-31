@@ -15,6 +15,9 @@ const FILES = [
   'shared/shell.js',
   'shared/scenery.js',
   'shared/solid.js',
+  'shared/thinker.js',
+  'shared/duel.js',
+  'shared/duel.css',
   'shared/landscape.js',
   'shared/village.js',
   'shared/mole.svg',
@@ -543,6 +546,19 @@ const FILES = [
   'games/honey-paws/js/main.js',
   'games/honey-paws/icons/icon.svg',
   'games/honey-paws/icons/picture.webp',
+  'games/chinese-chess/index.html',
+  'games/chinese-chess/css/style.css',
+  'games/chinese-chess/js/logic.js',
+  'games/chinese-chess/js/main.js',
+  'games/chinese-chess/icons/icon.svg',
+  'games/chinese-chess/icons/picture.webp',
+
+  'games/shogi/index.html',
+  'games/shogi/css/style.css',
+  'games/shogi/js/logic.js',
+  'games/shogi/js/main.js',
+  'games/shogi/icons/icon.svg',
+  'games/shogi/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

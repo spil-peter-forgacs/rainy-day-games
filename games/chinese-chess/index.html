@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Chinese Chess</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Chinese chess (xiangqi) for one or two, mobile-friendly, against five animals or a friend on one phone.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="../../shared/duel.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"><div id="far" class="side"></div><div id="board" role="group" aria-label="Board"></div><div id="near" class="side"></div></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg>Undo</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="13" y="7" width="106" height="58" rx="4" fill="#f3dcae"/><path d="M18 12H114M18 36H114M18 60H114M18 12V60M42 12V60M66 12V60M90 12V60M114 12V60" fill="none" stroke="#7a5326" stroke-width="1.2"/><g transform="translate(18 60) scale(0.42)"><circle cx="0" cy="0" r="44" fill="#fff6e0"/><circle r="38" fill="none" stroke="#c8202f" stroke-width="4"/><g fill="#c8202f"><path d="M-25 18L-28-14-13-3 0-24 13-3 28-14 25 18z"/><path d="M-25 20H25V26H-25z"/></g></g><g transform="translate(66 36) scale(0.42)"><circle cx="0" cy="0" r="44" fill="#e6eef0"/><circle r="38" fill="none" stroke="#1d3b52" stroke-width="4"/><g fill="#1d3b52"><path d="M-22-24H-12V-17H-5V-24H5V-17H12V-24H22V-9H15L17 14H-17L-15-9H-22z"/><path d="M-22 16H22V25H-22z"/></g></g><g transform="translate(114 12) scale(0.42)"><circle cx="0" cy="0" r="44" fill="#fff6e0"/><circle r="38" fill="none" stroke="#c8202f" stroke-width="4"/><g fill="#c8202f"><path d="M0-27L6-17V6H-6V-17z"/><path d="M-14 6H14V12H-14z"/><path d="M-4 12H4V24H-4z"/></g></g><path d="M18 50V24" fill="none" stroke="#d6336c" stroke-width="2.5" stroke-dasharray="1 5"/></svg><p>Tap a piece, then where it goes. Pieces stand on the crossings of the lines. Take the general to win: it stays in its palace with the guards.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="13" y="31" width="106" height="34" rx="4" fill="#f3dcae"/><path d="M18 36H114M18 60H114M18 36V60M42 36V60M66 36V60M90 36V60M114 36V60" fill="none" stroke="#7a5326" stroke-width="1.2"/><g transform="translate(18 48) scale(0.42)"><circle cx="0" cy="0" r="44" fill="#fff6e0"/><circle r="38" fill="none" stroke="#c8202f" stroke-width="4"/><g fill="#c8202f"><path d="M-27-3L16-23 23-9-20 9z"/><path d="M19-26l9 17-5 3-9-17z"/><circle cx="-4" cy="12" r="13"/><circle fill="#fff6e0" cx="-4" cy="12" r="5"/></g></g><g transform="translate(66 48) scale(0.36)"><circle cx="0" cy="0" r="44" fill="#e6eef0"/><circle r="38" fill="none" stroke="#1d3b52" stroke-width="4"/><g fill="#1d3b52"><path d="M0-27L6-17V6H-6V-17z"/><path d="M-14 6H14V12H-14z"/><path d="M-4 12H4V24H-4z"/></g></g><g transform="translate(114 48) scale(0.42)"><circle cx="0" cy="0" r="44" fill="#e6eef0"/><circle r="38" fill="none" stroke="#1d3b52" stroke-width="4"/><g fill="#1d3b52"><path d="M-20 24H18Q20 6 12-8 6-18-2-20L-6-27-10-18Q-18-12-25 2-27 9-20 10-14 8-8 5-10 13-20 24z"/><circle fill="#fff6e0" cx="-9" cy="-7" r="2.8"/></g></g><path d="M24 34Q66-8 108 32M100 30l9 3 1-10" fill="none" stroke="#d6336c" stroke-width="3"/></svg><p>The cannon moves like a chariot, any distance straight on. To take something it has to jump over exactly one piece.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="13" y="7" width="106" height="58" rx="4" fill="#f3dcae"/><path d="M18 12H114M18 36H114M18 60H114M18 12V60M42 12V60M66 12V60M90 12V60M114 12V60" fill="none" stroke="#7a5326" stroke-width="1.2"/><rect x="13" y="24" width="106" height="24" rx="0" fill="#bfe0ea"/><g transform="translate(42 60) scale(0.36)"><circle cx="0" cy="0" r="44" fill="#fff6e0"/><circle r="38" fill="none" stroke="#c8202f" stroke-width="4"/><g fill="#c8202f"><path d="M0-27L6-17V6H-6V-17z"/><path d="M-14 6H14V12H-14z"/><path d="M-4 12H4V24H-4z"/></g></g><path d="M42 48V34M38 38l4-5 4 5" fill="none" stroke="#d6336c" stroke-width="2.5"/><g transform="translate(90 14) scale(0.36)"><circle cx="0" cy="0" r="44" fill="#fff6e0"/><circle r="38" fill="none" stroke="#c8202f" stroke-width="4"/><g fill="#c8202f"><path d="M0-27L6-17V6H-6V-17z"/><path d="M-14 6H14V12H-14z"/><path d="M-4 12H4V24H-4z"/></g></g><path d="M78 14H66M70 10l-5 4 5 4M102 14h12M110 10l5 4-5 4M90 4V0" fill="none" stroke="#d6336c" stroke-width="2.5"/></svg><p>Soldiers go one step ahead. Across the river they may also go sideways, but never back. Elephants stay on their own side.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="25" y="7" width="82" height="58" rx="4" fill="#f3dcae"/><path d="M30 12H102M30 36H102M30 60H102M30 12V60M54 12V60M78 12V60M102 12V60" fill="none" stroke="#7a5326" stroke-width="1.2"/><g transform="translate(54 60) scale(0.4)"><circle cx="0" cy="0" r="44" fill="#fff6e0"/><circle r="38" fill="none" stroke="#c8202f" stroke-width="4"/><g fill="#c8202f"><path d="M-20 24H18Q20 6 12-8 6-18-2-20L-6-27-10-18Q-18-12-25 2-27 9-20 10-14 8-8 5-10 13-20 24z"/><circle fill="#fff6e0" cx="-9" cy="-7" r="2.8"/></g></g><g transform="translate(54 36) scale(0.34)"><circle cx="0" cy="0" r="44" fill="#e6eef0"/><circle r="38" fill="none" stroke="#1d3b52" stroke-width="4"/><g fill="#1d3b52"><path d="M0-27L6-17V6H-6V-17z"/><path d="M-14 6H14V12H-14z"/><path d="M-4 12H4V24H-4z"/></g></g><path d="M25 7l10 10M35 7l-10 10" fill="none" stroke="#d6336c" stroke-width="3"/><path d="M73 7l10 10M83 7l-10 10" fill="none" stroke="#d6336c" stroke-width="3"/></svg><p>A horse goes one step straight and one slanting. A piece right beside it blocks that way.</p></li>
+      </ol>
+      <p class="note">The two generals may never face each other on an open file. Who has no move left loses. The settings show the traditional Chinese characters.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+      <label><span>Show possible moves</span><input type="checkbox" role="switch" id="set-dots"></label>
+      <label><span>Chinese characters<small>Instead of pictures on the pieces</small></span><input type="checkbox" role="switch" id="set-signs"></label>
+      <label><span>Let the other side begin<small>You play black</small></span><input type="checkbox" role="switch" id="set-second"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="../../shared/thinker.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="../../shared/duel.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
