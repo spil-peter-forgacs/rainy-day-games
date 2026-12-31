@@ -65,4 +65,5 @@ window.GAMES = [
   { id: 'garden-golf-3d', group: 'balls', name: 'Garden Golf 3D', about: 'Over hills and through mills, seen from behind the ball', like: 'mini golf minigolf putt ball hole three dimensions windmill' },
   { id: 'gone-fishing-3d', group: 'balls', name: 'Gone Fishing 3D', about: 'Cast from the jetty and reel in what bites', like: 'fish angling lake rod sea collect three dimensions' },
   { id: 'caterpillar-cube', group: 'puzzle', name: 'Caterpillar Cube', about: 'Turn the layers until every caterpillar is whole', like: 'twisty cube magic three dimensions rotate layers' },
+  { id: 'backgammon', group: 'cards', name: 'Backgammon', about: 'Bring all your stones home first', like: 'tavli dice tables race board two players', names: true },
 ];

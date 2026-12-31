@@ -464,6 +464,14 @@ const FILES = [
   'games/caterpillar-cube/js/main.js',
   'games/caterpillar-cube/icons/icon.svg',
   'games/caterpillar-cube/icons/picture.webp',
+
+  'games/backgammon/index.html',
+  'games/backgammon/css/style.css',
+  'games/backgammon/js/logic.js',
+  'games/backgammon/js/brain.js',
+  'games/backgammon/js/main.js',
+  'games/backgammon/icons/icon.svg',
+  'games/backgammon/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
