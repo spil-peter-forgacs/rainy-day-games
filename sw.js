@@ -361,6 +361,13 @@ const FILES = [
   'games/garden-snake/js/main.js',
   'games/garden-snake/icons/icon.svg',
   'games/garden-snake/icons/picture.webp',
+
+  'games/reversi/index.html',
+  'games/reversi/css/style.css',
+  'games/reversi/js/logic.js',
+  'games/reversi/js/main.js',
+  'games/reversi/icons/icon.svg',
+  'games/reversi/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

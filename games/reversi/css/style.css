@@ -1,0 +1,25 @@
+:root { --green: #5fa86a; --green2: #539a5f; --frame: #7a5230; }
+@media (prefers-color-scheme: dark) { :root { --green: #3f7a4c; --green2: #376e43; --frame: #5f4026; } }
+#stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#who { display: flex; gap: 8px; }
+#who span { display: flex; align-items: center; gap: 8px; min-width: 128px; padding: 6px 14px 6px 8px; border-radius: 16px; color: var(--muted); font-weight: 700; }
+#who span.busy { background: var(--panel); color: var(--ink); }
+#who img { width: 32px; height: 32px; }
+#who b { margin-left: auto; font-size: 1.3rem; }
+#board { position: relative; flex: none; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); width: calc(var(--cell) * 8); height: calc(var(--cell) * 8); border-radius: 6px; box-shadow: 0 0 0 7px var(--frame); touch-action: manipulation; }
+#board button { position: relative; min-width: 0; min-height: 0; padding: 0; border-radius: 0; background: var(--green); cursor: pointer; }
+#board button.odd { background: var(--green2); }
+#board button.can::before { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: rgba(255, 255, 255, .6); }
+#board button.last::before { content: ''; position: absolute; inset: 1px; border: 3px solid #fff; border-radius: 9px; }
+#board button.hint { box-shadow: inset 0 0 0 5px #d6336c, inset 0 0 0 8px #fff; }
+#board button:focus-visible { outline: 4px solid var(--accent); outline-offset: -4px; z-index: 1; }
+@media (hover: hover) { #board button.can:hover:enabled { background: color-mix(in srgb, #fff 22%, var(--green)); } }
+.stone { position: absolute; inset: 5%; transform-style: preserve-3d; transition: transform .38s ease-in-out; transition-delay: var(--late, 0s); }
+.stone.rain { transform: rotateY(180deg); }
+.stone.fresh { animation: fresh .22s ease-out; }
+@keyframes fresh { from { scale: 1.5; opacity: 0; } }
+.stone img { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.stone img + img { transform: rotateY(180deg); }
+#stage.wide { flex-direction: row; gap: 26px; }
+.wide #who { flex-direction: column; }
+@media (prefers-reduced-motion: reduce) { .stone { transition: none; } .stone.fresh { animation: none; } }

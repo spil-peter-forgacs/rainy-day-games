@@ -52,4 +52,5 @@ window.GAMES = [
   { id: 'caterpillar-twist', group: 'puzzle', name: 'Caterpillar Twist', about: 'Slide rows and columns until it is whole', like: 'cube twist rubik loop slide tiles picture' },
   { id: 'four-in-a-row', group: 'logic', name: 'Four in a Row', about: 'Suns against rain drops, alone or for two', like: 'connect four 4 drop two players board', names: true },
   { id: 'garden-snake', group: 'balls', name: 'Garden Snake', about: 'Eat, grow and mind your own tail', like: 'snake nibbles worm classic arcade', names: true },
+  { id: 'reversi', group: 'cards', name: 'Reversi', about: 'Turn the stones, have the most at the end', like: 'othello turn flip board two players', names: true },
 ];
