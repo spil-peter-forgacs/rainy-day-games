@@ -148,8 +148,11 @@
 
   // [first level, columns, rows]
   const CURVE = [
-    [1, 3, 3], [2, 4, 4], [4, 4, 5], [7, 5, 6], [12, 5, 7], [18, 6, 8], [28, 6, 9], [40, 7, 9], [60, 7, 10], [90, 8, 11],
+    [1, 3, 1], [2, 3, 2], [3, 3, 3], [5, 3, 4], [6, 4, 4], [8, 4, 5], [10, 5, 6], [12, 5, 7], [18, 6, 8], [28, 6, 9], [40, 7, 9], [60, 7, 10], [90, 8, 11],
   ];
+
+  // The first gardens are nearly done: only so many pipes are turned the wrong way.
+  const WRONG = [0, 2, 3, 3, 5];
 
   function shapeOf(level) {
     let shape = CURVE[0];
@@ -170,9 +173,10 @@
       if (!solution || openings(solution[source]) < 2) continue;
       const garden = { cols, rows, source };
       if (countSolutions(garden, solution) !== 1) continue;
-      const pipes = solution.map((pipe) => turn(pipe, Math.floor(random() * 4)));
+      const wrong = WRONG[level] && new Set(solution.map((_, i) => [random(), i]).sort((a, b) => a[0] - b[0]).slice(0, WRONG[level]).map((e) => e[1]));
+      const pipes = solution.map((pipe, i) => (wrong ? turn(pipe, wrong.has(i) ? 1 + Math.floor(random() * 3) : 0) : turn(pipe, Math.floor(random() * 4))));
       const fewest = pipes.reduce((n, pipe, i) => n + tapsNeeded(pipe, solution[i]), 0);
-      if (fewest < pipes.length * 0.7) continue;
+      if (wrong ? pipes.filter((pipe, i) => pipe !== solution[i]).length < WRONG[level] : fewest < pipes.length * 0.7) continue;
       return { ...garden, pipes, solution, fewest };
     }
   }

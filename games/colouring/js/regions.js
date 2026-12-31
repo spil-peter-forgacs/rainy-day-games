@@ -7,6 +7,8 @@
   const { W, H, FINE, coded } = root.PAGES;
   const SMALL = 110; // areas with fewer pixels (at 600 x 780) belong to their neighbours
 
+  const TINY = 13; // areas with less than this from edge to middle are filled in already
+
   root.findRegions = function (page, w, done) {
     const h = Math.round((w * H) / W);
     const { svg, areas } = coded(page);
@@ -92,8 +94,8 @@
       if (y > region.box[3]) region.box[3] = y;
       line[i] = region.ink || far[i] <= thick ? 255 : 0;
     }
-    // Eyes and other tiny spots stay as they are.
-    for (const region of regions) { region.fill = !region.ink && region.deep > 3 * 4.4 * unit; region.x /= unit; region.y /= unit; }
+    // Only areas a finger can hit are for colouring; smaller ones have their colour from the start.
+    for (const region of regions) { region.fill = !region.ink && region.deep > 3 * TINY * unit; region.x /= unit; region.y /= unit; }
     // The black lines, with soft edges.
     const soft = document.createElement('canvas');
     soft.width = w;

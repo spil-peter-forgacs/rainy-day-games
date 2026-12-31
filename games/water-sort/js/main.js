@@ -20,6 +20,7 @@
     unlocked: saved.unlocked || 1,
     scores: saved.scores || {}, // level -> [{ moves, at, extra }], best first
     fewest: saved.fewest || {}, // level -> minimum, stored once the level is solved
+    tapped: 1, // since then every fourth level has taps
     settings: Object.assign({ sound: true, vibration: true, symbols: false }, saved.settings),
   };
 
@@ -28,16 +29,19 @@
     for (const [level, moves] of Object.entries(saved.best || {})) progress.scores[level] = [{ moves }];
   }
 
+  // Levels that got taps are others than before, so their old scores say nothing any more.
+  if (!saved.tapped) for (const list of [progress.scores, progress.fewest]) for (const level of Object.keys(list)) if (L.hasTaps(+level)) delete list[level];
+
   const bestOf = (level) => (progress.scores[level] ? progress.scores[level][0].moves : 0);
 
   function save() {
-    const current = { level: game.level, board: game.board, history: game.history, moves: game.moves, extra: game.extra };
+    const current = { level: game.level, board: game.board, history: game.history, moves: game.moves, extra: game.extra, taps: game.taps };
     try { localStorage.setItem(STORE, JSON.stringify(Object.assign({ current }, progress))); } catch (e) { /* private mode */ }
   }
 
   /* ---------- State ---------- */
 
-  const game = { level: 1, board: [], start: [], history: [], moves: 0, extra: false, selected: null, won: false };
+  const game = { level: 1, board: [], start: [], history: [], moves: 0, extra: false, selected: null, tap: false, taps: [], won: false }; // tap: the selected tube pours through its tap
   let hint = null; // { from, to }
   let route = []; // remaining moves of the last solver run
   let message = '';
@@ -47,12 +51,13 @@
   const view = createRenderer($('canvas'));
 
   function startLevel(level) {
-    Object.assign(game, { level, start: L.createLevel(level), history: [], moves: 0, extra: false });
+    Object.assign(game, { level, start: L.createLevel(level), history: [], moves: 0, extra: false, taps: L.tapsOf(level) });
     game.board = L.clone(game.start);
     enterLevel(true);
   }
 
   function resume(current) {
+    if (L.hasTaps(current.level) && !current.taps) { startLevel(current.level); return; }
     Object.assign(game, current, { start: L.createLevel(current.level) });
     if (game.extra) game.start.push([]);
     enterLevel(true);
@@ -60,6 +65,8 @@
 
   function enterLevel(intro) {
     game.selected = null;
+    game.tap = false;
+    game.taps = game.taps || [];
     game.won = false;
     route = [];
     clearHint();
@@ -69,13 +76,14 @@
     relayout();
     findFewest();
     if (game.level === 1) tutorial();
+    else if (game.taps.length && !game.moves) say(game.level === 8 ? 'New: a tap lets out the bottom colour, once' : 'Taps let out the bottom colour, once', true);
     refresh();
     save();
   }
 
   /** Searches in short slices so animations stay smooth. The extra tube is not counted. */
   function findFewest() {
-    const mine = L.fewestMoves(L.createLevel(game.level));
+    const mine = L.fewestMoves(L.createLevel(game.level), 60000, L.tapsOf(game.level));
     search = mine;
     const slice = () => { if (search === mine && !mine.run(5)) setTimeout(slice, 30); };
     setTimeout(slice, 900);
@@ -88,6 +96,10 @@
     view.finish(i); // a tap on a tube that is still pouring completes that pour first
     if (game.won) return;
     const from = game.selected;
+    if (game.tap) {
+      if (from === i) { openTap(null); window.Sound.drop(); } else if (L.drainAmount(game.board, from, i)) doDrain(from, i); else refuse(i);
+      return;
+    }
     if (from === null) {
       if (!game.board[i].length || L.isComplete(game.board[i])) return refuse(i);
       select(i);
@@ -104,6 +116,28 @@
     } else {
       refuse(i);
     }
+  }
+
+  /** Chooses the tap of a tube, or none. */
+  function openTap(i) {
+    if (game.won) return;
+    view.finish();
+    if (i !== null && game.tap && game.selected === i) i = null;
+    if (i !== null && !game.board.some((_, to) => L.drainAmount(game.board, i, to))) { refuse(i); say('No tube for this colour yet'); return; }
+    view.select(null);
+    game.selected = i;
+    game.tap = i !== null;
+    view.setTaps(game.taps, i);
+    if (i !== null) { window.Sound.turn(); buzz(8); say('Now tap where it should go', true); } else say('');
+    showHint();
+    refresh();
+  }
+  function doDrain(from, to) {
+    const amount = L.drainAmount(game.board, from, to);
+    const [color] = game.board[from];
+    const before = game.board[to].length;
+    const result = L.drain(game.board, from, to);
+    after({ from, to, color, amount, result, before, tap: 1 }, view.startDrain);
   }
 
   function refuse(i) {
@@ -123,22 +157,30 @@
     const amount = L.pourAmount(game.board, from, to);
     const color = L.top(game.board[from]);
     const before = game.board[to].length;
-    const result = L.pour(game.board, from, to);
+    after({ from, to, color, amount, result: L.pour(game.board, from, to), before }, view.startPour);
+  }
+  /** What every move has in common. */
+  function after({ from, to, color, amount, result, before, tap }, start) {
     view.finish(from);
-    game.history.push({ board: game.board, moves: game.moves });
+    game.history.push({ board: game.board, moves: game.moves, taps: game.taps });
     game.board = result;
     game.moves++;
     game.selected = null;
+    game.tap = false;
+    if (tap) game.taps = game.taps.filter((t) => t !== from); // it is gone after one use
+    game.taps = game.taps.filter((t) => !L.isComplete(result[t]));
+    view.setTaps(game.taps);
+    placeTaps();
     view.select(null);
 
     // Keep the solver's route while the player follows it.
-    if (route.length && route[0][0] === from && route[0][1] === to) route.shift();
+    if (route.length && route[0][0] === from && route[0][1] === to && !route[0][2] === !tap) route.shift();
     else route = [];
     clearHint();
     say('');
 
     const complete = L.isComplete(result[to]);
-    view.startPour({
+    start({
       from, to, color, amount, result,
       onPour: (seconds) => window.Sound.pour(seconds, before, before + amount),
       onDone: () => {
@@ -146,9 +188,9 @@
         if (!view.isBusy() && L.isSolved(game.board)) win();
       },
     });
-    announce(`Poured ${amount} ${PALETTE[color].name} into tube ${to + 1}.${complete ? ' Tube finished.' : ''}`);
+    announce(`${tap ? 'Let out' : 'Poured'} ${amount} ${PALETTE[color].name} into tube ${to + 1}.${complete ? ' Tube finished.' : ''}`);
     if (!L.isSolved(result)) {
-      if (!L.usefulMoves(result).length) say(game.extra ? 'No moves left. Undo or restart.' : 'No moves left. Undo or add a tube.', true);
+      if (!L.usefulMoves(result, game.taps).length) say(game.extra ? 'No moves left. Undo or restart.' : 'No moves left. Undo or add a tube.', true);
       else if (game.level === 1) tutorial();
     }
     refresh();
@@ -210,19 +252,21 @@
   function undo() {
     if (game.won || !game.history.length) return;
     const last = game.history.pop();
-    showBoard(last.board, last.moves);
+    showBoard(last.board, last.moves, last.taps);
   }
 
   /** Restarting counts as a step you can undo, so it never needs a confirmation. */
   function restart() {
     if (game.won) { startLevel(game.level); return; }
     if (!game.moves) return;
-    game.history.push({ board: game.board, moves: game.moves });
-    showBoard(L.clone(game.start), 0);
+    game.history.push({ board: game.board, moves: game.moves, taps: game.taps });
+    showBoard(L.clone(game.start), 0, L.tapsOf(game.level));
   }
 
-  function showBoard(board, moves) {
+  function showBoard(board, moves, taps = []) {
     view.finish();
+    game.taps = taps;
+    game.tap = false;
     game.board = board;
     game.moves = moves;
     game.selected = null;
@@ -240,6 +284,8 @@
   function addTube() {
     if (game.won || game.extra) return;
     view.finish();
+    game.tap = false;
+    view.setTaps(game.taps);
     game.extra = true;
     game.board = game.board.concat([[]]);
     game.start = game.start.concat([[]]);
@@ -261,18 +307,18 @@
   function findHint() {
     if (!route.length) {
       // The shortest way from here, so hints agree with the "can be done in" number.
-      const shortest = L.fewestMoves(game.board, 20000);
+      const shortest = L.fewestMoves(game.board, 20000, game.taps);
       shortest.run();
       if (shortest.route) {
         route = shortest.route;
       } else {
-        const found = L.solve(game.board);
+        const found = L.solve(game.board, 40000, game.taps);
         if (found.status === 'unsolvable') return null;
         // If the search was cut short, any useful move is still better than nothing.
-        route = found.status === 'solved' ? found.moves : L.usefulMoves(game.board).slice(0, 1);
+        route = found.status === 'solved' ? found.moves : L.usefulMoves(game.board, game.taps).slice(0, 1);
       }
     }
-    return route[0] ? { from: route[0][0], to: route[0][1] } : null;
+    return route[0] ? { from: route[0][0], to: route[0][1], tap: !!route[0][2] } : null;
   }
 
   function askHint() {
@@ -284,14 +330,15 @@
       say(game.extra ? 'No way through from here. Undo a few moves.' : 'No way through from here. Undo or add a tube.', true);
       return;
     }
-    if (game.selected !== null && game.selected !== hint.from) select(null);
+    if (game.selected !== null && (game.selected !== hint.from || game.tap !== hint.tap)) { game.tap = false; view.setTaps(game.taps); select(null); }
     showHint();
-    announce(`Hint: pour tube ${hint.from + 1} into tube ${hint.to + 1}.`);
+    announce(hint.tap ? `Hint: open the tap of tube ${hint.from + 1} into tube ${hint.to + 1}.` : `Hint: pour tube ${hint.from + 1} into tube ${hint.to + 1}.`);
   }
 
   function showHint() {
     if (!hint) return;
-    view.setHint(game.selected === hint.from ? hint.to : hint.from);
+    const chosen = game.selected === hint.from && game.tap === hint.tap;
+    view.setHint(chosen ? hint.to : hint.from, hint.tap && !chosen);
     if (game.level === 1) {
       say(game.selected === hint.from ? 'Now tap where to pour it' : tutorialText(), true);
     }
@@ -365,11 +412,26 @@
     }));
   }
 
+  function placeTaps() {
+    $('taps').replaceChildren(...game.taps.map((i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tap';
+      button.setAttribute('aria-label', `Tap of tube ${i + 1}`);
+      button.addEventListener('click', () => openTap(i));
+      const box = view.tapBox(i);
+      for (const side of ['left', 'top', 'width', 'height']) button.style[side] = `${box[side]}px`;
+      return button;
+    }));
+  }
+
   function relayout() {
-    const boxes = view.layout($('stage').getBoundingClientRect());
+    const boxes = view.layout($('stage').getBoundingClientRect(), L.tapsOf(game.level));
     [...$('tubes').children].forEach((button, i) => {
       for (const side of ['left', 'top', 'width', 'height']) button.style[side] = `${boxes[i][side]}px`;
     });
+    view.setTaps(game.taps, game.tap ? game.selected : null);
+    placeTaps();
   }
 
   function openLevels() {

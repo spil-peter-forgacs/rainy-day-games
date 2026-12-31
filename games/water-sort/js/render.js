@@ -44,6 +44,7 @@
   const RADIUS = 0.4;
   const HEADROOM = 0.5;
   const LIFT = 0.38;
+  const RAISE = 1.4; // height of the stand under a tube with a tap
 
   /* ---------- Geometry ---------- */
 
@@ -140,6 +141,10 @@
     let drops = [];
     let shelves = [];
     let hint = null;
+    let stands = []; // tubes on a stand, since they have or had a tap
+    let taps = []; // tubes with a tap
+    let tapOn = null; // the one that is chosen
+    let tapHint = null;
     let showSymbols = false;
     let size = 40;
     let theme = {};
@@ -186,8 +191,9 @@
       wake();
     }
 
-    /** Fits the tubes into `area` (CSS pixels) and returns the tap area of each one. */
-    function layout(area) {
+    /** Fits the tubes into `area` (CSS pixels) and returns the place for a finger of each one. */
+    function layout(area, onStands = []) {
+      stands = onStands;
       const dpr = Math.min(root.devicePixelRatio || 1, 3);
       canvas.width = Math.round(root.innerWidth * dpr);
       canvas.height = Math.round(root.innerHeight * dpr);
@@ -195,7 +201,7 @@
 
       const n = tubes.length;
       const gapX = 0.46;
-      const rowH = HEIGHT + 1.05;
+      const rowH = HEIGHT + 1.05 + (stands.length ? RAISE : 0);
       let best = { w: 0 };
       for (let rows = 1; rows <= 4; rows++) {
         const cols = Math.ceil(n / rows);
@@ -216,10 +222,11 @@
         for (let c = 0; c < inRow; c++, index++) {
           const x = left + (0.5 + c * (1 + gapX)) * size;
           tubes[index].x = x;
-          tubes[index].y = base;
+          const foot = base - (stands.includes(index) ? RAISE * size : 0);
+          tubes[index].y = foot;
           boxes.push({
-            left: x - (0.5 + gapX / 2) * size, top: base - (HEIGHT + 0.6) * size,
-            width: (1 + gapX) * size, height: (HEIGHT + 0.75) * size,
+            left: x - (0.5 + gapX / 2) * size, top: foot - (HEIGHT + 0.6) * size,
+            width: (1 + gapX) * size, height: (HEIGHT + (foot < base ? 0.6 : 0.75)) * size,
           });
         }
       }
@@ -307,9 +314,160 @@
         tubes[i].layers = toLayers(a.result[i]);
         tubes[i].lift = 0;
       }
-      if (!reduced.matches) tubes[a.from].sloshV += a.side * 1.6;
+      if (!reduced.matches && !a.drain) tubes[a.from].sloshV += a.side * 1.6;
+      if (root.Logic.isComplete(a.result[a.from])) tubes[a.from].corkTo = 1;
       if (root.Logic.isComplete(a.result[a.to])) tubes[a.to].corkTo = 1;
       if (a.onDone) a.onDone();
+    }
+
+    /** The bottom colour runs through the tap into a jug, and the jug pours it into another tube. */
+    function startDrain({ from, to, color, amount, result, onPour, onDone }) {
+      const [src, dst] = [tubes[from], tubes[to]];
+      src.fill = dst.fill = 1;
+      src.liftTo = 0;
+      const last = dst.layers[dst.layers.length - 1];
+      if (!last || last.c !== color) dst.layers.push({ c: color, v: 0 });
+      const speed = reduced.matches ? 0.4 : 1;
+      const side = src.x === dst.x ? (dst.x > canvas.clientWidth / 2 ? 1 : -1) : (src.x < dst.x ? 1 : -1);
+      anims.push({
+        drain: true, from, to, color, amount, result, onPour, onDone, side, t: 0,
+        open: 0.14 * speed, run: (0.16 + 0.12 * amount) * speed, fly: 0.36 * speed, pour: (0.12 + 0.12 * amount) * speed, away: 0.16 * speed,
+        srcV: src.layers[0].v, dstV: dst.layers[dst.layers.length - 1].v, heard: 0,
+      });
+      wake();
+    }
+    function stepDrain(a, dt) {
+      a.t += dt;
+      const [src, dst] = [tubes[a.from], tubes[a.to]];
+      const run = clamp01((a.t - a.open) / a.run);
+      const flown = a.open + a.run + 0.05;
+      const fly = clamp01((a.t - flown) / a.fly);
+      const pour = clamp01((a.t - flown - a.fly) / a.pour);
+      const gone = clamp01((a.t - flown - a.fly - a.pour) / a.away);
+      if (a.heard === 0 && run > 0) { a.heard = 1; if (a.onPour) a.onPour(a.run); }
+      if (a.heard === 1 && pour > 0) { a.heard = 2; if (a.onPour) a.onPour(a.pour); }
+      src.layers[0].v = a.srcV - a.amount * run;
+      dst.layers[dst.layers.length - 1].v = a.dstV + a.amount * pour;
+      if (pour > 0 && pour < 1 && !reduced.matches) dst.wave = 0.045;
+      const k = ease(fly);
+      const start = [src.x, src.y + RAISE * size];
+      const end = [dst.x - a.side * 0.5 * size, dst.y - (HEIGHT + 0.5) * size];
+      const high = Math.min(start[1], end[1]) - 0.7 * size;
+      a.jug = {
+        x: lerp(start[0], end[0], k),
+        y: (1 - k) ** 2 * start[1] + 2 * k * (1 - k) * high + k * k * end[1],
+        tilt: a.side * (0.1 * Math.sin(k * Math.PI) + Math.min(1, pour * 5) * (0.75 + 0.45 * pour)),
+        full: (a.amount * (run - pour)) / 3, alpha: Math.min(1, a.t / a.open) * (1 - gone),
+      };
+      a.running = run > 0 && run < 1;
+      a.pouring = pour > 0 && pour < 1;
+      if (gone >= 1) endPour(a);
+    }
+    function outlined(path, fill, width = 0.05) {
+      ctx.fillStyle = fill;
+      ctx.fill(path);
+      ctx.lineWidth = width;
+      ctx.strokeStyle = theme.ink;
+      ctx.lineJoin = 'round';
+      ctx.stroke(path);
+    }
+    const JUG = new Path2D('M-.36 -.56L-.3 -.04Q-.29 0 -.24 0H.24Q.29 0 .3 -.04L.36 -.56z');
+    function drawJug(a) {
+      const { x, y, tilt, full, alpha } = a.jug;
+      const dst = tubes[a.to];
+      const color = PALETTE[a.color].hex;
+      if (a.pouring) {
+        ctx.lineWidth = 0.15 * size;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(dst.x - a.side * 0.12 * size, y - 0.34 * size);
+        ctx.quadraticCurveTo(dst.x, y - 0.3 * size, dst.x, y + 0.1 * size);
+        ctx.lineTo(dst.x, dst.y + surfaceFor(OUTLINE, total(dst.layers) * UNIT) * size);
+        ctx.stroke();
+      }
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.scale(size * a.side, size);
+      ctx.rotate(tilt * a.side);
+      ctx.beginPath(); // handle, on the far side from the spout
+      ctx.arc(-0.36, -0.3, 0.15, 1.3, 5);
+      ctx.lineWidth = 0.13;
+      ctx.strokeStyle = theme.ink;
+      ctx.stroke();
+      ctx.lineWidth = 0.05;
+      ctx.strokeStyle = theme.glass;
+      ctx.stroke();
+      ctx.fillStyle = theme.glass;
+      ctx.fill(JUG);
+      if (full > 0.01) {
+        ctx.save();
+        ctx.clip(JUG);
+        ctx.rotate(-tilt * a.side);
+        ctx.fillStyle = color;
+        ctx.fillRect(-1, -(0.06 + full * 0.5) - Math.abs(tilt) * 0.14, 2, 2);
+        ctx.restore();
+      }
+      ctx.lineWidth = 0.05;
+      ctx.strokeStyle = theme.ink;
+      ctx.stroke(JUG);
+      ctx.restore();
+    }
+
+    /** The wooden stand of a tube that has, or had, a tap. */
+    function drawStand(t) {
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      ctx.scale(size, size);
+      for (const side of [-1, 1]) {
+        const leg = new Path2D();
+        leg.moveTo(side * 0.4, 0.1);
+        leg.lineTo(side * 0.52, 0.1);
+        leg.lineTo(side * 0.62, RAISE);
+        leg.lineTo(side * 0.48, RAISE);
+        leg.closePath();
+        outlined(leg, '#a9713f');
+      }
+      const top = new Path2D();
+      top.roundRect(-0.62, 0, 1.24, 0.17, 0.05);
+      outlined(top, '#c98d55');
+      ctx.restore();
+    }
+    /** The brass tap under a tube: pipe, body, spout and a red lever that turns when it is open. */
+    function drawTap(t, open, running, color) {
+      const marked = tapHint !== null && tubes[tapHint] === t;
+      const pulse = reduced.matches ? 0 : Math.sin(clock * 6);
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      ctx.scale(size, size);
+      if (marked) {
+        ctx.beginPath();
+        ctx.arc(0, 0.6, 0.55 + pulse * 0.03, 0, 7);
+        ctx.lineWidth = 0.1;
+        ctx.strokeStyle = theme.accent;
+        ctx.stroke();
+      }
+      if (running) {
+        ctx.fillStyle = color;
+        ctx.fillRect(-0.08, 0.7, 0.16, RAISE - 0.74);
+      }
+      const brass = ctx.createLinearGradient(-0.2, 0, 0.2, 0);
+      for (const [at, c] of [[0, '#b97a1c'], [0.3, '#ffe08a'], [0.6, '#eab03e'], [1, '#a96a14']]) brass.addColorStop(at, c);
+      outlined(new Path2D('M-.09 .17H.09V.34H-.09z'), brass);
+      outlined(new Path2D('M-.11 .56L-.15 .8H.15L.11 .56z'), brass);
+      const body = new Path2D();
+      body.roundRect(-0.21, 0.3, 0.42, 0.3, 0.1);
+      outlined(body, brass);
+      ctx.translate(0, 0.45);
+      ctx.rotate(open ? Math.PI / 2 : 0);
+      const lever = new Path2D();
+      lever.roundRect(-0.36, -0.065, 0.72, 0.13, 0.065);
+      outlined(lever, '#e5484d', 0.045);
+      const knob = new Path2D();
+      knob.arc(0, 0, 0.085, 0, 7);
+      outlined(knob, '#fff3d6', 0.04);
+      ctx.restore();
     }
 
     /** Skips to the end of any pour that involves this tube (or all of them). */
@@ -454,8 +612,15 @@
       ctx.clearRect(0, 0, root.innerWidth, root.innerHeight);
       ctx.fillStyle = theme.shelf;
       for (const s of shelves) ctx.fillRect(s.x, s.y + 1, s.width, Math.max(3, size * 0.09));
-      const moving = new Set(anims.map((a) => a.from));
-      tubes.forEach((t, i) => { if (!moving.has(i)) drawTube(t, null); });
+      const moving = new Set(anims.filter((a) => !a.drain).map((a) => a.from));
+      tubes.forEach((t, i) => {
+        if (stands.includes(i)) {
+          const a = anims.find((one) => one.drain && one.from === i);
+          drawStand(t);
+          if (a ? a.t < a.open + a.run + a.fly * 0.6 : taps.includes(i)) drawTap(t, tapOn === i || (a && a.t < a.open + a.run), a && a.running, a && PALETTE[a.color].hex);
+        }
+        if (!moving.has(i)) drawTube(t, null);
+      });
       for (const a of anims) {
         if (a.stream) {
           ctx.strokeStyle = PALETTE[a.color].hex;
@@ -468,6 +633,7 @@
         }
       }
       for (const a of anims) if (a.pose) drawTube(tubes[a.from], a.pose);
+      for (const a of anims) if (a.jug) drawJug(a);
       if (hint !== null) drawHint();
       for (const d of drops) {
         ctx.globalAlpha = clamp01(d.life * 2);
@@ -481,8 +647,8 @@
 
     function step(dt) {
       clock += dt;
-      let busy = hint !== null && !reduced.matches;
-      for (const a of anims.slice()) stepPour(a, dt);
+      let busy = (hint !== null || tapHint !== null || tapOn !== null) && !reduced.matches;
+      for (const a of anims.slice()) (a.drain ? stepDrain : stepPour)(a, dt);
       const towards = (v, goal, rate) => (v < goal ? Math.min(goal, v + rate * dt) : Math.max(goal, v - rate * dt));
       for (const t of tubes) {
         t.lift = towards(t.lift, t.liftTo, 8);
@@ -541,7 +707,7 @@
     }
 
     return {
-      setBoard, layout, startPour, finish, celebrate, readTheme,
+      setBoard, layout, startPour, startDrain, finish, celebrate, readTheme,
       isBusy: () => anims.length > 0,
       select(i) {
         tubes.forEach((t, k) => {
@@ -552,7 +718,10 @@
         wake();
       },
       shake(i) { if (!reduced.matches) tubes[i].shake = 0.3; wake(); },
-      setHint(i) { hint = i; wake(); },
+      setHint(i, tap = false) { hint = tap ? null : i; tapHint = tap ? i : null; wake(); },
+      setTaps(list, on = null) { taps = list; tapOn = on; wake(); },
+      /** Where a finger finds the tap of a tube. */
+      tapBox: (i) => ({ left: tubes[i].x - 0.73 * size, top: tubes[i].y, width: 1.46 * size, height: (RAISE + 0.15) * size }),
       setSymbols(on) { showSymbols = on; wake(); },
     };
   }

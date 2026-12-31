@@ -38,7 +38,8 @@
     }
 
     const middle = (cell) => [(cell % garden.size) + 0.5, Math.floor(cell / garden.size) + 0.5];
-    const pond = () => middle(garden.cells.indexOf(L.POND));
+    /** The middle of the pond, which has one cell or four. */
+    const pond = () => { const [x, y] = middle(garden.cells.indexOf(L.POND)); return garden.need ? [x + 0.5, y + 0.5] : [x, y]; };
 
     /** Puts everyone in place without moving. */
     function setGarden(next, list) {
@@ -162,7 +163,7 @@
           ctx.fill();
           ctx.fillStyle = '#8b9aa0';
           for (const dx of [-0.19, 0, 0.19]) ctx.fillRect(x + dx - 0.035, y - 0.34, 0.07, 0.68);
-        } else if (k === L.POND) {
+        } else if (k === L.POND && !garden.need) {
           disc(x, y, 0.49, theme['pond-2']);
           disc(x, y, 0.43, theme.pond);
           ctx.strokeStyle = theme['pond-2'];
@@ -182,6 +183,21 @@
           ctx.fill();
         }
       });
+      if (garden.need) {
+        patch(L.POND, 0.02, 0.45, theme['pond-2']);
+        patch(L.POND, 0.09, 0.42, theme.pond);
+        const [x, y] = pond();
+        ctx.strokeStyle = theme['pond-2'];
+        ctx.lineWidth = 0.03;
+        for (let i = 0; i < 3; i++) {
+          const t = reduced.matches ? 0.3 + i * 0.25 : (clock * 0.25 + i / 3) % 1;
+          ctx.globalAlpha = 1 - t;
+          ctx.beginPath();
+          ctx.arc(x, y, 0.1 + t * 0.75, 0, TURN);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
       patch(L.HEDGE, 0.05, 0.24, theme.hedge);
       patch(L.HEDGE, 0.05, 0.24, theme['hedge-2'], -0.07);
       cells.forEach((k, c) => {
@@ -289,7 +305,7 @@
           const [px, py] = pond();
           const k = swimming.indexOf(d);
           const a = (reduced.matches ? 0 : clock * (party > 0 ? 1.6 : 0.7)) + (k * TURN) / swimming.length;
-          const r = swimming.length > 1 || party > 0 ? 0.24 : 0.08;
+          const r = garden.need ? [0.68, 0.36][k % 2] : swimming.length > 1 || party > 0 ? 0.24 : 0.08;
           ctx.save();
           ctx.translate(px + Math.cos(a) * r, py + Math.sin(a) * r * 0.7 - (party > 0 ? Math.abs(Math.sin(clock * 6 + k)) * 0.12 : 0));
           drawDuck({ ...d, dir: Math.sin(a) < 0 ? 1 : 3 }, 0.5, 0, true);

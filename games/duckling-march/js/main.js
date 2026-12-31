@@ -17,7 +17,8 @@
   const shell = window.createShell({
     store: 'duckling-march-v1',
     unit: ['step', 'steps'],
-    done: 'All home in',
+    done: 'Home in',
+    renewed: { mark: 'crowds', levels: L.isCrowd },
     onLevel: (number) => startLevel(number),
   });
 
@@ -32,8 +33,9 @@
   }
 
   function tip(number) {
+    if (L.isCrowd(number)) return number === 10 ? 'A crowd! You may lose a few' : '';
     if (number === 1) return 'Swipe: they all step together';
-    const has = (k, kind) => L.createLevel(k).cells.includes(kind);
+    const has = (k, kind) => !L.isCrowd(k) && L.createLevel(k).cells.includes(kind);
     const first = (test) => { for (let k = 1; k < number; k++) if (test(k)) return false; return test(number); };
     if (number > 30) return '';
     if (first((k) => has(k, L.DRAIN))) return 'Mind the drains';
@@ -49,11 +51,23 @@
     refresh();
   }
 
+  /** Counts a crowd: how many are home, and how many may still get lost. */
+  function tally() {
+    $('tally').hidden = !garden.need;
+    if (!garden.need) return;
+    const lost = L.count(game.ducks, L.LOST);
+    $('safe').textContent = `${L.count(game.ducks, L.HOME)}/${garden.need}`;
+    $('gone').textContent = `${lost}/${game.ducks.length - garden.need}`;
+    $('tally').classList.toggle('over', L.isOver(garden, game.ducks));
+    $('tally').setAttribute('aria-label', `${L.count(game.ducks, L.HOME)} home, ${garden.need} needed. ${lost} lost, ${game.ducks.length - garden.need} allowed.`);
+  }
+
   function refresh() {
+    tally();
     shell.setMoves(game.moves);
     $('undo').disabled = !game.history.length;
     $('restart').disabled = !game.moves;
-    if (L.isLost(game.ducks)) shell.say('Plop! Undo to fish it out.');
+    if (L.isOver(garden, game.ducks)) shell.say(garden.need ? 'Too many lost. Undo a few steps.' : 'Plop! Undo to fish it out.');
     if (!won) shell.save({ ...game });
   }
 
@@ -68,7 +82,7 @@
 
   function go(dir) {
     if (won) return;
-    if (L.isLost(game.ducks)) { Sound.nope(); return; }
+    if (L.isOver(garden, game.ducks)) { Sound.nope(); return; }
     if (performance.now() < busy) { queue = dir; return; }
     const next = L.step(garden, game.ducks, dir);
     if (!next) {
@@ -80,7 +94,7 @@
     game.history.push(before);
     game.ducks = next;
     game.moves++;
-    won = L.isHome(next);
+    won = L.isWon(garden, next);
     clearHint();
     shell.say('');
     view.march(before, next, dir);
@@ -89,13 +103,13 @@
     setTimeout(() => {
       if (mine !== game || game.ducks !== next) return;
       const splash = next.filter((d, i) => d === L.HOME && before[i] !== L.HOME).length;
-      if (L.isLost(next)) { Sound.pour(0.5, 1, 0); shell.buzz(60); } else if (splash) { Sound.pop(3 + splash); shell.buzz(15); }
+      if (L.count(next, L.LOST) > L.count(before, L.LOST)) { Sound.pour(0.5, 1, 0); shell.buzz(60); } else if (splash) { Sound.pop(3 + splash); shell.buzz(15); }
       if (queue >= 0 && !won) { const wanted = queue; queue = -1; go(wanted); }
     }, view.HOP * 1000 + 5);
     Sound.drop();
     const home = next.filter((d) => d === L.HOME).length;
-    shell.announce(L.isLost(next) ? 'A duckling fell into a drain. Undo.' : `${L.DIRS[dir]}. ${places()} ${home ? `${home} home.` : ''}`);
-    if (won) { shell.setMoves(game.moves); shell.save({ level: game.level + 1 }); win(); } else refresh();
+    shell.announce(L.isOver(garden, next) ? 'A duckling fell into a drain. Undo.' : `${L.DIRS[dir]}. ${places()} ${home ? `${home} home.` : ''}`);
+    if (won) { tally(); shell.setMoves(game.moves); shell.save({ level: game.level + 1 }); win(); } else refresh();
   }
 
   /** Where the ducklings are, for screen readers. */
@@ -107,7 +121,7 @@
   function win() {
     const mine = garden;
     setTimeout(() => { if (garden === mine && won) { view.celebrate(); Sound.win(); shell.buzz([20, 40, 60]); } }, view.HOP * 1000 + 150);
-    setTimeout(() => { if (garden === mine && won) shell.finish(garden.way.length, { exact: game.moves === garden.way.length }); }, 1700);
+    setTimeout(() => { if (garden === mine && won) shell.finish(garden.way.length, garden.need ? { say: `${L.count(game.ducks, L.HOME)} of ${game.ducks.length} ducklings are swimming.` } : { exact: game.moves === garden.way.length }); }, 1700);
   }
 
   function undo() {
@@ -137,7 +151,7 @@
     if (won || performance.now() < busy) return;
     if (hinted >= 0) { go(hinted); return; }
     const way = L.solve(garden, game.ducks, 400000);
-    if (!way) { if (!L.isLost(game.ducks)) shell.say('No way home from here. Undo a few steps.'); return; }
+    if (!way) { if (!L.isOver(garden, game.ducks)) shell.say('No way home from here. Undo a few steps.'); return; }
     [hinted] = way;
     view.setHint(hinted);
     $('pad').querySelector(`[data-dir="${hinted}"]`).classList.add('hinted');
@@ -150,8 +164,9 @@
   function relayout() {
     if (!garden) return;
     const area = $('stage').getBoundingClientRect();
-    const tall = Math.min(area.width, area.height - 78);
-    const wide = Math.min(area.width - 226, area.height);
+    const more = garden.need ? 54 : 0;
+    const tall = Math.min(area.width, area.height - 78 - more);
+    const wide = Math.min(area.width - 226, area.height - more);
     $('stage').classList.toggle('wide', wide > tall);
     $('stage').style.setProperty('--side', `${Math.floor(Math.min(Math.max(tall, wide), garden.size * 84))}px`);
     view.layout($('board').getBoundingClientRect());

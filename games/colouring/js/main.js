@@ -27,6 +27,21 @@
   let frame = 0;
   let round = 0; // counts the pages that were opened, so late answers are ignored
 
+  // Pages of an album from before the easy pages came first move to their new numbers.
+  try {
+    for (const end of ['', '-test']) {
+      const all = JSON.parse(localStorage.getItem(`colouring-v1${end}`));
+      if (!all || !all.current || all.current.order === 2) continue;
+      const now = (n) => PAGES.findIndex((p) => p.old === +n) + 1;
+      const move = (list) => Object.fromEntries(Object.entries(list || {}).map(([n, v]) => [now(n), v]));
+      const small = JSON.parse(localStorage.getItem('colouring-thumbs-v1'));
+      if (small && !end) localStorage.setItem('colouring-thumbs-v1', JSON.stringify(move(small)));
+      const begun = Object.keys(all.current.pages || {}).length;
+      all.current = { level: begun ? now(all.current.level) : 1, pages: move(all.current.pages), order: 2 };
+      localStorage.setItem(`colouring-v1${end}`, JSON.stringify(all));
+    }
+  } catch (e) { /* private mode */ }
+
   const THUMBS = 'colouring-thumbs-v1';
   let thumbs = {};
   try { thumbs = JSON.parse(localStorage.getItem(THUMBS)) || {}; } catch (e) { /* private mode */ }
@@ -65,6 +80,7 @@
     shell.enter(n);
     shell.say('');
     $('wait').hidden = false;
+    $('onward').hidden = true;
     layout();
     for (const id of ['paint', 'lines', 'marks']) { const c = $(id); c.getContext('2d').clearRect(0, 0, c.width, c.height); }
     const pixels = Math.round(Math.min(1200, Math.max(840, size.w * Math.min(window.devicePixelRatio || 1, 3) * 1.15)));
@@ -74,11 +90,13 @@
       for (const id of ['paint', 'lines', 'marks']) { $(id).width = map.w; $(id).height = map.h; }
       paint = $('paint').getContext('2d');
       $('lines').getContext('2d').drawImage(map.lines, 0, 0);
+      map.regions.forEach((region, r) => { if (!region.ink && !region.fill) paint.drawImage(layer(r, { c: region.color, p: 0 }), region.box[0], region.box[1]); }); // too small for a finger: coloured already
       const list = album[n] || [];
       for (let i = 0; i < list.length; i += 4) { const r = regionAt(list[i], list[i + 1]); if (r >= 0) { fills[r] = { c: list[i + 2], p: list[i + 3] }; colour(r); } }
       $('wait').hidden = true;
       refresh();
-      if (n === 1 && !list.length) shell.say('Choose a colour and tap an area');
+      $('onward').hidden = coloured() < total();
+      if (n < 3 && !list.length) shell.say(n === 1 ? 'Choose a colour and tap an area' : 'You can also slide over the areas');
     }), 30);
   }
 
@@ -95,7 +113,7 @@
       const list = fills.flatMap((f, r) => (f ? [Math.round(map.regions[r].x), Math.round(map.regions[r].y), f.c, f.p] : []));
       if (list.length) album[number] = list; else delete album[number];
     }
-    shell.save({ level: number, pages: album });
+    shell.save({ level: number, pages: album, order: 2 });
   }
   /** The small picture for the album, made when one leaves the page or opens the album. */
   function keepThumb() {
@@ -172,6 +190,7 @@
     spread(r, x, y);
     refresh();
     shell.say('');
+    $('onward').hidden = coloured() < total();
     if (was < total() && coloured() === total()) celebrate();
   }
 
@@ -306,7 +325,7 @@
   const inView = (e) => { const box = $('view').getBoundingClientRect(); return [e.clientX - box.left, e.clientY - box.top]; };
   const spreadOf = () => { const [a, b] = [...fingers.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; };
   $('view').addEventListener('pointerdown', (e) => {
-    if (e.button) return;
+    if (e.button || e.target.closest('#onward')) return;
     if (!fingers.size) moved = 0; else moved = 99; // two fingers never colour
     fingers.set(e.pointerId, inView(e));
     $('view').setPointerCapture(e.pointerId);
@@ -326,7 +345,16 @@
       return;
     }
     fingers.set(e.pointerId, now);
-    moved += Math.hypot(now[0] - before[0], now[1] - before[1]);
+    const way = Math.hypot(now[0] - before[0], now[1] - before[1]);
+    moved += way;
+    if (moved > 14 && zoom.k <= 1.02 && map) { // sliding colours everything on the way that is still white
+      const k = W / size.w;
+      for (let d = 0; d <= way; d += 4) {
+        const [x, y] = [0, 1].map((i) => (before[i] + ((now[i] - before[i]) * d) / (way || 1)) * k);
+        const r = regionAt(x, y);
+        if (r >= 0 && !fills[r]) tap(x, y, 0);
+      }
+    }
     if (moved > 9 && zoom.k > 1) { zoom.x += now[0] - before[0]; zoom.y += now[1] - before[1]; place(); }
   });
   $('view').addEventListener('pointerup', (e) => {
@@ -384,6 +412,7 @@
 
   $('undo').addEventListener('click', undo);
   $('hint').addEventListener('click', magic);
+  $('onward').addEventListener('click', () => { keepThumb(); open((number % PAGES.length) + 1); });
   $('zoom').addEventListener('click', () => { if (zoom.k > 1.02) zoomTo(1, 0, 0, true); else zoomTo(2.2, size.w / 2, size.h / 2, true); });
   $('level').addEventListener('click', keepThumb, true); // before the album opens
   window.addEventListener('pagehide', keepThumb);

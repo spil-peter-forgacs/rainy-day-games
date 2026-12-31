@@ -35,6 +35,10 @@
     </header>
 
     <div id="stage">
+      <div id="tally" role="img" hidden>
+        <span><svg viewBox="0 0 32 28" aria-hidden="true"><ellipse cx="16" cy="22" rx="15" ry="5" fill="#58b7e6"/><path d="M4 13q3 9 12 9t11-8q-6-2-11 1-6 1-12-2z" fill="#ffd034"/><circle cx="21" cy="9" r="6" fill="#ffd034"/><path d="M26 8l5 2-5 2z" fill="#f07f23"/><circle cx="23" cy="8" r="1.2" fill="#12323b"/></svg><b id="safe"></b></span>
+        <span><svg viewBox="0 0 32 28" aria-hidden="true"><rect x="4" y="2" width="24" height="24" rx="4" fill="#5b6b72"/><rect x="7" y="5" width="18" height="18" rx="2" fill="#0b1a1f"/><path d="M12 5v18M20 5v18" stroke="#8b9aa0" stroke-width="2"/><circle cx="13" cy="14" r="2.6" fill="#fff"/><circle cx="19" cy="14" r="2.6" fill="#fff"/></svg><b id="gone"></b></span>
+      </div>
       <div id="board" role="img" aria-label="Garden"></div>
       <div id="pad" role="group" aria-label="Step">
         <button type="button" data-dir="3" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -82,7 +86,7 @@
         <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="25" y="27" width="19" height="19" rx="3" fill="#0b1a1f"/><rect x="28" y="28" width="1.6" height="17" rx="0" fill="#8b9aa0"/><rect x="32" y="28" width="1.6" height="17" rx="0" fill="#8b9aa0"/><rect x="36" y="28" width="1.6" height="17" rx="0" fill="#8b9aa0"/><rect x="66" y="26" width="22" height="20" rx="9" fill="#a98d6d"/><circle cx="114" cy="36" r="11" fill="#58b7e6"/></svg><p>Drains swallow ducklings, and mud holds them for one step. Lead all of them into the pond.</p></li>
         <li><svg viewBox="0 0 132 72" aria-hidden="true"><g transform="translate(40 36)"><path d="M-3 11h0M4 11h0" fill="none" stroke="#f07f23" stroke-width="4"/><path d="M-12 0Q-10 10 1 10 10 10 10 2 4-1-3 1-9 2-12 0z" fill="#ffd034"/><ellipse cx="11" cy="-3" rx="3.5" ry="2" fill="#f07f23"/><circle cx="4" cy="-5" r="7" fill="#ffd034"/><circle cx="6" cy="-6" r="1.4" fill="#12323b"/></g><path d="M56 36L70 36M64.2 32L70 36L64.2 40" fill="none" stroke="var(--accent)" stroke-width="3.5"/><g transform="translate(104 36)"><g transform="scale(-1 1)"><path d="M-3 11h0M4 11h0" fill="none" stroke="#f07f23" stroke-width="4"/><path d="M-12 0Q-10 10 1 10 10 10 10 2 4-1-3 1-9 2-12 0z" fill="#9aa7ae"/><ellipse cx="11" cy="-3" rx="3.5" ry="2" fill="#f07f23"/><circle cx="4" cy="-5" r="7" fill="#9aa7ae"/><circle cx="6" cy="-6" r="1.4" fill="#12323b"/></g></g><path d="M88 48L76 48M81.8 52L76 48L81.8 44" fill="none" stroke="var(--accent)" stroke-width="3.5"/></svg><p>The grumpy grey one goes the opposite way.</p></li>
       </ol>
-      <p class="note">Undo fishes a duckling out of the drain.</p>
+      <p class="note">Every fifth level has a whole crowd. The two numbers show how many must get home, and how many may be lost. Undo fishes a duckling out of the drain.</p>
     </div>
   </dialog>
 

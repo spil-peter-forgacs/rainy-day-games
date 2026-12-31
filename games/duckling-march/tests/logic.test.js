@@ -45,7 +45,8 @@ test('levels 1-300 work, and the solution leads everyone home', () => {
     assert.ok(g.ducks.every((d) => g.cells[d] === L.GRASS), `level ${level}`);
     let ducks = g.ducks;
     for (const dir of g.way) ducks = L.step(g, ducks, dir);
-    assert.ok(L.isHome(ducks), `level ${level}`);
+    assert.ok(L.isWon(g, ducks), `level ${level}`);
+    if (g.need) { assert.ok(g.ducks.length >= 11 && g.need === Math.ceil(g.ducks.length * 0.8)); continue; }
     assert.ok(g.way.length >= Math.min(4, L.shapeOf(level).goal - 1), `level ${level}: ${g.way.length}`);
   }
 });
@@ -69,4 +70,12 @@ test('nothing shorter exists (checked by a plain search)', () => {
     }
     assert.equal(steps, g.way.length, `level ${level}`);
   }
+});
+
+test('in a crowd most are enough, and too many lost ones end it', () => {
+  const g = { need: 4 };
+  assert.ok(L.isWon(g, [L.HOME, L.HOME, L.HOME, L.HOME, 7]));
+  assert.ok(!L.isOver(g, [L.LOST, 1, 2, 3, 4]));
+  assert.ok(L.isOver(g, [L.LOST, L.LOST, 2, 3, 4]));
+  assert.ok(L.isOver({}, [L.LOST, 1]));
 });

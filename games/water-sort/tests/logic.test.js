@@ -37,14 +37,20 @@ test('levels 1-300 are well formed and the solver route really solves them', () 
     let board = L.createLevel(level);
     const count = {};
     board.flat().forEach((c) => { count[c] = (count[c] || 0) + 1; });
-    assert.equal(Object.keys(count).length, L.colorsForLevel(level));
+    const taps = L.tapsOf(level);
+    assert.equal(taps.length > 0, L.hasTaps(level));
+    if (!taps.length) assert.equal(Object.keys(count).length, L.colorsForLevel(level));
+    else assert.equal(board.length, Object.keys(count).length + 1); // one empty tube only
     assert.ok(Object.values(count).every((n) => n === L.CAPACITY));
     assert.ok(!board.some(L.isComplete));
-    const { status, moves } = L.solve(board);
+    const { status, moves } = L.solve(board, 40000, taps);
     assert.equal(status, 'solved', `level ${level}`);
-    for (const [from, to] of moves) {
-      assert.ok(L.pourAmount(board, from, to) > 0);
-      board = L.pour(board, from, to);
+    let left = taps;
+    for (const move of moves) {
+      const [from, to, tap] = move;
+      assert.ok((tap ? L.drainAmount : L.pourAmount)(board, from, to) > 0);
+      if (tap) assert.ok(left.includes(from));
+      [board, left] = L.play(board, left, move);
     }
     assert.ok(L.isSolved(board), `level ${level}`);
   }
@@ -80,13 +86,22 @@ test('fewestMoves matches a brute-force search on small levels', () => {
 test('the fewestMoves route solves the level in exactly that many pours', () => {
   for (let level = 1; level <= 60; level++) {
     let board = L.createLevel(level);
-    const search = L.fewestMoves(board);
+    let taps = L.tapsOf(level);
+    const search = L.fewestMoves(board, 60000, taps);
     search.run();
     assert.equal(search.route.length, search.moves);
-    for (const [from, to] of search.route) {
-      assert.ok(L.pourAmount(board, from, to) > 0);
-      board = L.pour(board, from, to);
+    for (const move of search.route) {
+      assert.ok((move[2] ? L.drainAmount : L.pourAmount)(board, move[0], move[1]) > 0);
+      if (move[2]) assert.ok(taps.includes(move[0]));
+      [board, taps] = L.play(board, taps, move);
     }
     assert.ok(L.isSolved(board), `level ${level}`);
   }
+});
+
+test('a tap lets out the bottom colour, once', () => {
+  assert.deepEqual(L.drain([[1, 1, 0, 2], []], 0, 1), [[0, 2], [1, 1]]);
+  assert.equal(L.drainAmount([[1, 0], [2]], 0, 1), 0, 'other colour on top');
+  assert.equal(L.drainAmount([[1, 0], [1, 1, 1]], 0, 1), 1, 'goes on top of its own colour');
+  assert.deepEqual(L.play([[1, 0], []], [0], [0, 1, 1]), [[[0], [1]], []]);
 });

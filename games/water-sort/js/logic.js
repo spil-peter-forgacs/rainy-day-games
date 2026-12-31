@@ -1,7 +1,8 @@
 /*
  * Game rules, level generator and solver. No DOM access, so it also runs in Node.
  *
- * A board is an array of tubes; a tube is an array of colour indexes, bottom first.
+ * A board is an array of tubes; a tube is an array of colour indexes, bottom first. Some levels have `taps`: a list of
+ * tubes that can let out their bottom colour, once. A move is [from, to], with a third 1 when it goes through the tap.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -44,8 +45,25 @@
     return next;
   }
 
+  /** How many units of one colour lie at the bottom. */
+  function bottomRun(tube) { let n = 0; while (n < tube.length && tube[n] === tube[0]) n++; return n; }
+  /** Units that would run through the tap from one tube into another. */
+  function drainAmount(board, from, to) {
+    const [src, dst] = [board[from], board[to]];
+    if (from === to || !src || !dst || !src.length || isUniform(src) || dst.length >= CAPACITY || (dst.length && top(dst) !== src[0])) return 0;
+    return Math.min(bottomRun(src), CAPACITY - dst.length);
+  }
+  function drain(board, from, to) {
+    const n = drainAmount(board, from, to);
+    const next = clone(board);
+    next[to].push(...next[from].splice(0, n));
+    return next;
+  }
+  /** Plays a move of any kind: gives the board and the taps that are left. */
+  function play(board, taps, [from, to, tap]) { return tap ? [drain(board, from, to), taps.filter((t) => t !== from)] : [pour(board, from, to), taps]; }
+
   /** Legal moves, minus the ones that achieve nothing. */
-  function usefulMoves(board) {
+  function usefulMoves(board, taps = []) {
     const moves = [];
     for (let from = 0; from < board.length; from++) {
       const src = board[from];
@@ -59,6 +77,14 @@
           triedEmpty = true;
         }
         if (pourAmount(board, from, to)) moves.push([from, to]);
+      }
+    }
+    for (const from of taps) {
+      let triedEmpty = false;
+      for (let to = 0; to < board.length; to++) {
+        if (!drainAmount(board, from, to)) continue;
+        if (!board[to].length) { if (triedEmpty) continue; triedEmpty = true; }
+        moves.push([from, to, 1]);
       }
     }
     return moves;
@@ -75,8 +101,8 @@
   }
 
   // Tube order does not matter, so sorting merges equivalent boards.
-  const keyOf = (board) =>
-    board.map((t) => t.map((c) => String.fromCharCode(65 + c)).join('')).sort().join('|');
+  const keyOf = (board, taps = []) =>
+    board.map((t, i) => t.map((c) => String.fromCharCode(65 + c)).join('') + (taps.includes(i) ? '*' : '')).sort().join('|');
 
   class Heap {
     constructor() { this.a = []; }
@@ -116,25 +142,25 @@
    * status: 'solved' (moves holds the route), 'unsolvable' (search space exhausted)
    * or 'unknown' (node limit reached).
    */
-  function solve(start, maxNodes = 40000) {
+  function solve(start, maxNodes = 40000, tapsNow = []) {
     if (isSolved(start)) return { status: 'solved', moves: [] };
     const colors = new Set(start.flat()).size;
     // One pour removes at most one block, so this never overestimates.
     const h = (b) => blockCount(b) - colors;
-    const seen = new Set([keyOf(start)]);
+    const seen = new Set([keyOf(start, tapsNow)]);
     const open = new Heap();
-    open.push({ board: start, g: 0, f: 0, parent: null, move: null });
+    open.push({ board: start, taps: tapsNow, g: 0, f: 0, parent: null, move: null });
     let nodes = 0;
     while (open.size) {
       if (++nodes > maxNodes) return { status: 'unknown', moves: [] };
       const node = open.pop();
-      for (const move of usefulMoves(node.board)) {
-        const board = pour(node.board, move[0], move[1]);
-        const key = keyOf(board);
+      for (const move of usefulMoves(node.board, node.taps)) {
+        const [board, taps] = play(node.board, node.taps, move);
+        const key = keyOf(board, taps);
         if (seen.has(key)) continue;
         seen.add(key);
         const g = node.g + 1;
-        const child = { board, g, f: g + 2.5 * h(board), parent: node, move };
+        const child = { board, taps, g, f: g + 2.5 * h(board), parent: node, move };
         if (isSolved(board)) {
           const moves = [];
           for (let n = child; n.move; n = n.parent) moves.push(n.move);
@@ -152,19 +178,21 @@
    * `moves` is then the minimum and `route` the pours that reach it, or both are
    * null if there is no solution or the node limit was hit first.
    */
-  function fewestMoves(start, maxNodes = 60000) {
-    const cost = new Map([[keyOf(start), 0]]);
+  function fewestMoves(start, maxNodes = 60000, tapsNow = []) {
+    const cost = new Map([[keyOf(start, tapsNow), 0]]);
+    const colors = new Set(start.flat()).size;
     // Buckets instead of a heap: every estimate is a small whole number.
     const buckets = [];
-    const add = (board, g, key, parent, move) => {
+    const add = (board, taps, g, key, parent, move) => {
       // One pour merges at most two blocks. On top of that, every colour that is not at
       // the bottom of a tube yet needs a pour into an empty one, which merges nothing.
       const bases = new Set();
       for (const tube of board) if (tube.length) bases.add(tube[0]);
-      const f = g + blockCount(board) - bases.size;
-      (buckets[f] = buckets[f] || []).push({ board, g, key, parent, move });
+      // A tap can do both at once, so with taps left only the first part is sure.
+      const f = g + blockCount(board) - (taps.length ? colors : bases.size);
+      (buckets[f] = buckets[f] || []).push({ board, taps, g, key, parent, move });
     };
-    add(start, 0, keyOf(start), null, null);
+    add(start, tapsNow, 0, keyOf(start, tapsNow), null, null);
     let f = 0;
     let nodes = 0;
     const search = { done: false, moves: null, route: null, run };
@@ -175,7 +203,7 @@
         while (f < buckets.length && !(buckets[f] && buckets[f].length)) f++;
         if (f >= buckets.length || nodes >= maxNodes) { search.done = true; break; }
         const node = buckets[f].pop();
-        const { board, g, key } = node;
+        const { board, taps, g, key } = node;
         if (g > cost.get(key)) continue; // reached more cheaply since
         if (isSolved(board)) {
           search.moves = g;
@@ -184,13 +212,13 @@
           search.done = true;
           break;
         }
-        for (const [from, to] of usefulMoves(board)) {
-          const next = pour(board, from, to);
-          const nextKey = keyOf(next);
+        for (const step of usefulMoves(board, taps)) {
+          const [next, left] = play(board, taps, step);
+          const nextKey = keyOf(next, left);
           const known = cost.get(nextKey);
           if (known !== undefined && known <= g + 1) continue;
           cost.set(nextKey, g + 1);
-          add(next, g + 1, nextKey, node, [from, to]);
+          add(next, left, g + 1, nextKey, node, step);
         }
         if ((++nodes & 63) === 0 && Date.now() >= end) break;
       }
@@ -232,8 +260,29 @@
     return Math.min(colors, MAX_COLORS);
   }
 
+  /* ---------- Levels with taps: only one empty tube, but some tubes have a tap ---------- */
+
+  const hasTaps = (level) => level >= 8 && level % 4 === 0;
+  // The attempt that worked, for levels 8, 12, 16 ... 200.
+  const PICKS = '0 a 3 2 0 0 2 0 7 0 5 3 0 2 1 0 1 3 1 a 5 0 2 a g e 10 c 8 3 0 6 6 2 0 7 6 3 9 5 9 9 d 4 6 5 1 6 3'.split(' ').map((s) => parseInt(s, 36));
+  function tapGarden(level, attempt) {
+    const colors = Math.min(9, 3 + Math.floor(level / 16));
+    const many = Math.min(4, 2 + Math.floor(level / 60));
+    const random = rng(level * 6151 + attempt * 92821);
+    const palette = shuffle([...Array(MAX_COLORS).keys()], random).slice(0, colors);
+    const units = shuffle(palette.flatMap((c) => Array(CAPACITY).fill(c)), random);
+    const board = palette.map((_, i) => units.slice(i * CAPACITY, (i + 1) * CAPACITY));
+    const taps = shuffle(palette.map((_, i) => i), random).slice(0, many).sort((a, b) => a - b);
+    board.push([]);
+    return board.some(isUniform) ? null : { board, taps };
+  }
+  const tapLevel = (level) => { const n = (level - 8) / 4; return tapGarden(level, PICKS[n % PICKS.length] ?? 0) || { board: [], taps: [] }; };
+  /** The tubes with a tap at the beginning of a level. */
+  const tapsOf = (level) => (hasTaps(level) ? tapLevel(8 + ((level - 8) % (4 * PICKS.length))).taps : []);
+
   /** Same level number, same board, on every device. Always solvable. */
   function createLevel(level) {
+    if (hasTaps(level)) return tapLevel(8 + ((level - 8) % (4 * PICKS.length))).board;
     if (level === 1) return [[0, 1, 0, 1], [1, 0, 1, 0], []];
     const colors = colorsForLevel(level);
     for (let attempt = 0; ; attempt++) {
@@ -249,6 +298,6 @@
 
   return {
     CAPACITY, MAX_COLORS, clone, top, topRun, isComplete, isSolved, pourAmount, pour,
-    usefulMoves, solve, fewestMoves, createLevel, colorsForLevel,
+    bottomRun, drainAmount, drain, play, hasTaps, tapsOf, tapGarden, usefulMoves, solve, fewestMoves, createLevel, colorsForLevel,
   };
 });

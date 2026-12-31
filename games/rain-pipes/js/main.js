@@ -17,6 +17,7 @@
     store: 'rain-pipes-v1',
     unit: ['tap', 'taps'],
     done: 'All watered in',
+    renewed: { mark: 'easy start', levels: (n) => n < 10 },
     onLevel: (number) => startLevel(number),
   });
 
@@ -30,10 +31,13 @@
     show();
   }
 
+  const TIPS = ['', 'Tap a pipe to turn it', 'Bring water to every flower', 'Every pipe has a place'];
+
   function show() {
     view.setGarden(level, game.pipes);
     relayout();
-    shell.say(game.level === 1 && !game.moves ? 'Tap a pipe to turn it' : '');
+    shell.say(!game.moves && TIPS[game.level] ? TIPS[game.level] : '');
+    if (game.level < 3 && !game.moves) hint(); // shows where to begin
     refresh();
   }
 
@@ -67,7 +71,8 @@
     view.turn(at);
     Sound.turn();
     shell.buzz(8);
-    shell.say(game.level === 1 && game.moves < 4 ? 'Bring water to every flower' : '');
+    shell.say(game.level === 1 ? 'Bring water to every flower' : '');
+    if (game.level === 1 && !L.isSolved(level, game.pipes)) hint();
     shell.announce(`Turned. ${wateredFlowers()}.`);
     refresh();
     if (L.isSolved(level, game.pipes)) win();

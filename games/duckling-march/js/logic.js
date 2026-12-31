@@ -80,6 +80,10 @@
 
   const isHome = (ducks) => ducks.every((d) => d === HOME);
   const isLost = (ducks) => ducks.includes(LOST);
+  // In a garden with a crowd, `need` ducklings are enough.
+  const count = (ducks, what) => ducks.reduce((n, d) => n + (d === what), 0);
+  const isWon = ({ need }, ducks) => (need ? count(ducks, HOME) >= need : isHome(ducks));
+  const isOver = ({ need }, ducks) => (need ? count(ducks, LOST) > ducks.length - need : isLost(ducks));
 
   /** Ducklings that look the same are interchangeable, so sort them for a compact key. */
   function keyOf(garden, ducks) {
@@ -92,6 +96,7 @@
 
   /** Shortest way home as a list of directions, or null. */
   function solve(garden, ducks, limit = LIMIT) {
+    if (garden.need) return solveCrowd(garden, ducks);
     if (isLost(ducks)) return null;
     if (isHome(ducks)) return [];
     const seen = new Set([keyOf(garden, ducks)]);
@@ -117,7 +122,81 @@
     return null;
   }
 
+  /** Steps from every cell to the pond for one duckling alone. */
+  function distances({ size, cells }) {
+    const far = cells.map((c) => (c === POND ? 0 : 99));
+    const queue = far.map((f, i) => i).filter((i) => !far[i]);
+    for (const at of queue) for (let dir = 0; dir < 4; dir++) {
+      const to = beside(size, at, dir);
+      if (to < 0 || far[to] < 99 || cells[to] === HEDGE || cells[to] === DRAIN) continue;
+      far[to] = far[at] + 1 + (cells[to] === MUD ? 0.5 : 0);
+      queue.push(to);
+    }
+    return far;
+  }
+  /** A good way for a crowd, not always the shortest: keeps the most promising positions of every step. */
+  function solveCrowd(garden, ducks, wide = 70, most = 70) {
+    if (isWon(garden, ducks)) return [];
+    if (isOver(garden, ducks)) return null;
+    const far = distances(garden);
+    const n = far.length;
+    const spare = ducks.length - garden.need;
+    const rate = (list) => {
+      const rest = [];
+      let lost = 0;
+      for (const d of list) if (d === LOST) lost++; else if (d >= 0) rest.push(far[d % n] + (d >= n ? 0.5 : 0));
+      rest.sort((a, b) => a - b);
+      let sum = lost * 4;
+      for (let i = 0; i < rest.length - (spare - lost); i++) sum += 2 + rest[i];
+      return sum;
+    };
+    const seen = new Set();
+    let layer = [{ ducks, way: null }];
+    for (let steps = 0; steps < most && layer.length; steps++) {
+      const next = [];
+      for (const node of layer) for (let dir = 0; dir < 4; dir++) {
+        const to = step(garden, node.ducks, dir);
+        if (!to || isOver(garden, to)) continue;
+        const key = to.slice().sort((a, b) => a - b).join();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const way = { dir, before: node.way };
+        if (isWon(garden, to)) {
+          const list = [];
+          for (let w = way; w; w = w.before) list.push(w.dir);
+          return list.reverse();
+        }
+        next.push({ ducks: to, way, value: rate(to) });
+      }
+      layer = next.sort((a, b) => a.value - b.value).slice(0, wide);
+    }
+    return null;
+  }
+
   /* ---------- Levels ---------- */
+
+  /** Every fifth level has a crowd, and only most of them have to get home. */
+  const isCrowd = (level) => level >= 10 && level % 5 === 0;
+  function makeCrowd(level, attempt) {
+    const size = level < 30 ? 7 : level < 80 ? 8 : 9;
+    const many = Math.min(24, 10 + Math.floor(level / 10));
+    const random = rng(level * 7307 + attempt * 104729);
+    const n = size * size;
+    const cells = new Array(n).fill(GRASS);
+    const x = 1 + Math.floor(random() * (size - 3));
+    const y = 1 + Math.floor(random() * (size - 3));
+    for (const c of [0, 1, size, size + 1]) cells[y * size + x + c] = POND;
+    const free = cells.map((c, i) => i).filter((i) => !cells[i]);
+    const take = () => free.splice(Math.floor(random() * free.length), 1)[0];
+    for (let i = 0; i < Math.round(n * 0.12); i++) cells[take()] = HEDGE;
+    for (let i = 0; i < 2 + Math.floor(level / 40); i++) cells[take()] = DRAIN;
+    for (let i = 0; i < (level < 25 ? 0 : 1 + (level % 3)); i++) cells[take()] = MUD;
+    const ducks = Array.from({ length: many }, take);
+    const garden = { size, cells, grumpy: false, need: Math.ceil(many * 0.8) };
+    const way = solveCrowd(garden, ducks);
+    return way && { ...garden, ducks, way };
+  }
+  const CROWDS = [12, 8, 2, 0, 37, 20, 18, 7, 8, 7, 4, 40, 36, 10, 10, 21, 7, 2, 8, 6, 4, 9, 3, 7, 5, 20, 2, 7, 14, 7, 36, 4, 19, 25, 1, 5, 8, 24, 7]; // the attempts that gave good gardens
 
   /** What level k is made of. */
   function shapeOf(level) {
@@ -160,11 +239,12 @@
 
   /** Same level number, same garden, on every device. After level 200 come 101 to 200, turned over. */
   function createLevel(level) {
+    if (isCrowd(level) && level <= PICKS.length) return makeCrowd(level, CROWDS[level / 5 - 2]);
     if (level <= PICKS.length) return makeGarden(level, PICKS[level - 1]);
-    const { size, cells, grumpy, ducks, way } = createLevel(101 + ((level - PICKS.length - 1) % 100));
+    const { size, cells, grumpy, ducks, way, need } = createLevel(101 + ((level - PICKS.length - 1) % 100));
     const turned = (c) => (c % size) * size + Math.floor(c / size); // rows become columns
-    return { size, grumpy, cells: cells.map((_, c) => cells[turned(c)]), ducks: ducks.map(turned), way: way.map((d) => [3, 2, 1, 0][d]) };
+    return { size, grumpy, ...(need && { need }), cells: cells.map((_, c) => cells[turned(c)]), ducks: ducks.map(turned), way: way.map((d) => [3, 2, 1, 0][d]) };
   }
 
-  return { GRASS, HEDGE, DRAIN, MUD, POND, HOME, LOST, DIRS, beside, step, isHome, isLost, solve, shapeOf, makeGarden, createLevel };
+  return { GRASS, HEDGE, DRAIN, MUD, POND, HOME, LOST, DIRS, beside, step, isHome, isLost, isWon, isOver, count, solveCrowd, isCrowd, makeCrowd, solve, shapeOf, makeGarden, createLevel };
 });

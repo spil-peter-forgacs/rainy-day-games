@@ -27,3 +27,12 @@
 .wide #pad [data-dir="1"] { grid-area: r; }
 .wide #pad [data-dir="2"] { grid-area: d; }
 .wide #pad [data-dir="3"] { grid-area: l; }
+#tally { display: flex; gap: 14px; height: 34px; }
+#tally[hidden] { display: none; }
+#tally span { display: flex; align-items: center; gap: 8px; padding: 0 14px 0 10px; border-radius: 17px; background: var(--panel); }
+#tally b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+#tally svg { width: 30px; height: 26px; stroke: none; }
+#tally.over span:last-child { background: var(--accent); color: var(--bg); }
+#stage.wide { flex-wrap: wrap; align-content: center; }
+#stage.wide #tally { width: 100%; justify-content: center; }
+#stage.wide:has(#tally:not([hidden])) { row-gap: 14px; }

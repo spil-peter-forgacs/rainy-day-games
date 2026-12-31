@@ -25,7 +25,7 @@ test('counts taps to the target position', () => {
 });
 
 test('the solution counter agrees with trying everything on small gardens', () => {
-  for (const level of [1, 2, 3]) {
+  for (const level of [1, 2, 3, 6]) {
     const { pipes, ...garden } = L.createLevel(level);
     if (pipes.length > 9) {
       assert.equal(L.countSolutions(garden, pipes), 1);

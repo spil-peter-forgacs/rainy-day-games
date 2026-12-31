@@ -1,5 +1,5 @@
 /* ---------- Tubes: invisible buttons over the canvas ---------- */
 
-#tubes { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
-.tube { position: absolute; pointer-events: auto; border-radius: 14px; }
-.tube:focus-visible { outline-offset: -3px; }
+#tubes, #taps { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+.tube, .tap { position: absolute; min-width: 0; min-height: 0; padding: 0; pointer-events: auto; border-radius: 14px; }
+.tube:focus-visible, .tap:focus-visible { outline-offset: -3px; }

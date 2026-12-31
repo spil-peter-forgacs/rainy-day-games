@@ -66,6 +66,14 @@
       settings: Object.assign({ sound: true, vibration: true, symbols: false }, options.settings, saved.settings),
     };
     let current = saved.current || null;
+    // Levels that were made anew: scores of the old ones say nothing any more. `renewed` = { mark, levels(n) }.
+    if (options.renewed) {
+      progress.renewed = options.renewed.mark;
+      if (saved.renewed !== options.renewed.mark) {
+        for (const list of [progress.scores, progress.target]) for (const n of Object.keys(list)) if (options.renewed.levels(+n)) delete list[n];
+        if (current && options.renewed.levels(current.level)) current = { level: current.level };
+      }
+    }
     let level = 1;
     let moves = 0;
     let message = '';
