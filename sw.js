@@ -602,6 +602,13 @@ const FILES = [
   'games/tarokk/js/main.js',
   'games/tarokk/icons/icon.svg',
   'games/tarokk/icons/picture.webp',
+  'games/garden-guard/index.html',
+  'games/garden-guard/css/style.css',
+  'games/garden-guard/js/logic.js',
+  'games/garden-guard/js/render.js',
+  'games/garden-guard/js/main.js',
+  'games/garden-guard/icons/icon.svg',
+  'games/garden-guard/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

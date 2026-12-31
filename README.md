@@ -35,7 +35,11 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
+<<<<<<< HEAD
 **75 games** in 4 groups.
+=======
+**72 games** in 4 groups.
+>>>>>>> 810fe80 (Add Garden Guard, plants that guard the cabbages)
 
 ### Easy going
 
@@ -110,6 +114,7 @@ favourites and what you played last.
 | [Rainbow Tunnel](https://spil-peter-forgacs.github.io/rainy-day-games/games/rainbow-tunnel/) | Balls that come towards you |
 | [Whistle Stop](https://spil-peter-forgacs.github.io/rainy-day-games/games/whistle-stop/) | Stop, load, go, and never crash |
 | [Honey Paws](https://spil-peter-forgacs.github.io/rainy-day-games/games/honey-paws/) | Sneak past wasps to flowers and honey |
+| [Garden Guard](https://spil-peter-forgacs.github.io/rainy-day-games/games/garden-guard/) | Plant flowers that guard your cabbages |
 
 ### Cards and stones
 
