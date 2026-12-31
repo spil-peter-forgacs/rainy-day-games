@@ -58,4 +58,5 @@ window.GAMES = [
   { id: 'animal-lines', group: 'puzzle', name: 'Animal Lines', about: 'Find the rows of animals in the crowd', like: 'word search find words letters grid' },
   { id: 'dot-to-dot', group: 'puzzle', name: 'Dot to Dot', about: 'Connect the numbers, see what appears', like: 'connect points draw picture count children' },
   { id: 'colouring', group: 'puzzle', name: 'Colouring', about: 'Fill pictures and patterns with colours', like: 'coloring color paint book mandala children calm', names: true },
+  { id: 'gone-fishing', group: 'balls', name: 'Gone Fishing', about: 'Bring fish home and fill your fish book', like: 'fish angling hook sea collect boat' },
 ];

@@ -1,0 +1,12 @@
+/* The canvas shows the water. Sliding works anywhere below the header. */
+#app { touch-action: none; }
+#tools button { touch-action: manipulation; }
+#shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 9px; margin: 0; padding: 0; list-style: none; }
+#shelf li { display: grid; justify-items: center; align-content: start; gap: 1px; padding: 9px 6px 10px; border-radius: 16px; background: #bfe0ea; color: #12323b; text-align: center; line-height: 1.2; }
+#shelf img { width: 104px; height: 76px; object-fit: contain; }
+#shelf small { font-size: .9rem; color: #3b5a63; }
+#shelf .unknown { background: var(--panel); color: var(--muted); }
+#shelf .unknown img { filter: brightness(0); opacity: .22; }
+#shelf .unknown small { color: var(--muted); }
+#book p { margin: 0 0 12px; color: var(--muted); }
+@media (prefers-color-scheme: dark) { #shelf .unknown img { filter: brightness(0) invert(1); opacity: .25; } #shelf li:not(.unknown) { background: #86b9c9; } #shelf li:not(.unknown) small { color: #1f3d46; } }

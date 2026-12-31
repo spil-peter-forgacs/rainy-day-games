@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'gone-fishing': (20, 0, .1, 'FISH'),
     'colouring': (12, 0, .5, 'COLOUR'),
     'dot-to-dot': (17, 22, .3, ''),
     'animal-lines': (13, 4, .9, ''),
@@ -106,6 +107,13 @@ def play(page, extra):
         for key in 'qw':
             page.keyboard.press(key)
         page.wait_for_timeout(700)
+    elif extra == 'FISH':
+        page.set_viewport_size({'width': 620, 'height': 620})
+        page.wait_for_timeout(400)
+        page.evaluate('''() => { const step = Logic.step; Logic.step = (level, state, events) => { [state.aimX, state.aimY] = Logic.robot(level, state); step(level, state, events);
+          if (state.t > 4 && state.hook >= 0 && !state.fish[state.hook].junk && Math.abs(state.y - level.d * .45) < .3) window.requestAnimationFrame = () => 0; }; }''')
+        page.keyboard.press('ArrowDown')
+        page.wait_for_timeout(15000)
     elif extra == 'COLOUR':
         page.wait_for_timeout(1500)
         page.evaluate("() => { const b = document.getElementById('hint'); for (let i = 0; i < 19 && !b.disabled; i++) b.click(); }")
