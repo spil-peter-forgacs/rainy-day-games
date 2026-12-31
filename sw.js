@@ -456,6 +456,14 @@ const FILES = [
   'games/gone-fishing-3d/js/main.js',
   'games/gone-fishing-3d/icons/icon.svg',
   'games/gone-fishing-3d/icons/picture.webp',
+
+  'games/caterpillar-cube/index.html',
+  'games/caterpillar-cube/css/style.css',
+  'games/caterpillar-cube/js/logic.js',
+  'games/caterpillar-cube/js/render.js',
+  'games/caterpillar-cube/js/main.js',
+  'games/caterpillar-cube/icons/icon.svg',
+  'games/caterpillar-cube/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
