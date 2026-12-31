@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Peekaboo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A mobile-friendly reaction game: animals pop up for a moment. Tap them in time, but leave the hedgehog alone.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="canvas" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg>Pause</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><ellipse cx="34" cy="48" rx="20" ry="7" fill="#2b2320"/><g transform="translate(34 50) scale(0.42)"><ellipse cx="-34" cy="-12" rx="20" ry="12" fill="#4a9630"/><ellipse cx="34" cy="-12" rx="20" ry="12" fill="#4a9630"/><ellipse cx="0" cy="-28" rx="42" ry="28" fill="#5aa83a"/><ellipse cx="0" cy="-20" rx="28" ry="18" fill="#b4e08b"/><circle cx="-20" cy="-56" r="15" fill="#5aa83a"/><circle cx="20" cy="-56" r="15" fill="#5aa83a"/><circle cx="-20" cy="-57" r="10" fill="#fff"/><circle cx="20" cy="-57" r="10" fill="#fff"/><circle cx="-18" cy="-57" r="5.5" fill="#12323b"/><circle cx="22" cy="-57" r="5.5" fill="#12323b"/><path d="M-22-36q22 18 44 0" fill="none" stroke="#12323b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-33" cy="-34" r="5" fill="#ff9db0"/><circle cx="33" cy="-34" r="5" fill="#ff9db0"/></g><path d="M15 49a19 7.5 0 0 0 38 0" fill="none" stroke="#a07a50" stroke-width="4"/><ellipse cx="98" cy="48" rx="20" ry="7" fill="#2b2320"/><g transform="translate(98 50) scale(0.42)"><path d="M-26-8Q-62 2-58-24" fill="none" stroke="#c98fa0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-20" rx="32" ry="22" fill="#a5abb5"/><circle cx="-2" cy="-48" r="15" fill="#a5abb5"/><circle cx="-2" cy="-48" r="9" fill="#e8b4c0"/><circle cx="20" cy="-50" r="13" fill="#959ca7"/><path d="M4-20Q14-42 34-32 50-22 46-16 38-6 18-8z" fill="#b5bbc4"/><circle cx="28" cy="-26" r="4.5" fill="#12323b"/><circle cx="47" cy="-18" r="5" fill="#e2627a"/><path d="M36-16l16 4M36-14l14 9" fill="none" stroke="#8a909b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M79 49a19 7.5 0 0 0 38 0" fill="none" stroke="#a07a50" stroke-width="4"/><circle cx="34" cy="34" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="34" cy="34" r="3.5" fill="var(--accent)"/></svg><p>Tap the animals while they look out. Five in a row, and every next one is worth more.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><ellipse cx="66" cy="50" rx="20" ry="7" fill="#2b2320"/><g transform="translate(66 52) scale(0.5)"><path d="M-52-6L-60 -12L-43.4 -18.8L-57 -30.2L-39.1 -31.2L-48.2 -46.4L-31 -41.6L-34.6 -58.9L-19.9 -48.7L-17.7 -66.3L-7.1 -51.9L0.6 -67.8L6 -50.7L18.5 -63.3L18 -45.4L33.9 -53.2L27.7 -36.4L45.3 -38.7L33.9 -24.8L40-6z" fill="#6b4630"/><path d="M10-6Q8-40 34-40 48-38 66-16 66-4 50-4z" fill="#f0c99b"/><circle cx="40" cy="-26" r="5" fill="#12323b"/><circle cx="66" cy="-13" r="6" fill="#12323b"/><circle cx="16" cy="-34" r="8" fill="#d9a878"/><path d="M44-10q6 3 11-1" fill="none" stroke="#12323b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28-3h10M24-3h10" fill="none" stroke="#d9a878" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M47 51a19 7.5 0 0 0 38 0" fill="none" stroke="#a07a50" stroke-width="4"/><g transform="translate(104 28)"><path d="M-5-5L5 5M5-5L-5 5" fill="none" stroke="#d02f3c" stroke-width="3.5"/></g></svg><p>Leave the hedgehog alone. Its spines cost you a leaf.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><g transform="translate(22 42) scale(0.3)"><path d="M0 0Q-46-20-30-62-14-76 26-92 44-34 0 0z" fill="#e8892c"/><path d="M0 0Q-2-40 18-78M-2-26l-20-14M0-42l-16-14M2-30l19-12M7-50l15-12" fill="none" stroke="#b5601a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(38 42) scale(0.3)"><path d="M0 0Q-46-20-30-62-14-76 26-92 44-34 0 0z" fill="#e8892c"/><path d="M0 0Q-2-40 18-78M-2-26l-20-14M0-42l-16-14M2-30l19-12M7-50l15-12" fill="none" stroke="#b5601a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(54 42) scale(0.3)"><path d="M0 0Q-46-20-30-62-14-76 26-92 44-34 0 0z" fill="#e8892c"/><path d="M0 0Q-2-40 18-78M-2-26l-20-14M0-42l-16-14M2-30l19-12M7-50l15-12" fill="none" stroke="#b5601a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(70 42) scale(0.3)"><path d="M0 0Q-46-20-30-62-14-76 26-92 44-34 0 0z" fill="#e8892c"/><path d="M0 0Q-2-40 18-78M-2-26l-20-14M0-42l-16-14M2-30l19-12M7-50l15-12" fill="none" stroke="#b5601a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(86 42) scale(0.3)"><path d="M0 0Q-46-20-30-62-14-76 26-92 44-34 0 0z" fill="#e8892c"/><path d="M0 0Q-2-40 18-78M-2-26l-20-14M0-42l-16-14M2-30l19-12M7-50l15-12" fill="none" stroke="#b5601a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><ellipse cx="108" cy="50" rx="20" ry="7" fill="#2b2320"/><g transform="translate(108 52) scale(0.45)"><path d="M0 -80L10 -53.8L38 -52.4L16.2 -34.7L23.5 -7.6L0 -23L-23.5 -7.6L-16.2 -34.7L-38 -52.4L-10 -53.8z" fill="#ffd034" stroke="#f0a90c" stroke-width="5" stroke-linejoin="round"/><circle cx="-7" cy="-44" r="3" fill="#12323b"/><circle cx="7" cy="-44" r="3" fill="#12323b"/><path d="M-6-34q6 5 12 0" fill="none" stroke="#12323b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M89 51a19 7.5 0 0 0 38 0" fill="none" stroke="#a07a50" stroke-width="4"/></svg><p>An animal that gets away costs a leaf too. A star brings one back.</p></li>
+      </ol>
+      <p class="note">With several fingers it goes even better.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/scenery.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

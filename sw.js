@@ -256,6 +256,27 @@ const FILES = [
   'games/sliding-tiles/js/main.js',
   'games/sliding-tiles/icons/icon.svg',
   'games/sliding-tiles/icons/picture.webp',
+
+  'games/four-hedges/index.html',
+  'games/four-hedges/css/style.css',
+  'games/four-hedges/js/logic.js',
+  'games/four-hedges/js/main.js',
+  'games/four-hedges/icons/icon.svg',
+  'games/four-hedges/icons/picture.webp',
+
+  'games/peekaboo/index.html',
+  'games/peekaboo/css/style.css',
+  'games/peekaboo/js/logic.js',
+  'games/peekaboo/js/main.js',
+  'games/peekaboo/icons/icon.svg',
+  'games/peekaboo/icons/picture.webp',
+
+  'games/darts/index.html',
+  'games/darts/css/style.css',
+  'games/darts/js/logic.js',
+  'games/darts/js/main.js',
+  'games/darts/icons/icon.svg',
+  'games/darts/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

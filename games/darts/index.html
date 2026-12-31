@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Darts</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Mobile-friendly darts against five animals or with two players. Slide to aim, let go to throw.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="canvas" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"><div id="first" class="side"></div><div id="second" class="side"></div><button type="button" id="board" aria-label="Dartboard"></button></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><circle cx="50" cy="36" r="34.2" fill="#12323b"/><path d="M50 36L45.6 8.3L54.4 8.3z" fill="#d8433f"/><path d="M50 36L54.4 8.3L62.7 11.1z" fill="#2f9a62"/><path d="M50 36L62.7 11.1L69.8 16.2z" fill="#d8433f"/><path d="M50 36L69.8 16.2L74.9 23.3z" fill="#2f9a62"/><path d="M50 36L74.9 23.3L77.7 31.6z" fill="#d8433f"/><path d="M50 36L77.7 31.6L77.7 40.4z" fill="#2f9a62"/><path d="M50 36L77.7 40.4L74.9 48.7z" fill="#d8433f"/><path d="M50 36L74.9 48.7L69.8 55.8z" fill="#2f9a62"/><path d="M50 36L69.8 55.8L62.7 60.9z" fill="#d8433f"/><path d="M50 36L62.7 60.9L54.4 63.7z" fill="#2f9a62"/><path d="M50 36L54.4 63.7L45.6 63.7z" fill="#d8433f"/><path d="M50 36L45.6 63.7L37.3 60.9z" fill="#2f9a62"/><path d="M50 36L37.3 60.9L30.2 55.8z" fill="#d8433f"/><path d="M50 36L30.2 55.8L25.1 48.7z" fill="#2f9a62"/><path d="M50 36L25.1 48.7L22.3 40.4z" fill="#d8433f"/><path d="M50 36L22.3 40.4L22.3 31.6z" fill="#2f9a62"/><path d="M50 36L22.3 31.6L25.1 23.3z" fill="#d8433f"/><path d="M50 36L25.1 23.3L30.2 16.2z" fill="#2f9a62"/><path d="M50 36L30.2 16.2L37.3 11.1z" fill="#d8433f"/><path d="M50 36L37.3 11.1L45.6 8.3z" fill="#2f9a62"/><path d="M50 36L46.1 11.1L53.9 11.1z" fill="#24404a"/><path d="M50 36L53.9 11.1L61.4 13.5z" fill="#f6ecd2"/><path d="M50 36L61.4 13.5L67.8 18.2z" fill="#24404a"/><path d="M50 36L67.8 18.2L72.5 24.6z" fill="#f6ecd2"/><path d="M50 36L72.5 24.6L74.9 32.1z" fill="#24404a"/><path d="M50 36L74.9 32.1L74.9 39.9z" fill="#f6ecd2"/><path d="M50 36L74.9 39.9L72.5 47.4z" fill="#24404a"/><path d="M50 36L72.5 47.4L67.8 53.8z" fill="#f6ecd2"/><path d="M50 36L67.8 53.8L61.4 58.5z" fill="#24404a"/><path d="M50 36L61.4 58.5L53.9 60.9z" fill="#f6ecd2"/><path d="M50 36L53.9 60.9L46.1 60.9z" fill="#24404a"/><path d="M50 36L46.1 60.9L38.6 58.5z" fill="#f6ecd2"/><path d="M50 36L38.6 58.5L32.2 53.8z" fill="#24404a"/><path d="M50 36L32.2 53.8L27.5 47.4z" fill="#f6ecd2"/><path d="M50 36L27.5 47.4L25.1 39.9z" fill="#24404a"/><path d="M50 36L25.1 39.9L25.1 32.1z" fill="#f6ecd2"/><path d="M50 36L25.1 32.1L27.5 24.6z" fill="#24404a"/><path d="M50 36L27.5 24.6L32.2 18.2z" fill="#f6ecd2"/><path d="M50 36L32.2 18.2L38.6 13.5z" fill="#24404a"/><path d="M50 36L38.6 13.5L46.1 11.1z" fill="#f6ecd2"/><path d="M50 36L47.2 18L52.8 18z" fill="#d8433f"/><path d="M50 36L52.8 18L58.3 19.8z" fill="#2f9a62"/><path d="M50 36L58.3 19.8L62.9 23.1z" fill="#d8433f"/><path d="M50 36L62.9 23.1L66.2 27.7z" fill="#2f9a62"/><path d="M50 36L66.2 27.7L68 33.2z" fill="#d8433f"/><path d="M50 36L68 33.2L68 38.8z" fill="#2f9a62"/><path d="M50 36L68 38.8L66.2 44.3z" fill="#d8433f"/><path d="M50 36L66.2 44.3L62.9 48.9z" fill="#2f9a62"/><path d="M50 36L62.9 48.9L58.3 52.2z" fill="#d8433f"/><path d="M50 36L58.3 52.2L52.8 54z" fill="#2f9a62"/><path d="M50 36L52.8 54L47.2 54z" fill="#d8433f"/><path d="M50 36L47.2 54L41.7 52.2z" fill="#2f9a62"/><path d="M50 36L41.7 52.2L37.1 48.9z" fill="#d8433f"/><path d="M50 36L37.1 48.9L33.8 44.3z" fill="#2f9a62"/><path d="M50 36L33.8 44.3L32 38.8z" fill="#d8433f"/><path d="M50 36L32 38.8L32 33.2z" fill="#2f9a62"/><path d="M50 36L32 33.2L33.8 27.7z" fill="#d8433f"/><path d="M50 36L33.8 27.7L37.1 23.1z" fill="#2f9a62"/><path d="M50 36L37.1 23.1L41.7 19.8z" fill="#d8433f"/><path d="M50 36L41.7 19.8L47.2 18z" fill="#2f9a62"/><path d="M50 36L47.5 20.5L52.5 20.5z" fill="#24404a"/><path d="M50 36L52.5 20.5L57.1 22z" fill="#f6ecd2"/><path d="M50 36L57.1 22L61.1 24.9z" fill="#24404a"/><path d="M50 36L61.1 24.9L64 28.9z" fill="#f6ecd2"/><path d="M50 36L64 28.9L65.5 33.5z" fill="#24404a"/><path d="M50 36L65.5 33.5L65.5 38.5z" fill="#f6ecd2"/><path d="M50 36L65.5 38.5L64 43.1z" fill="#24404a"/><path d="M50 36L64 43.1L61.1 47.1z" fill="#f6ecd2"/><path d="M50 36L61.1 47.1L57.1 50z" fill="#24404a"/><path d="M50 36L57.1 50L52.5 51.5z" fill="#f6ecd2"/><path d="M50 36L52.5 51.5L47.5 51.5z" fill="#24404a"/><path d="M50 36L47.5 51.5L42.9 50z" fill="#f6ecd2"/><path d="M50 36L42.9 50L38.9 47.1z" fill="#24404a"/><path d="M50 36L38.9 47.1L36 43.1z" fill="#f6ecd2"/><path d="M50 36L36 43.1L34.5 38.5z" fill="#24404a"/><path d="M50 36L34.5 38.5L34.5 33.5z" fill="#f6ecd2"/><path d="M50 36L34.5 33.5L36 28.9z" fill="#24404a"/><path d="M50 36L36 28.9L38.9 24.9z" fill="#f6ecd2"/><path d="M50 36L38.9 24.9L42.9 22z" fill="#24404a"/><path d="M50 36L42.9 22L47.5 20.5z" fill="#f6ecd2"/><circle cx="50" cy="36" r="3.4" fill="#2f9a62"/><circle cx="50" cy="36" r="1.7" fill="#d8433f"/><circle cx="58" cy="24" r="6" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M58 14v5M58 29v5M48 24h5M63 24h5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="84" cy="54" r="11" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5"/><circle cx="84" cy="54" r="3.5" fill="var(--accent)"/></svg><p>Slide your finger to aim; the cross floats above it. Wait until it is calm, then let go to throw.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><circle cx="38" cy="36" r="34.2" fill="#12323b"/><path d="M38 36L33.6 8.3L42.4 8.3z" fill="#d8433f"/><path d="M38 36L42.4 8.3L50.7 11.1z" fill="#2f9a62"/><path d="M38 36L50.7 11.1L57.8 16.2z" fill="#d8433f"/><path d="M38 36L57.8 16.2L62.9 23.3z" fill="#2f9a62"/><path d="M38 36L62.9 23.3L65.7 31.6z" fill="#d8433f"/><path d="M38 36L65.7 31.6L65.7 40.4z" fill="#2f9a62"/><path d="M38 36L65.7 40.4L62.9 48.7z" fill="#d8433f"/><path d="M38 36L62.9 48.7L57.8 55.8z" fill="#2f9a62"/><path d="M38 36L57.8 55.8L50.7 60.9z" fill="#d8433f"/><path d="M38 36L50.7 60.9L42.4 63.7z" fill="#2f9a62"/><path d="M38 36L42.4 63.7L33.6 63.7z" fill="#d8433f"/><path d="M38 36L33.6 63.7L25.3 60.9z" fill="#2f9a62"/><path d="M38 36L25.3 60.9L18.2 55.8z" fill="#d8433f"/><path d="M38 36L18.2 55.8L13.1 48.7z" fill="#2f9a62"/><path d="M38 36L13.1 48.7L10.3 40.4z" fill="#d8433f"/><path d="M38 36L10.3 40.4L10.3 31.6z" fill="#2f9a62"/><path d="M38 36L10.3 31.6L13.1 23.3z" fill="#d8433f"/><path d="M38 36L13.1 23.3L18.2 16.2z" fill="#2f9a62"/><path d="M38 36L18.2 16.2L25.3 11.1z" fill="#d8433f"/><path d="M38 36L25.3 11.1L33.6 8.3z" fill="#2f9a62"/><path d="M38 36L34.1 11.1L41.9 11.1z" fill="#24404a"/><path d="M38 36L41.9 11.1L49.4 13.5z" fill="#f6ecd2"/><path d="M38 36L49.4 13.5L55.8 18.2z" fill="#24404a"/><path d="M38 36L55.8 18.2L60.5 24.6z" fill="#f6ecd2"/><path d="M38 36L60.5 24.6L62.9 32.1z" fill="#24404a"/><path d="M38 36L62.9 32.1L62.9 39.9z" fill="#f6ecd2"/><path d="M38 36L62.9 39.9L60.5 47.4z" fill="#24404a"/><path d="M38 36L60.5 47.4L55.8 53.8z" fill="#f6ecd2"/><path d="M38 36L55.8 53.8L49.4 58.5z" fill="#24404a"/><path d="M38 36L49.4 58.5L41.9 60.9z" fill="#f6ecd2"/><path d="M38 36L41.9 60.9L34.1 60.9z" fill="#24404a"/><path d="M38 36L34.1 60.9L26.6 58.5z" fill="#f6ecd2"/><path d="M38 36L26.6 58.5L20.2 53.8z" fill="#24404a"/><path d="M38 36L20.2 53.8L15.5 47.4z" fill="#f6ecd2"/><path d="M38 36L15.5 47.4L13.1 39.9z" fill="#24404a"/><path d="M38 36L13.1 39.9L13.1 32.1z" fill="#f6ecd2"/><path d="M38 36L13.1 32.1L15.5 24.6z" fill="#24404a"/><path d="M38 36L15.5 24.6L20.2 18.2z" fill="#f6ecd2"/><path d="M38 36L20.2 18.2L26.6 13.5z" fill="#24404a"/><path d="M38 36L26.6 13.5L34.1 11.1z" fill="#f6ecd2"/><path d="M38 36L35.2 18L40.8 18z" fill="#d8433f"/><path d="M38 36L40.8 18L46.3 19.8z" fill="#2f9a62"/><path d="M38 36L46.3 19.8L50.9 23.1z" fill="#d8433f"/><path d="M38 36L50.9 23.1L54.2 27.7z" fill="#2f9a62"/><path d="M38 36L54.2 27.7L56 33.2z" fill="#d8433f"/><path d="M38 36L56 33.2L56 38.8z" fill="#2f9a62"/><path d="M38 36L56 38.8L54.2 44.3z" fill="#d8433f"/><path d="M38 36L54.2 44.3L50.9 48.9z" fill="#2f9a62"/><path d="M38 36L50.9 48.9L46.3 52.2z" fill="#d8433f"/><path d="M38 36L46.3 52.2L40.8 54z" fill="#2f9a62"/><path d="M38 36L40.8 54L35.2 54z" fill="#d8433f"/><path d="M38 36L35.2 54L29.7 52.2z" fill="#2f9a62"/><path d="M38 36L29.7 52.2L25.1 48.9z" fill="#d8433f"/><path d="M38 36L25.1 48.9L21.8 44.3z" fill="#2f9a62"/><path d="M38 36L21.8 44.3L20 38.8z" fill="#d8433f"/><path d="M38 36L20 38.8L20 33.2z" fill="#2f9a62"/><path d="M38 36L20 33.2L21.8 27.7z" fill="#d8433f"/><path d="M38 36L21.8 27.7L25.1 23.1z" fill="#2f9a62"/><path d="M38 36L25.1 23.1L29.7 19.8z" fill="#d8433f"/><path d="M38 36L29.7 19.8L35.2 18z" fill="#2f9a62"/><path d="M38 36L35.5 20.5L40.5 20.5z" fill="#24404a"/><path d="M38 36L40.5 20.5L45.1 22z" fill="#f6ecd2"/><path d="M38 36L45.1 22L49.1 24.9z" fill="#24404a"/><path d="M38 36L49.1 24.9L52 28.9z" fill="#f6ecd2"/><path d="M38 36L52 28.9L53.5 33.5z" fill="#24404a"/><path d="M38 36L53.5 33.5L53.5 38.5z" fill="#f6ecd2"/><path d="M38 36L53.5 38.5L52 43.1z" fill="#24404a"/><path d="M38 36L52 43.1L49.1 47.1z" fill="#f6ecd2"/><path d="M38 36L49.1 47.1L45.1 50z" fill="#24404a"/><path d="M38 36L45.1 50L40.5 51.5z" fill="#f6ecd2"/><path d="M38 36L40.5 51.5L35.5 51.5z" fill="#24404a"/><path d="M38 36L35.5 51.5L30.9 50z" fill="#f6ecd2"/><path d="M38 36L30.9 50L26.9 47.1z" fill="#24404a"/><path d="M38 36L26.9 47.1L24 43.1z" fill="#f6ecd2"/><path d="M38 36L24 43.1L22.5 38.5z" fill="#24404a"/><path d="M38 36L22.5 38.5L22.5 33.5z" fill="#f6ecd2"/><path d="M38 36L22.5 33.5L24 28.9z" fill="#24404a"/><path d="M38 36L24 28.9L26.9 24.9z" fill="#f6ecd2"/><path d="M38 36L26.9 24.9L30.9 22z" fill="#24404a"/><path d="M38 36L30.9 22L35.5 20.5z" fill="#f6ecd2"/><circle cx="38" cy="36" r="3.4" fill="#2f9a62"/><circle cx="38" cy="36" r="1.7" fill="#d8433f"/><path d="M66 12L42 16" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="98" y="18" font-size="11" fill="var(--ink)" font-weight="800" text-anchor="middle">outer ring ×2</text><path d="M68 36L54 36" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="98" y="40" font-size="11" fill="var(--ink)" font-weight="800" text-anchor="middle">inner ring ×3</text><text x="98" y="62" font-size="11" fill="var(--ink)" font-weight="800" text-anchor="middle">middle 50</text></svg><p>The number at the edge counts. The thin outer ring counts twice, the inner one three times.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><text x="30" y="44" font-size="24" fill="var(--ink)" font-weight="800" text-anchor="middle">32</text><path d="M52 36L70 36M64.2 32L70 36L64.2 40" fill="none" stroke="var(--accent)" stroke-width="3.5"/><text x="94" y="44" font-size="26" fill="var(--ink)" font-weight="800" text-anchor="middle">0</text><g transform="translate(114 24)"><path d="M-7 0l5 5 9-10" fill="none" stroke="var(--accent)" stroke-width="4"/></g></svg><p>Three darts, then the other one. Who gets to exactly zero first wins. Throw too much, and the turn doesn’t count.</p></li>
+      </ol>
+      <p class="note">The yellow field shows where to aim. You can turn that off in the settings.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+      <label><span>Show where to aim<small>Marks a good field</small></span><input type="checkbox" role="switch" id="set-help"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

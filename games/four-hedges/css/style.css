@@ -1,0 +1,5 @@
+/* The canvas shows the garden. Touches anywhere below the header raise a hedge. */
+:root { --grass: #b7dc8f; --grass2: #aed786; --hedge: #2f7a46; --hedge2: #3f9455; --hedge3: #62b56a; }
+@media (prefers-color-scheme: dark) { :root { --grass: #4d7a4a; --grass2: #487546; --hedge: #1f5a38; --hedge2: #2f7a49; --hedge3: #4c9a60; } }
+#app { touch-action: none; }
+#tools button { touch-action: manipulation; }

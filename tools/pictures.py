@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'four-hedges': (1, 0, 1.0, 'HEDGES'), 'peekaboo': (2, 0, .3, 'PEEK'), 'darts': (3, 0, .5, 'DARTS'),
     'picture-swap': (5, 18, .5, ''), 'sliding-tiles': (14, 56, .5, ''),
     'chess': (6, 0, .6, 'CHESS'),
     'sunny-spots': (46, 9, .9, ''),
@@ -26,7 +27,7 @@ SHOTS = {
     'lettuce-watch': (9, 0, 7, 'WATCH'), 'marble-run': (20, 0, 2.6, "document.getElementById('go').click()"), 'table-tennis': (3, 0, .7, 'CLICK'),
 }
 # Games wider than the picture: how far to zoom out.
-WIDE = {'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'wizard-beads': 1.14, 'rain-chain-deluxe': 1.13, 'puddle-blocks-deluxe': 1.0, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
+WIDE = {'water-sort': 1.45, 'montana': 1.4, 'cabbage-patrol': 1.14, 'wizard-beads': 1.14, 'rain-chain-deluxe': 1.13, 'puddle-blocks-deluxe': 1.0, 'darts': 1.42, 'lettuce-watch': 1.1, 'night-train': 1.1, 'drip-drop': 1.15}
 SIZE = (480, 360)
 
 
@@ -77,6 +78,21 @@ def play(page, extra):
         state = page.evaluate("localStorage['rain-barrel-v1-test']")
         page.add_init_script(f"localStorage['rain-barrel-v1-test'] = {json.dumps(state)}")
         page.reload()
+    elif extra in ('HEDGES', 'PEEK', 'DARTS'):
+        # Resumes a game in the middle; one tap ends the break.
+        store, script = {
+            'HEDGES': ('four-hedges', '''() => { const s = Logic.newGame(0, 5); while (s.score < 27 || !s.star || Math.hypot(s.balls[0]?.x || 0, s.balls[0]?.y || 0) > .8) { for (const b of s.balls) { const a = Logic.ahead(s, b); if (a.time < .15) Logic.raise(s, a.side); } Logic.step(s, []); }
+              s.walls[Logic.ahead(s, s.balls[0]).side] = Logic.UP + Logic.REST - .1; return JSON.stringify({ current: { level: 1, state: s } }); }'''),
+            'PEEK': ('peekaboo', '''() => { const s = Logic.newGame(1, 9); s.time = 30; s.score = 84; s.caught = 31; s.streak = 12; s.leaves = 4; s.next = 9; [[0, 'frog'], [4, 'owl'], [5, 'hedgehog'], [7, 'mouse'], [9, 'mole'], [2, 'duck']].forEach(([h, kind]) => { s.holes[h] = { kind, t: .2, stay: 9, hit: false }; }); return JSON.stringify({ current: { level: 2, state: s } }); }'''),
+            'DARTS': ('darts', '''() => { let s = Logic.newGame(2); s = Logic.throwDart(s, ...Logic.middleOf(20, 3)).state; s = Logic.throwDart(s, .06, -.72).state; return JSON.stringify({ current: { level: 3, state: s } }); }'''),
+        }[extra]
+        page.add_init_script(f"localStorage['{store}-v1-test'] = {json.dumps(page.evaluate(script))}")
+        page.reload()
+        page.wait_for_timeout(500)
+        if extra != 'DARTS':
+            page.mouse.click(x, y - 60 if extra == 'HEDGES' else y)
+            page.wait_for_timeout(60)
+            page.evaluate("window.requestAnimationFrame = () => 0")
     elif extra == 'CHESS':
         # Resumes a famous game, played in Paris in 1858, just before its last sacrifice.
         state = page.evaluate('''() => { let p = Logic.newGame(); const moves = 'e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7'.split(' ').map((t) => {

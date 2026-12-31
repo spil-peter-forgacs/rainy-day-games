@@ -36,7 +36,10 @@ window.GAMES = [
   { id: 'rain-chain-deluxe', group: 'puzzle', name: 'Rain Chain Deluxe', about: 'Chain drops, wake the animals, set off rockets', like: 'best fiends match link boxes ice bombs frog duck' },
   { id: 'puddle-blocks-deluxe', group: 'puzzle', name: 'Puddle Blocks Deluxe', about: 'Pop groups, combine rockets, bombs and suns', like: 'toon blast clickomania same game boxes ducks bombs' },
   { id: 'sunny-spots', group: 'logic', name: 'Sunny Spots', about: 'Push the flower pots into the sun', like: 'sokoban box pushing warehouse mole flowers' },
-  { id: 'chess', group: 'logic', name: 'Chess', about: 'Six rivals, from snail to owl, or play together', like: 'king queen checkmate board two players' },
+  { id: 'chess', group: 'logic', name: 'Chess', about: 'Six rivals, from snail to owl, or play together', like: 'king queen checkmate board two players', names: true },
   { id: 'picture-swap', group: 'puzzle', name: 'Picture Swap', about: 'Swap the tiles until the picture is right', like: 'jigsaw photo tile switch turn' },
   { id: 'sliding-tiles', group: 'puzzle', name: 'Sliding Tiles', about: 'Slide them into place, as numbers or a picture', like: '15 puzzle fifteen numbers slide' },
+  { id: 'four-hedges', group: 'balls', name: 'Four Hedges', about: 'Keep the ball in, raise the right hedge in time', like: 'pong four walls arrows reaction', names: true },
+  { id: 'peekaboo', group: 'balls', name: 'Peekaboo', about: 'Tap the animals before they hide again', like: 'whack mole tap reaction pop up', names: true },
+  { id: 'darts', group: 'balls', name: 'Darts', about: 'Down to zero before the others, or for two', like: 'dartboard 301 501 throw two players', names: true },
 ];

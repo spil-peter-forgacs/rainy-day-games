@@ -113,5 +113,28 @@
   const wrap = (width, height, inner, more = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"${more}>${inner}</svg>`;
   const url = (svg) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 
-  return { P, L, C, E, R, G, rng, round, range, flowerHead, eyes, shine, INK, THINGS, thing, wrap, url };
+  /** The thing as a picture for a canvas, with its feet at 80, 124 in a box of 160 x 136. Pages only. */
+  const images = new Map();
+  function image(name, inner = thing(name)) {
+    if (!images.has(name)) {
+      const img = new Image();
+      img.src = url(wrap(160, 136, G(80, 124, 1, inner), ' width="480" height="408"'));
+      images.set(name, img);
+    }
+    return images.get(name);
+  }
+  /** Draws a thing standing on x, y; `size` is the height of 100 units of the drawing. */
+  function draw(ctx, name, x, y, size, turn = 0, flip = false) {
+    const img = image(name);
+    if (!img.complete || !img.naturalWidth) return;
+    const k = size / 100;
+    ctx.save();
+    ctx.translate(x, y);
+    if (turn) ctx.rotate(turn);
+    ctx.scale(flip ? -k : k, k);
+    ctx.drawImage(img, -80, -124, 160, 136);
+    ctx.restore();
+  }
+
+  return { image, draw, P, L, C, E, R, G, rng, round, range, flowerHead, eyes, shine, INK, THINGS, thing, wrap, url };
 });

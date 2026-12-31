@@ -1,0 +1,5 @@
+/* The canvas shows the meadow. Touches anywhere below the header count. */
+:root { --grass: #b7dc8f; --grass2: #a9d37f; --soil: #a07a50; --soil2: #7d5c3a; }
+@media (prefers-color-scheme: dark) { :root { --grass: #4d7a4a; --grass2: #457043; --soil: #7a5a3a; --soil2: #57402a; } }
+#app { touch-action: none; }
+#tools button { touch-action: manipulation; }
