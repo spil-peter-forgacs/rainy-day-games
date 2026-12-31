@@ -1,0 +1,22 @@
+#stage { display: grid; place-items: center; }
+#board { position: relative; width: calc(var(--w) * var(--size)); height: calc(var(--h) * var(--size)); border-radius: 12px; background: var(--line); touch-action: none; }
+#board button { position: absolute; top: 0; left: 0; width: var(--size); height: var(--size); padding: 1.5px; border-radius: 9px; background: none; color: #fff; cursor: pointer; transition: transform .13s ease-out; }
+#board i { display: block; width: 100%; height: 100%; border-radius: 9px; background-color: var(--color); background-size: calc(var(--w) * var(--size)) calc(var(--h) * var(--size)); box-shadow: inset 0 calc(var(--size) * .05) 0 rgba(255, 255, 255, .3), inset 0 calc(var(--size) * -.05) 0 rgba(8, 24, 30, .16); }
+#board.pictures i { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+#board b { position: absolute; inset: 0; display: none; place-items: center; font-size: calc(var(--size) * .42); font-weight: 750; }
+#board.numbers b { display: grid; }
+#board.pictures b { inset: auto auto 7px 7px; min-width: calc(var(--size) * .3); padding: 0 5px; border-radius: 7px; background: rgba(18, 50, 59, .82); font-size: calc(var(--size) * .2); line-height: 1.5; }
+#board button.last { opacity: 0; pointer-events: none; transition: none; }
+#board button.hint { z-index: 2; }
+#board button.hint::after { content: ''; position: absolute; inset: 0; border: 5px solid #d6336c; border-radius: 10px; box-shadow: 0 0 0 2px #fff; }
+#board button:focus-visible { z-index: 3; outline: 4px solid var(--accent); outline-offset: -2px; }
+#board.ready button { padding: 0; transition: padding .3s .15s; }
+#board.ready button.last { opacity: 1; transition: opacity .7s .2s; }
+#board.ready.pictures i { border-radius: 0; box-shadow: none; }
+#board.ready.pictures b { opacity: 0; transition: opacity .3s; }
+#board.ready { overflow: hidden; }
+@media (hover: hover) { #board button:hover:enabled { background: none; } }
+@media (prefers-reduced-motion: reduce) { #board button { transition: none; } }
+/* At the end the whole picture lies over the tiles, without any seams. */
+#board::before { content: ''; position: absolute; inset: 0; z-index: 5; border-radius: 12px; background-size: 100% 100%; opacity: 0; pointer-events: none; }
+#board.ready::before { opacity: 1; transition: opacity .5s .25s; }

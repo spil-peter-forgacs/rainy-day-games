@@ -1,0 +1,16 @@
+#stage { display: grid; place-items: center; }
+#board { position: relative; width: calc(var(--w) * var(--size)); height: calc(var(--h) * var(--size)); touch-action: manipulation; }
+#board button { position: absolute; top: 0; left: 0; width: var(--size); height: var(--size); padding: 0; border-radius: 6px; background: none; cursor: pointer; transition: transform .25s cubic-bezier(.3, .8, .4, 1); }
+#board button.moving { z-index: 2; }
+#board i { display: block; width: 100%; height: 100%; background-size: calc(var(--w) * 100%) calc(var(--h) * 100%); transition: transform .22s ease-out; }
+#board button.picked, #board button.hint { z-index: 3; }
+#board button.picked::after, #board button.hint::after { content: ''; position: absolute; inset: -2px; border: 4px solid #fff; border-radius: 9px; box-shadow: 0 0 0 2.5px #12323b, 0 5px 12px rgba(8, 24, 30, .4); }
+#board button.hint::after { border-color: #d6336c; box-shadow: 0 0 0 2px #fff, 0 5px 12px rgba(8, 24, 30, .4); }
+#board button:focus-visible { z-index: 4; outline: 4px solid var(--accent); outline-offset: 0; }
+#board.ready { border-radius: 14px; overflow: hidden; animation: ready .7s ease-out; }
+@keyframes ready { 40% { transform: scale(1.03); box-shadow: 0 14px 34px rgba(8, 24, 30, .35); } }
+@media (hover: hover) { #board button:hover:enabled { background: none; } }
+@media (prefers-reduced-motion: reduce) { #board button, #board i { transition: none; } #board.ready { animation: none; } }
+/* At the end the whole picture lies over the tiles, without any seams. */
+#board::before { content: ''; position: absolute; inset: 0; z-index: 5; border-radius: 12px; background-size: 100% 100%; opacity: 0; pointer-events: none; }
+#board.ready::before { opacity: 1; transition: opacity .5s .25s; }

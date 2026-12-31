@@ -13,6 +13,8 @@ const FILES = [
   'shared/game.css',
   'shared/audio.js',
   'shared/shell.js',
+  'shared/scenery.js',
+  'shared/landscape.js',
   'shared/menu.js',
 
   'games/water-sort/index.html',
@@ -240,6 +242,20 @@ const FILES = [
   'games/chess/js/main.js',
   'games/chess/icons/icon.svg',
   'games/chess/icons/picture.webp',
+
+  'games/picture-swap/index.html',
+  'games/picture-swap/css/style.css',
+  'games/picture-swap/js/logic.js',
+  'games/picture-swap/js/main.js',
+  'games/picture-swap/icons/icon.svg',
+  'games/picture-swap/icons/picture.webp',
+
+  'games/sliding-tiles/index.html',
+  'games/sliding-tiles/css/style.css',
+  'games/sliding-tiles/js/logic.js',
+  'games/sliding-tiles/js/main.js',
+  'games/sliding-tiles/icons/icon.svg',
+  'games/sliding-tiles/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

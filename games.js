@@ -37,4 +37,6 @@ window.GAMES = [
   { id: 'puddle-blocks-deluxe', group: 'puzzle', name: 'Puddle Blocks Deluxe', about: 'Pop groups, combine rockets, bombs and suns', like: 'toon blast clickomania same game boxes ducks bombs' },
   { id: 'sunny-spots', group: 'logic', name: 'Sunny Spots', about: 'Push the flower pots into the sun', like: 'sokoban box pushing warehouse mole flowers' },
   { id: 'chess', group: 'logic', name: 'Chess', about: 'Six rivals, from snail to owl, or play together', like: 'king queen checkmate board two players' },
+  { id: 'picture-swap', group: 'puzzle', name: 'Picture Swap', about: 'Swap the tiles until the picture is right', like: 'jigsaw photo tile switch turn' },
+  { id: 'sliding-tiles', group: 'puzzle', name: 'Sliding Tiles', about: 'Slide them into place, as numbers or a picture', like: '15 puzzle fifteen numbers slide' },
 ];
