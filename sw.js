@@ -421,6 +421,13 @@ const FILES = [
   'games/checkers/js/main.js',
   'games/checkers/icons/icon.svg',
   'games/checkers/icons/picture.webp',
+
+  'games/cloud-breaker/index.html',
+  'games/cloud-breaker/css/style.css',
+  'games/cloud-breaker/js/logic.js',
+  'games/cloud-breaker/js/main.js',
+  'games/cloud-breaker/icons/icon.svg',
+  'games/cloud-breaker/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

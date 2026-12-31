@@ -60,4 +60,5 @@ window.GAMES = [
   { id: 'colouring', group: 'puzzle', name: 'Colouring', about: 'Fill pictures and patterns with colours', like: 'coloring color paint book mandala children calm', names: true },
   { id: 'gone-fishing', group: 'balls', name: 'Gone Fishing', about: 'Bring fish home and fill your fish book', like: 'fish angling hook sea collect boat' },
   { id: 'checkers', group: 'cards', name: 'Checkers', about: 'Jump over the stones of your rival', like: 'draughts dame damspel board two players', names: true },
+  { id: 'cloud-breaker', group: 'balls', name: 'Cloud Breaker', about: 'Bounce the sun until the sky is clear', like: 'brick breaker bricks paddle ball bounce' },
 ];
