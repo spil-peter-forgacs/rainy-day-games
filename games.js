@@ -54,4 +54,5 @@ window.GAMES = [
   { id: 'garden-snake', group: 'balls', name: 'Garden Snake', about: 'Eat, grow and mind your own tail', like: 'snake nibbles worm classic arcade', names: true },
   { id: 'reversi', group: 'cards', name: 'Reversi', about: 'Turn the stones, have the most at the end', like: 'turn flip board two players', names: true },
   { id: 'one-thread', group: 'logic', name: 'One Thread', about: 'Spin the web in one go', like: 'one line stroke draw spider euler trace' },
+  { id: 'log-jam', group: 'puzzle', name: 'Log Jam', about: 'Push the logs away, let the duck out', like: 'traffic jam slide block unblock parking cars' },
 ];

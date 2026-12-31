@@ -375,6 +375,14 @@ const FILES = [
   'games/one-thread/js/main.js',
   'games/one-thread/icons/icon.svg',
   'games/one-thread/icons/picture.webp',
+
+  'games/log-jam/index.html',
+  'games/log-jam/css/style.css',
+  'games/log-jam/js/levels.js',
+  'games/log-jam/js/logic.js',
+  'games/log-jam/js/main.js',
+  'games/log-jam/icons/icon.svg',
+  'games/log-jam/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
