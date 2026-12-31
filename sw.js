@@ -354,6 +354,13 @@ const FILES = [
   'games/four-in-a-row/js/main.js',
   'games/four-in-a-row/icons/icon.svg',
   'games/four-in-a-row/icons/picture.webp',
+
+  'games/garden-snake/index.html',
+  'games/garden-snake/css/style.css',
+  'games/garden-snake/js/logic.js',
+  'games/garden-snake/js/main.js',
+  'games/garden-snake/icons/icon.svg',
+  'games/garden-snake/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

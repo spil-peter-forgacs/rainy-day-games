@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'garden-snake': (7, 0, .1, 'SNAKE'),
     'four-in-a-row': (6, 0, .8, '() => { for (const c of [3, 3, 2, 4, 3, 2, 4, 4, 1, 3, 2, 5, 5, 0, 1, 2, 5, 1]) document.querySelectorAll("#board button")[c].click(); }'),
     'caterpillar-twist': (48, 1, .5, ''),
     'hidden-things': (13, 0, 1, ''),
@@ -105,18 +106,19 @@ def play(page, extra):
           if (state.t > 9 && level.clouds.some((c) => Math.abs((c.at - state.t) * c.v) < 3)) window.requestAnimationFrame = () => 0; }; }''')
         page.keyboard.press(' ')
         page.wait_for_timeout(14000)
-    elif extra in ('HEDGES', 'PEEK', 'DARTS'):
+    elif extra in ('HEDGES', 'PEEK', 'DARTS', 'SNAKE'):
         # Resumes a game in the middle; one tap ends the break.
         store, script = {
             'HEDGES': ('four-hedges', '''() => { const s = Logic.newGame(0, 5); while (s.score < 27 || !s.star || Math.hypot(s.balls[0]?.x || 0, s.balls[0]?.y || 0) > .8) { for (const b of s.balls) { const a = Logic.ahead(s, b); if (a.time < .15) Logic.raise(s, a.side); } Logic.step(s, []); }
               s.walls[Logic.ahead(s, s.balls[0]).side] = Logic.UP + Logic.REST - .1; return JSON.stringify({ current: { level: 1, state: s } }); }'''),
+            'SNAKE': ('garden-snake', '''() => { const s = Logic.newGame(6, 21); while (s.eaten < 9 || !s.treat) { Logic.turn(s, Logic.robot(s)); Logic.step(s, []); } return JSON.stringify({ current: { level: 7, state: s } }); }'''),
             'PEEK': ('peekaboo', '''() => { const s = Logic.newGame(1, 9); s.time = 30; s.score = 84; s.caught = 31; s.streak = 12; s.leaves = 4; s.next = 9; [[0, 'frog'], [4, 'owl'], [5, 'hedgehog'], [7, 'mouse'], [9, 'mole'], [2, 'duck']].forEach(([h, kind]) => { s.holes[h] = { kind, t: .2, stay: 9, hit: false }; }); return JSON.stringify({ current: { level: 2, state: s } }); }'''),
             'DARTS': ('darts', '''() => { let s = Logic.newGame(2); s = Logic.throwDart(s, ...Logic.middleOf(20, 3)).state; s = Logic.throwDart(s, .06, -.72).state; return JSON.stringify({ current: { level: 3, state: s } }); }'''),
         }[extra]
         page.add_init_script(f"localStorage['{store}-v1-test'] = {json.dumps(page.evaluate(script))}")
         page.reload()
         page.wait_for_timeout(500)
-        if extra != 'DARTS':
+        if extra not in ('DARTS', 'SNAKE'):
             page.mouse.click(x, y - 60 if extra == 'HEDGES' else y)
             page.wait_for_timeout(60)
             page.evaluate("window.requestAnimationFrame = () => 0")
