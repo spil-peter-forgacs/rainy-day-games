@@ -480,6 +480,14 @@ const FILES = [
   'games/wishing-well/js/main.js',
   'games/wishing-well/icons/icon.svg',
   'games/wishing-well/icons/picture.webp',
+
+  'games/word-wreath/index.html',
+  'games/word-wreath/css/style.css',
+  'games/word-wreath/js/words.js',
+  'games/word-wreath/js/logic.js',
+  'games/word-wreath/js/main.js',
+  'games/word-wreath/icons/icon.svg',
+  'games/word-wreath/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Word Wreath</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A word game: slide from letter to letter, find the words and fill the crossword.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage"><div id="grid" aria-hidden="true"></div><div id="play"><div id="word" aria-hidden="true"></div><div id="ring" aria-hidden="true"><svg viewBox="-104 -104 208 208"><g id="wreath"></g></svg><svg><polyline id="line"/></svg><div id="letters"></div><div id="extra" hidden></div></div></div><p id="list"></p></div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.700 0 2.900-1.100 3.900-2.700M13.400 9.500C14.400 8 15.700 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Shuffle</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><circle cx="40" cy="36" r="30" fill="#4f9d4b"/><circle cx="40" cy="36" r="25" fill="#e8f3dc"/><path d="M40 21L40 51L55 36" fill="none" stroke="#d6336c" stroke-width="4"/><circle cx="40" cy="21" r="7" fill="#d6336c"/><text x="40" y="24.6" font-size="10" fill="#fff" font-weight="800" text-anchor="middle">S</text><circle cx="55" cy="36" r="7" fill="#d6336c"/><text x="55" y="39.6" font-size="10" fill="#fff" font-weight="800" text-anchor="middle">N</text><circle cx="40" cy="51" r="7" fill="#d6336c"/><text x="40" y="54.6" font-size="10" fill="#fff" font-weight="800" text-anchor="middle">U</text><circle cx="25" cy="36" r="7" fill="#fffdf3"/><text x="25" y="39.6" font-size="10" fill="#12323b" font-weight="800" text-anchor="middle">I</text><circle cx="67" cy="23" r="4" fill="#ff86bf"/><circle cx="13" cy="49" r="4" fill="#ffd034"/><path d="M76 36L88 36M82.2 32L88 36L82.2 40" fill="none" stroke="var(--accent)" stroke-width="3.5"/><rect x="92" y="20" width="14" height="14" rx="3" fill="#fffdf3"/><text x="99" y="30.8" font-size="10.36" fill="#12323b" font-weight="800" text-anchor="middle">S</text><rect x="92" y="35" width="14" height="14" rx="3" fill="#fffdf3"/><text x="99" y="45.8" font-size="10.36" fill="#12323b" font-weight="800" text-anchor="middle">U</text><rect x="92" y="50" width="14" height="14" rx="3" fill="#fffdf3"/><text x="99" y="60.8" font-size="10.36" fill="#12323b" font-weight="800" text-anchor="middle">N</text></svg><p>Slide from letter to letter to make a word, then let go. Tapping the letters works too.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><rect x="24" y="14" width="14" height="14" rx="3" fill="#fffdf3"/><text x="31" y="24.8" font-size="10.36" fill="#12323b" font-weight="800" text-anchor="middle">R</text><rect x="39" y="14" width="14" height="14" rx="3" fill="#fffdf3"/><text x="46" y="24.8" font-size="10.36" fill="#12323b" font-weight="800" text-anchor="middle">A</text><rect x="54" y="14" width="14" height="14" rx="3" fill="#fffdf3"/><text x="61" y="24.8" font-size="10.36" fill="#12323b" font-weight="800" text-anchor="middle">I</text><rect x="69" y="14" width="14" height="14" rx="3" fill="#fffdf3"/><text x="76" y="24.8" font-size="10.36" fill="#12323b" font-weight="800" text-anchor="middle">N</text><rect x="39" y="29" width="14" height="14" rx="3" fill="#fffdf3"/><text x="46" y="39.8" font-size="10.36" fill="#12323b" font-weight="800" text-anchor="middle">N</text><rect x="39" y="44" width="14" height="14" rx="3" fill="#fffdf3"/><text x="46" y="54.8" font-size="10.36" fill="#12323b" font-weight="800" text-anchor="middle">T</text><rect x="84" y="14" width="14" height="14" rx="3" fill="var(--line)"/><rect x="84" y="29" width="14" height="14" rx="3" fill="var(--line)"/><rect x="84" y="44" width="14" height="14" rx="3" fill="var(--line)"/><rect x="99" y="29" width="14" height="14" rx="3" fill="var(--line)"/><g transform="translate(66 46) scale(1.4)"><path d="M-7 0l5 5 9-10" fill="none" stroke="var(--accent)" stroke-width="4"/></g></svg><p>Words that belong to the crossword jump into it. Words that cross share a letter.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true"><circle cx="40" cy="36" r="30" fill="#4f9d4b"/><circle cx="40" cy="36" r="25" fill="#e8f3dc"/><circle cx="40" cy="21" r="7" fill="#fffdf3"/><text x="40" y="24.6" font-size="10" fill="#12323b" font-weight="800" text-anchor="middle">T</text><circle cx="53" cy="43.5" r="7" fill="#fffdf3"/><text x="53" y="47.1" font-size="10" fill="#12323b" font-weight="800" text-anchor="middle">E</text><circle cx="27" cy="43.5" r="7" fill="#fffdf3"/><text x="27" y="47.1" font-size="10" fill="#12323b" font-weight="800" text-anchor="middle">A</text><circle cx="67" cy="23" r="4" fill="#ff86bf"/><circle cx="13" cy="49" r="4" fill="#ffd034"/><rect x="80" y="22" width="40" height="24" rx="8" fill="#ffd034"/><text x="100" y="40" font-size="17" fill="#12323b" font-weight="800" text-anchor="middle">+1</text></svg><p>There are more words than places. Each extra one is counted in the yellow field.</p></li>
+      </ol>
+      <p class="note">Stuck? Shuffle lays the letters another way, and Hint opens one letter. The fewer hints, the better.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/words.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
