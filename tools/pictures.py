@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # id: level, presses on Hint, seconds to wait, extra script to run before the picture
 SHOTS = {
+    'umbrella-flight': (12, 0, .1, 'FLIGHT'),
     'train-yard': (60, 5, 2.4, ''),
     'garden-cafe': (14, 0, .1, 'CAFE'),
     'gem-digger': (33, 22, .6, ''),
@@ -95,6 +96,12 @@ def play(page, extra):
         for key in 'qw':
             page.keyboard.press(key)
         page.wait_for_timeout(700)
+    elif extra == 'FLIGHT':
+        page.set_viewport_size({'width': 620, 'height': 620})
+        page.evaluate('''() => { const step = Logic.step; let where = null; Logic.step = (level, state, events) => { where = where || Logic.plan(level); state.aim = where(state.t); step(level, state, events);
+          if (state.t > 9 && level.clouds.some((c) => Math.abs((c.at - state.t) * c.v) < 3)) window.requestAnimationFrame = () => 0; }; }''')
+        page.keyboard.press(' ')
+        page.wait_for_timeout(14000)
     elif extra in ('HEDGES', 'PEEK', 'DARTS'):
         # Resumes a game in the middle; one tap ends the break.
         store, script = {

@@ -15,6 +15,9 @@ const FILES = [
   'shared/shell.js',
   'shared/scenery.js',
   'shared/landscape.js',
+  'shared/village.js',
+  'shared/village.svg',
+  'shared/village-wide.svg',
   'shared/menu.js',
 
   'games/water-sort/index.html',
@@ -318,6 +321,14 @@ const FILES = [
   'games/train-yard/js/main.js',
   'games/train-yard/icons/icon.svg',
   'games/train-yard/icons/picture.webp',
+
+  'games/umbrella-flight/index.html',
+  'games/umbrella-flight/css/style.css',
+  'games/umbrella-flight/js/logic.js',
+  'games/umbrella-flight/js/render.js',
+  'games/umbrella-flight/js/main.js',
+  'games/umbrella-flight/icons/icon.svg',
+  'games/umbrella-flight/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
