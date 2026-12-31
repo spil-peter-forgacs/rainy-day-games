@@ -172,5 +172,5 @@
       },
     };
   };
-  root.Pieces = { pictures, LAYERS };
+  root.Pieces = { pictures, LAYERS, cubeShape, frameShape }; // Glass Tower uses them too
 })(window);

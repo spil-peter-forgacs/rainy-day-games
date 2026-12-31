@@ -481,6 +481,14 @@ const FILES = [
   'games/wishing-well/icons/icon.svg',
   'games/wishing-well/icons/picture.webp',
 
+  'games/glass-tower/index.html',
+  'games/glass-tower/css/style.css',
+  'games/glass-tower/js/logic.js',
+  'games/glass-tower/js/render.js',
+  'games/glass-tower/js/main.js',
+  'games/glass-tower/icons/icon.svg',
+  'games/glass-tower/icons/picture.webp',
+
   'games/word-wreath/index.html',
   'games/word-wreath/css/style.css',
   'games/word-wreath/js/words.js',
