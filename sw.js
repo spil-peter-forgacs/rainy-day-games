@@ -16,6 +16,7 @@ const FILES = [
   'shared/scenery.js',
   'shared/landscape.js',
   'shared/village.js',
+  'shared/mole.svg',
   'shared/village.svg',
   'shared/village-wide.svg',
   'shared/menu.js',

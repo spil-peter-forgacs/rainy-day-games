@@ -1,4 +1,5 @@
-/* The menu: last game, today's three, favourites and all games by kind or age. */
+/* The menu: a village with a place for every kind of game, or a list with the last game, today's three,
+   favourites and all games by kind or age. */
 (function () {
   'use strict';
 
@@ -11,6 +12,7 @@
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5L3.800 12.300a5 5 0 0 1 7.100-7.100L12 6.300l1.100-1.100a5 5 0 0 1 7.100 7.100z"/></svg>'.replace(/(\d\.\d)00/g, '$1');
 
   let words = ''; // looked for
+  let group = null; // the place that is open in the village
 
   /* ---------- What is remembered ---------- */
 
@@ -19,6 +21,7 @@
   const view = () => read(`${KEY}view`) || 'pictures'; // or 'icons'
   const order = () => read(`${KEY}order`) || 'kind'; // or 'new'
   const open = () => read(`${KEY}open`) || []; // unfolded groups
+  const inVillage = () => read(`${KEY}place`) !== 'list';
   const isTester = () => read(`${KEY}tester`) === true;
   const savedOf = (id) => read(`${id}-v1${isTester() ? '-test' : ''}`) || {};
 
@@ -83,7 +86,115 @@
     return [first, second, pick(left.filter((game) => game.group !== second.group && game.group !== first.group))];
   }
 
+  /* ---------- The village ---------- */
+
+  const levelOf = (game) => { const saved = savedOf(game.id); const level = (saved.current && saved.current.level) || saved.unlocked; return level && !game.names ? `Level ${level}` : ''; };
+  const inGroup = (key) => GAMES.filter((game) => game.group === key);
+
+  function showVillage() {
+    const on = inVillage();
+    document.body.classList.toggle('village', on);
+    $('village').hidden = !on;
+    $('swap').setAttribute('aria-label', on ? 'List of all games' : 'Village');
+    if (!on) return;
+    const last = GAMES.find((game) => game.id === recent()[0]);
+    $('on').hidden = !last;
+    if (last) {
+      $('on').href = `games/${last.id}/index.html`;
+      $('on').replaceChildren(make('img', { src: `games/${last.id}/icons/icon.svg`, alt: '' }), make('span', {}, make('small', { textContent: 'Play on' }), make('strong', { textContent: last.name }), make('small', { textContent: levelOf(last) })));
+    }
+    $('places').replaceChildren(...['puzzle', 'logic', 'balls', 'cards'].map((key) => {
+      const sign = make('button', { type: 'button', value: key }, make('span', { textContent: GROUPS[key] }));
+      if (inGroup(key).some(isNew)) sign.append(make('b', { textContent: 'New' }));
+      sign.addEventListener('click', () => visit(key));
+      return sign;
+    }));
+    layVillage();
+  }
+
+  function layVillage() {
+    if (!inVillage()) return;
+    const [width, height] = [innerWidth, innerHeight];
+    const { art, scale, left, top } = window.Village.place(width, height);
+    const land = $('land');
+    if (!land.src.endsWith(art.file)) land.src = art.file;
+    Object.assign(land.style, { left: `${left - art.side * scale}px`, top: `${top}px`, width: `${(art.width + 2 * art.side) * scale}px` });
+    for (const sign of $('places').children) {
+      const [x, ground, foot] = art.places[sign.value];
+      const high = 210 * scale;
+      Object.assign(sign.style, { left: `${left + x * scale}px`, top: `${top + ground * scale - high}px`, paddingTop: `${high + (foot - ground - 62) * scale}px`, fontSize: `${Math.max(15, art.sign * scale)}px`, minWidth: `${230 * scale}px` });
+    }
+    const { x, y, k } = window.Village.landed(width, height);
+    Object.assign($('mole').style, { left: `${x - 200 * k}px`, top: `${y - 122 * k}px`, width: `${380 * k}px` });
+  }
+
+  /** Walks up to a place and opens the games there. */
+  function visit(key) {
+    const { art, scale, left, top } = window.Village.place(innerWidth, innerHeight);
+    const [x, y] = art.places[key];
+    $('village').style.transformOrigin = `${left + x * scale}px ${top + (y - 60) * scale}px`;
+    $('village').classList.add('near');
+    group = key;
+    fillPlace();
+    setTimeout(() => { if (group) $('place').showModal(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
+  }
+  function fillPlace() {
+    $('place-title').textContent = GROUPS[group];
+    $('place-games').replaceChildren(cards(inGroup(group).reverse()));
+  }
+  $('place').addEventListener('close', () => { group = null; $('village').classList.remove('near'); });
+  $('swap').addEventListener('click', () => { write(`${KEY}place`, inVillage() ? 'list' : 'village'); show(); scrollTo(0, 0); });
+  addEventListener('resize', layVillage);
+
+  /** The first opening: a short flight down to the village. Nobody can lose and Skip ends it. */
+  async function arrive() {
+    write(`${KEY}arrived`, true);
+    write(`${KEY}place`, 'village');
+    const canvas = make('canvas', {});
+    const text = make('p', { textContent: 'Slide left and right, catch the drops' });
+    const skip = make('button', { type: 'button', textContent: 'Skip' });
+    const flight = make('div', { id: 'flight' }, canvas, make('h1', { textContent: 'Rainy Day Games' }), text, skip);
+    document.body.append(flight);
+    let gone = false;
+    const leave = () => { if (gone) return; gone = true; flight.classList.add('gone'); setTimeout(() => flight.remove(), 600); $('swap').focus({ preventScroll: true }); $('swap').blur(); };
+    skip.addEventListener('click', leave);
+    show();
+    try {
+      for (const src of ['shared/scenery.js', 'shared/audio.js', 'games/umbrella-flight/js/logic.js', 'games/umbrella-flight/js/render.js']) {
+        if (!document.querySelector(`script[src="${src}"]`)) await new Promise((done, fail) => { document.head.append(make('script', { src, onload: done, onerror: fail })); });
+      }
+    } catch (e) { leave(); return; }
+    const L = window.Logic;
+    const level = L.createFlight(0);
+    const state = L.newGame();
+    const view = window.createFlightView(canvas, '', () => {});
+    const resize = () => view.resize({ x: 0, y: 0, w: innerWidth, h: innerHeight });
+    resize();
+    addEventListener('resize', resize);
+    let finger = null;
+    let sound = false; // browsers allow it after the first touch
+    let spare = 0;
+    let last = 0;
+    const key = (e) => { if (e.key === 'Escape') leave(); const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (way) { state.aim += way * 0.9; text.classList.add('gone'); } };
+    flight.addEventListener('pointerdown', (e) => { finger = e.clientX; sound = true; });
+    flight.addEventListener('pointermove', (e) => { if (finger === null) return; state.aim += ((e.clientX - finger) / view.unit) * 1.35; finger = e.clientX; text.classList.add('gone'); });
+    for (const type of ['pointerup', 'pointercancel']) flight.addEventListener(type, () => { finger = null; });
+    document.addEventListener('keydown', key);
+    requestAnimationFrame(function tick(now) {
+      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+      last = now;
+      const events = [];
+      if (!gone) for (spare += dt; spare >= L.STEP; spare -= L.STEP) L.step(level, state, events);
+      for (const event of events) if (event.type === 'right' || event.type === 'star') { view.pop(event.drop.x, 0, '', event.drop.c === 'star' ? 1 : event.drop.c); if (sound) window.Sound.plink([523, 587, 659, 784, 880, 1047, 1175, 1319][Math.min(7, state.streak)], 0.22); }
+      view.draw(level, state, { dt });
+      if (state.over && !gone) leave();
+      if (flight.isConnected) requestAnimationFrame(tick); else { removeEventListener('resize', resize); document.removeEventListener('keydown', key); }
+    });
+  }
+
   function show() {
+    showVillage();
+    if (group) fillPlace();
     document.body.classList.toggle('icons', view() === 'icons');
     for (const button of document.querySelectorAll('#order button')) button.setAttribute('aria-pressed', String(button.value === order()));
     const found = words && GAMES.filter((game) => `${game.name} ${game.about} ${game.like || ''} ${GROUPS[game.group]}`.toLowerCase().includes(words));
@@ -95,9 +206,7 @@
     const top = [];
     const last = GAMES.find((game) => game.id === recent()[0]);
     if (last) {
-      const saved = savedOf(last.id);
-      const level = (saved.current && saved.current.level) || saved.unlocked;
-      const item = card(last, level && !last.names ? `Level ${level}` : last.about);
+      const item = card(last, levelOf(last) || last.about);
       top.push(make('section', { className: 'last' }, make('h2', { textContent: 'Play on' }), make('ul', {}, item)));
     }
     const three = section('Today’s three', today());
@@ -122,7 +231,8 @@
     $('tester').hidden = !isTester() && taps < 7;
     dialog.showModal();
   });
-  dialog.addEventListener('click', (e) => { if (e.target === dialog || e.target.closest('.close')) dialog.close(); });
+  for (const el of [dialog, $('place')]) el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('.close')) el.close(); });
+  $('again').addEventListener('click', () => { dialog.close(); arrive(); });
   $('set-pictures').addEventListener('change', () => { write(`${KEY}view`, $('set-pictures').checked ? 'pictures' : 'icons'); show(); });
   $('set-tester').addEventListener('change', () => { write(`${KEY}tester`, $('set-tester').checked); show(); });
 
@@ -131,6 +241,7 @@
   document.querySelector('h1').addEventListener('click', () => { if (++taps === 7) $('open-settings').click(); });
 
   show();
+  if (!read(`${KEY}arrived`) && !matchMedia('(prefers-reduced-motion: reduce)').matches) arrive();
   window.addEventListener('pageshow', (e) => { if (e.persisted) show(); }); // back from a game
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

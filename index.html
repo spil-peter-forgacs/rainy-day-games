@@ -18,6 +18,9 @@
   <main>
     <header>
       <h1>Rainy Day Games</h1>
+      <button type="button" id="swap" aria-label="Village">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="to-village" d="M4 11.5L12 5l8 6.5M6 10.5V19h12v-8.5M10 19v-5h4v5"/><path class="to-list" d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4 6.5h.1M4 12h.1M4 17.5h.1"/></svg>
+      </button>
       <button type="button" id="open-settings" aria-label="Settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
       </button>
@@ -34,13 +37,28 @@
     <noscript>These games need JavaScript.</noscript>
   </main>
 
+  <div id="village" hidden>
+    <img id="land" alt="">
+    <div id="rain" aria-hidden="true"></div>
+    <a id="on"></a>
+    <nav id="places" aria-label="Kinds of games"></nav>
+    <a id="mole" href="games/umbrella-flight/index.html" aria-label="Umbrella Flight"><img src="shared/mole.svg" alt=""></a>
+  </div>
+
+  <dialog id="place" aria-labelledby="place-title">
+    <div class="head"><h2 id="place-title"></h2><button type="button" class="close">Close</button></div>
+    <div id="place-games"></div>
+  </dialog>
+
   <dialog id="settings" aria-labelledby="settings-title">
     <div class="head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
     <label><span>Pictures<small>Shows every game as it looks. Off: small icons</small></span><input type="checkbox" role="switch" id="set-pictures"></label>
+    <div class="row"><span>Arrival<small>Fly to the village once more</small></span><button type="button" id="again">Fly</button></div>
     <label id="tester" hidden><span>Tester<small>Opens all levels. Your real scores stay as they are</small></span><input type="checkbox" role="switch" id="set-tester"></label>
   </dialog>
 
   <script src="games.js"></script>
+  <script src="shared/village.js"></script>
   <script src="shared/menu.js"></script>
 </body>
 </html>

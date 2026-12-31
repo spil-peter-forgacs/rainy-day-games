@@ -11,11 +11,8 @@
   const SIGNS = ['M-9-9h18v18h-18z', 'M0-11L11 9H-11z', 'M0-11a11 11 0 1 0 .1 0z', 'M-3.5-11h7v7.5h7.5v7h-7.5v7.5h-7v-7.5h-7.5v-7h7.5z', 'M0-13L11 0 0 13-11 0z', 'M-12 5a12 12 0 0 1 24 0z'];
   const line = (d, color, width, more = '') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${more}/>`;
 
-  // The umbrella is 340 wide, its middle at 0, 0; the mole hangs below it.
-  const CANOPY = P('M-170 50a170 150 0 0 1 340 0q-28-28-56.6 0-28-28-56.6 0-28-28-56.8 0-28-28-56.6 0-28-28-56.6 0-28-28-56.8 0z', '#e23b3f')
-    + P('M-113 50Q-100-90 0-100 100-90 113.4 50q-28-28-56.6 0-28-28-56.8 0-28-28-56.6 0-28-28-56.4 0z', '#f2595d') + P('M-56.6 50Q-50-80 0-100 50-80 56.8 50q-28-28-56.8 0-28-28-56.6 0z', '#ff8a8d')
-    + line('M0-100v-16', '#7b5330', 9) + line('M-128-10q22-46 66-64', '#fff', 10, ' stroke-opacity=".5"');
-  const MOLE = line('M0-10V226', '#7b5330', 9) + G(-62, 274, 1.75, S.thing('mole')) + E(2, 214, 17, 14, '#f0a9a0', -10);
+  const CANOPY = root.Village.canopy(S);
+  const MOLE = root.Village.mole(S);
   const DROP = (c, sign) => P('M0-46C7-30 37-8 37 13A37 33 0 0 1-37 13C-37-8-7-30 0-46z', COLOURS[c], ' stroke="#fff" stroke-width="7" stroke-linejoin="round"')
     + (sign ? `<path d="${SIGNS[c]}" transform="translate(0 14) scale(1.5)" fill="#fff" stroke="#12323b" stroke-width="2.5"/>` : E(-19, 3, 5.5, 12, 'rgba(255,255,255,.65)', 26));
   const cloud = (color) => C(-42, -14, 22, color) + C(-12, -28, 30, color) + C(26, -20, 25, color) + C(50, -10, 15, color) + S.R(-62, -18, 126, 22, color, 11);
@@ -168,14 +165,14 @@
         if (drop.c === 'star') stamp('star', X(drop.x), Y(y) + 0.5 * u, u * 0.0105); else stamp(`${look.symbols ? 'sign' : 'drop'}${drop.c}`, X(drop.x), Y(y), u * 0.0112);
       }
       // The mole. At the end it glides to its place in the village.
-      const { at } = village;
+      const spot = root.Village.landed(area.w, area.h);
       const home = smooth((t - level.length + 2.2) / 2);
       const down = smooth((t - level.length + 1.7) / 1.7);
       const k = u / 126;
       const fallen = lost ? (look.after || 0) * u * 7 : 0;
       const bob = reduced.matches ? 0 : Math.sin(t * 2.2) * 0.07 * u * (1 - down);
-      const x = X(state.x) + (area.x + at.left + at.art.land[0] * at.scale - X(state.x)) * home;
-      const y = Y(0) + bob - fallen + (area.y + at.top + at.art.land[1] * at.scale - 262 * k - Y(0)) * down;
+      const x = X(state.x) + (area.x + spot.x - X(state.x)) * home;
+      const y = Y(0) + bob - fallen + (area.y + spot.y - Y(0)) * down;
       const lean = (state.aim - state.x) * 0.5 + wind * 0.12;
       tilt += (Math.max(-0.32, Math.min(0.32, lean)) * (1 - down) - tilt) * Math.min(1, look.dt * 9);
       if (down > 0.85) { ctx.globalAlpha = (down - 0.85) * 6; ctx.beginPath(); ctx.ellipse(x - 62 * k, y + 266 * k, 78 * k, 13 * k, 0, 0, 7); ctx.fillStyle = 'rgba(20,50,40,.25)'; ctx.fill(); ctx.globalAlpha = 1; }

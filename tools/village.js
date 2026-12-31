@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const S = require('../shared/landscape.js');
-const { ART } = require('../shared/village.js');
+const { ART, canopy, mole } = require('../shared/village.js');
 
 const { P, L, C, E, R, G, rng, range, thing, mix } = S;
 const LIGHT = { ...S.SKIES.day, lit: true, tree: ['#4c9a4a', '#3d8743', '#6bb253'] };
@@ -108,3 +108,5 @@ draw('wide', ART.wide, ({ put, flush, hill, forest, steps, meadow, beside, r }) 
   meadow(745, 80); put(1000, 800, 1, thing('hedgehog')); put(420, 806, 0.95, thing('snail'));
   flush();
 });
+
+fs.writeFileSync(path.join(__dirname, '..', 'shared/mole.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -122 380 412" width="380" height="412">${E(-62, 266, 78, 13, 'rgba(20,50,40,.25)') + mole(S) + canopy(S)}</svg>\n`);
