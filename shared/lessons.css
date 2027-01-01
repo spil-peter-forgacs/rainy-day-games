@@ -1,0 +1,77 @@
+/* The little school of shared/lessons.js. Cards look as they do on the table (cardtable.css). */
+#school { width: min(560px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: auto; padding: 0; border-radius: 0; background: var(--bg); color: var(--ink); overflow: hidden; }
+@media (min-width: 600px) and (min-height: 620px) { #school { height: min(760px, calc(100dvh - 30px)); border-radius: 26px; } }
+.school { --hw: min(66px, 15vw); display: flex; flex-direction: column; gap: 10px; height: 100%; padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); }
+#school:has(.small) { height: fit-content; border-radius: 26px; width: min(420px, calc(100vw - 20px)); }
+.school-head { display: flex; justify-content: space-between; align-items: center; }
+.school-head h2 { margin: 0; font-size: 1.45rem; }
+.school-head .leave { min-height: 44px; padding: 0 8px; color: var(--muted); font-weight: 600; }
+.dots { display: flex; gap: 6px; }
+.dots i { flex: 1; height: 7px; border-radius: 4px; background: var(--line); }
+.dots .done { background: #2f8a5b; }
+.dots .now { background: var(--accent); }
+.talk { display: grid; grid-template-columns: 104px 1fr; align-items: end; gap: 12px; }
+#teacher { height: 120px; }
+#teacher .person { display: block; width: 104px; height: 126px; }
+#says { position: relative; align-self: center; margin: 0; min-height: 5.3em; padding: 12px 15px; border-radius: 18px; background: #fff; color: #12323b; font-size: 1.06rem; font-weight: 600; line-height: 1.3; box-shadow: 0 2px 8px rgba(8, 24, 30, .16); }
+#says:focus { outline: 0; }
+#says::after { content: ''; position: absolute; bottom: 20px; left: -9px; border: solid transparent; border-width: 5px 10px 9px 0; border-right-color: #fff; }
+.desk { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 10px; min-height: 0; padding: 14px 10px; border-radius: 22px; background: repeating-linear-gradient(92deg, var(--wood) 0 46px, var(--wood2) 46px 48px); box-shadow: inset 0 0 0 4px rgba(60, 30, 8, .25); }
+.trick, .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.lying { display: grid; justify-items: center; gap: 3px; }
+.lying small { padding: 0 8px; border-radius: 8px; background: var(--panel); color: var(--ink); font-weight: 700; }
+#school .card { position: relative; display: block; width: var(--hw); height: calc(var(--hw) * 1.42); padding: 0; cursor: pointer; transition: transform .18s; }
+#school .lying .card, #school .only .card { cursor: default; }
+#school .card.up { transform: translateY(-9px); }
+#school .card.up > span { box-shadow: 0 0 0 4px #ffc93c; }
+#school .card.yes > span { box-shadow: 0 0 0 4px #37a86c, 0 4px 10px rgba(8, 24, 30, .3); }
+#school .card.yes { transform: translateY(-6px) scale(1.05); }
+#school .card:disabled:not(.yes) { opacity: .72; }
+#school .only .card:disabled, #school .lying .card { opacity: 1; }
+.cards.many { --hw: min(58px, 13.4vw); gap: 6px; }
+.answers { display: grid; gap: 8px; width: min(340px, 100%); margin: 0 auto; }
+.answers button { min-height: 50px; padding: 6px 14px; border-radius: 15px; background: var(--panel); color: var(--ink); font-weight: 700; line-height: 1.2; }
+.answers .yes { background: #37a86c; color: #fff; }
+.answers button:disabled { opacity: .5; }
+.answers .no { animation: no .28s; }
+.foot { display: grid; min-height: 54px; }
+.foot button { min-height: 54px; border-radius: 17px; background: var(--ink); color: var(--bg); font-size: 1.1rem; font-weight: 700; }
+.foot button[hidden] { display: none; }
+.foot button:disabled { opacity: .35; }
+.foot .on { background: var(--accent); color: #fff; }
+.foot.two { grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.foot .no-thanks { background: var(--panel); color: var(--ink); }
+.lessons { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 3px; list-style: none; }
+.lessons li { display: block; margin: 0 0 7px; padding: 0; }
+.lessons button { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 50px; padding: 4px 12px; border-radius: 15px; background: var(--panel); font-size: 1.08rem; font-weight: 650; text-align: left; }
+.lessons b { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--line); }
+.lessons .done b { background: #2f8a5b; color: #fff; }
+.lessons .next { box-shadow: 0 0 0 3px var(--accent); }
+#open-school { display: block; width: 100%; min-height: 52px; margin: 0 0 12px; border-radius: 16px; background: var(--accent); color: #fff; font-size: 1.08rem; font-weight: 700; }
+@media (max-height: 640px) and (orientation: portrait) { .school { --hw: min(54px, 14vw); gap: 7px; } .talk { grid-template-columns: 74px 1fr; } #teacher { height: 86px; } #teacher .person { width: 74px; height: 90px; } #says { font-size: .98rem; padding: 9px 12px; } .desk { padding: 9px 8px; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  #school { width: 100vw; }
+  .school { display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 250px) minmax(0, 1fr); --hw: min(52px, 15vh); column-gap: 14px; gap: 6px 14px; }
+  .school-head, .dots { grid-column: 1 / 3; }
+  .school-head .leave { min-height: 34px; }
+  .talk { grid-template-columns: 74px 1fr; align-self: start; } #teacher { height: 86px; } #teacher .person { width: 74px; height: 90px; } #says { font-size: .95rem; padding: 8px 11px; min-height: 0; }
+  .desk, .lessons { grid-area: 3 / 2 / 5 / 3; padding: 8px; }
+  .foot { grid-area: 4 / 1; }
+  .answers { gap: 5px; } .answers button { min-height: 44px; }
+  .school.small { display: flex; }
+}
+
+/* The first deal at the real table: what the teacher says, and everybody's cards. */
+#teach { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 10px; height: 70px; max-width: 760px; margin: 0 auto 6px; padding: 0 12px 0 6px; border-radius: 17px; background: var(--panel); }
+#teach[hidden] { display: none; }
+#teach .person { width: 52px; height: 62px; align-self: end; }
+#teach p { margin: 0; font-size: .97rem; font-weight: 600; line-height: 1.22; }
+.tag em { display: block; max-width: var(--open); font-size: .76rem; font-style: normal; font-weight: 700; line-height: 1.2; white-space: normal; }
+.tag:not(.beside):has(em) { display: block; text-align: center; }
+.tag.beside:has(em) { padding: 2px 7px; }
+@media (orientation: landscape) and (max-height: 520px) { #teach { position: fixed; z-index: 20; left: 10px; bottom: 10px; width: 156px; height: auto; min-height: 84px; padding: 6px 10px; font-size: .9rem; grid-template-columns: 1fr; box-shadow: 0 2px 10px rgba(8, 24, 30, .3); } #teach .person { display: none; } }
+
+.tag em i { font-style: normal; white-space: nowrap; }
+.tag em .red { color: #c22f45; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tag em .red { color: #ff8b9a; } }
+:root[data-theme="dark"] .tag em .red { color: #ff8b9a; }

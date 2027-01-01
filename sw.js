@@ -25,6 +25,8 @@ const FILES = [
   'shared/deck.js',
   'shared/cardtable.js',
   'shared/cardtable.css',
+  'shared/lessons.js',
+  'shared/lessons.css',
   'shared/patience.js',
   'shared/patience.css',
   'shared/duel.js',
@@ -604,6 +606,7 @@ const FILES = [
 
   'games/tarokk/index.html',
   'games/tarokk/js/logic.js',
+  'games/tarokk/js/lessons.js',
   'games/tarokk/js/main.js',
   'games/tarokk/icons/icon.svg',
   'games/tarokk/icons/picture.webp',

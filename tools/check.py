@@ -48,6 +48,7 @@ def main():
             page.wait_for_timeout(400)
             if not page.locator('#home').count():
                 errors.append('the page did not open')
+            page.keyboard.press('Escape')  # an invitation to the lessons
             wide = page.evaluate(WIDE)
             if wide:
                 errors.append(f'too wide at 320: {wide}')

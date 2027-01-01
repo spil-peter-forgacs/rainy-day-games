@@ -93,6 +93,7 @@
     const beats = (a, b) => (options.higher ? a > b : a < b);
     const count = (n) => (options.timed ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`
       : `${n} ${options.unit[n === 1 ? 0 : 1]}`);
+    let title = ''; // in place of the level's name
     const bestOf = (n) => (progress.scores[n] ? progress.scores[n][0].moves : 0);
     const starred = (score, target) => !score.note && (options.timed || (!!target && !beats(target, score.moves)));
     const hasStar = (n) => !!bestOf(n) && starred(progress.scores[n][0], progress.target[n]);
@@ -104,7 +105,8 @@
 
     function render() {
       const best = bestOf(level);
-      if ($('level').textContent !== nameOf(level)) { $('level').textContent = nameOf(level); fitTitle(); }
+      const name = title || nameOf(level);
+      if ($('level').textContent !== name) { $('level').textContent = name; fitTitle(); }
       $('status').textContent = (options.timed && message ? `${count(moves)}  ${message}` : message) || count(moves) + (best ? `, ${options.timed ? count(best) : best} to beat` : '');
       $('status').classList.toggle('strong', !!message);
     }
@@ -230,6 +232,8 @@
       saved: current,
       enter(n) { level = n; stopped = false; showResult(false); render(); },
       setMoves(n) { moves = n; render(); },
+      /** Another name than that of the level, e.g. for a lesson; '' takes it away. */
+      setTitle(text) { title = text; render(); },
       /** Seconds played on a timed level. */
       time: () => moves,
       stopClock() { stopped = true; },

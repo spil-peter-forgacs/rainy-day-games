@@ -6,6 +6,8 @@
  *   lying(s) -> cards on the table, pause(before, m, after) -> { cards, to } a finished trick, ask(s) -> { text, options, grid },
  *   aside(s) -> said without coming to the table, lifted(s), marked(s) -> cards in the hand, yours(s, table), rows: two rows of cards,
  *   quiet(s, m?) -> whether nothing is to be seen of it, events(before, m, after, seat, table), board(s), tell(s), tag(s, seat), result(s) -> { gains, title, text }, why(s, card) })
+ * With `school: { deal(random), advise(s, move, name), remark(before, m, after, seat, name), open(hand) }` the table also has
+ * `learn()`: one deal with open cards, outside all scores, in which somebody explains what happens.
  * `Logic` brings deal(dealer, random), turn, moves, go, view, copy and what cardmind.js needs. Seat 0 is the player.
  * A place on the table counts in card widths from its middle.
  */
@@ -33,6 +35,8 @@
     let size = {};
     let people = []; // seat -> { who, el, here }
     const els = new Map();
+    let kept = null; // the evening that waits while one learns
+    let lesson = 0; // counts what the teacher has said
 
     const shell = root.createShell({
       store: o.store,
@@ -140,6 +144,7 @@
           p.el.classList.toggle('stove-side', !!away);
           p.bubble.classList.toggle('away', !!away);
         }
+        p.tag.style.setProperty('--open', `${Math.round(size.W * (seat % 2 ? 0.31 : 0.5))}px`);
         p.tag.style.transform = seat % 2 ? `translate(${seat === 1 ? size.W - 5 : 5}px, ${y - 4}px)${seat === 1 ? ' translate(-100%, 0)' : ''}` : seat ? `translate(${x}px, ${y - 4}px) translate(-50%, 0)` : size.flat ? `translate(${size.P * 1.2 + 8}px, ${size.low + 8}px) translate(0, -100%)` : `translate(${size.W / 2}px, ${size.low}px) translate(-50%, -100%)`;
       });
     }
@@ -316,7 +321,8 @@
       people.forEach((p, seat) => {
         const more = o.tag ? o.tag(s, seat) : '';
         const [cls, text] = Array.isArray(more) ? more : ['', more];
-        p.tag.innerHTML = `<b>${nameOf(seat)}</b> <span>${game.scores[seat]}</span>${text ? `<small class="${cls}">${text}</small>` : ''}`;
+        const cards = game.school && seat ? `<em>${o.school.open(s.hands[seat])}</em>` : '';
+        p.tag.innerHTML = `<b>${nameOf(seat)}</b> ${game.school ? '' : `<span>${game.scores[seat]}</span>`}${text ? `<small class="${cls}">${text}</small>` : ''}${cards}`;
       });
     }
     function panel() {
@@ -344,6 +350,29 @@
     }
     function tell(text = '') { shell.say(text || o.tell(game.state, nameOf)); }
 
+    /* ---------- The first deal, with a teacher ---------- */
+
+    function teach(text) { lesson++; $('teach').lastElementChild.textContent = text; shell.announce(text); }
+    async function advise(mine) {
+      const s = game.state;
+      const before = lesson;
+      const move = await think(0, { games: 160, ms: 900 });
+      if (token === mine && lesson === before && move !== null) teach(o.school.advise(s, move, nameOf));
+    }
+    function learn() {
+      if (!game.school) kept = game;
+      begin({ ...fresh(1), state: o.school.deal(Math.random), dealer: 3, school: true });
+      teach('I show you everybody’s cards, just this once. And I tell you what I would do. But you decide!');
+      lesson--;
+    }
+    if (o.school) {
+      const strip = document.createElement('div');
+      strip.id = 'teach';
+      strip.hidden = true;
+      strip.innerHTML = `${F.picture('hedgehog')}<p></p>`;
+      document.querySelector('footer').prepend(strip);
+    }
+
     /* ---------- The game ---------- */
 
     const table = { say, feel, name: nameOf, full: fullName, sound: Sound, people: () => people, tell };
@@ -354,7 +383,9 @@
       hinted = raised = null;
       const same = game && people.length && game.level === next.level;
       game = next;
-      if (!same) { shell.enter(game.level); seatPeople(); } else shell.enter(game.level);
+      shell.enter(game.level);
+      if (!same) seatPeople();
+      if (o.school) { $('teach').hidden = !game.school; shell.setTitle(game.school ? 'First deal' : ''); }
       people.forEach((p, seat) => { if (seat) { p.here = p.who !== 'rabbit' && p.who !== 'hedgehog'; clearTimeout(p.leaving); feel(seat, rests(p)); p.bubble.hidden = true; } });
       measure();
       standAll();
@@ -363,7 +394,7 @@
       els.clear();
       run();
     }
-    function save() { shell.save({ ...game, past: game.past.slice(-14), before: null }); }
+    function save() { if (!game.school) shell.save({ ...game, past: game.past.slice(-14), before: null }); }
 
     async function run() {
       const mine = ++token;
@@ -376,7 +407,7 @@
         save();
         tell();
         if (seat < 0) { await dealOver(mine); return; }
-        if (seat === 0) { if (o.yours) o.yours(s, table); return; }
+        if (seat === 0) { if (o.yours) o.yours(s, table); if (game.school) advise(mine); return; }
         const { who } = people[seat];
         let move = null;
         if (o.quiet && o.quiet(s)) { // nobody needs to come to the table just to say nothing
@@ -411,6 +442,8 @@
       if (words) shell.announce(words);
       o.events(before, move, after, seat, table);
       leave(seat);
+      const remark = game.school ? o.school.remark(before, move, after, seat, nameOf) : '';
+      if (remark) { teach(remark); await new Promise((done) => setTimeout(done, 700 + remark.length * 32)); if (token !== mine) return; }
       if (pause) {
         await wait(pause.ms || 1000);
         if (token !== mine) return;
@@ -447,6 +480,19 @@
     async function dealOver(mine) {
       const s = game.state;
       const { gains, title, text } = o.result(s, nameOf, game.scores);
+      if (game.school) {
+        const box = $('ask');
+        box.hidden = false;
+        box.className = 'report';
+        box.innerHTML = `<h2>${title}</h2><p>${text}</p><div><button type="button">Once more</button><button type="button" class="main">Play for real</button></div>`;
+        const [again, go] = box.querySelectorAll('button');
+        again.addEventListener('click', learn);
+        go.addEventListener('click', () => begin(kept || fresh(1)));
+        teach(gains[0] > 0 ? 'Well done! Now you know how it goes. The next time the cards stay hidden.' : 'Never mind, I lost my first hundred deals. Now you know how it goes!');
+        if (gains[0] > 0) Sound.win(); else Sound.drop();
+        [1, 2, 3].forEach((seat) => feel(seat, gains[seat] > 0 ? 'happy' : 'sad'));
+        return;
+      }
       people.forEach((p, seat) => { if (seat) { p.here = true; clearTimeout(p.leaving); } });
       standAll();
       if (!game.counted) { game.counted = true; game.deals++; gains.forEach((g, i) => { game.scores[i] += g; }); }
@@ -496,6 +542,7 @@
     }
     function restart() {
       Sound.drop();
+      if (game.school) { learn(); return; }
       begin(fresh(game.level, { ...game, before: null }));
     }
     /** The first press shows a good move, the second one plays it. */
@@ -536,7 +583,7 @@
     shell.applySettings();
     begin(saved && saved.state ? { helped: 0, past: [], ...saved } : fresh(saved ? saved.level : 1));
     new ResizeObserver(relayout).observe(stage);
-    return { name: nameOf, refresh: () => { if (!busy) show(); }, game: () => game, load: begin, pose: (moods) => { for (const seat of Object.keys(moods)) { people[seat].here = true; feel(+seat, moods[seat]); } standAll(); }, words: say, play, hint, busy: () => busy };
+    return { name: nameOf, refresh: () => { if (!busy) show(); }, game: () => game, load: begin, learn, pose: (moods) => { for (const seat of Object.keys(moods)) { people[seat].here = true; feel(+seat, moods[seat]); } standAll(); }, words: say, play, hint, busy: () => busy };
   };
   /** Where the cards of a trick lie. */
   root.createCardTable.trick = (list) => list.map((t) => ({ card: t.card, x: SPOT[t.seat][0], y: SPOT[t.seat][1], flat: [[0.42, 0.14], [1.3, 0], [-0.42, -0.14], [-1.3, 0]][t.seat], r: [2, 7, -3, -8][t.seat] }));

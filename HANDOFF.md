@@ -42,6 +42,9 @@ Decisions that hold everything together:
   French and tarokk cards, `shared/family.js` the four characters with their moods and what they say. They think with
   `shared/cardmind.js`: it imagines the hidden cards many times over, never looks at the real ones, and plays each deal to the end.
   A new card game needs its rules and a quick way to play a card. The family also plays Dominoes.
+- **Lessons**: `shared/lessons.js` is a small school for one game: somebody of the family explains, asks, and the player answers with a card or
+  a button. Tarokk has one (`games/tarokk/js/lessons.js` holds only the steps, a test proves that each can be solved and keeps to the rules).
+  `school` in `createCardTable` adds a first deal with open cards and advice; it is not saved and not counted.
 - **Spider and Free Cells** share `shared/patience.js`. Their `DEALS` are deals that were solved beforehand, and the hint
   comes from a solver, too.
 - **`about.html`** holds the privacy policy, too. Keep it true: whoever adds anything that leaves the device has to change it.

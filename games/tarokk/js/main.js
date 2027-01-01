@@ -12,7 +12,56 @@
   const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
   const bidding = (s) => s.phase === 'bid';
 
+  /* ---------- What Granddad says in the first deal ---------- */
+
+  const the = (c) => `the ${L.isTarokk(c) ? D.ROMAN[c] : card(c)}`;
+  const does = (seat, one, many) => (seat ? one : many);
+  const school = {
+    /** A deal in which the player can bid. */
+    deal(random) { for (;;) { const s = L.deal(3, random); if (s.hands[0].filter(L.isTarokk).length > 6 && L.quick(s, random) !== L.PASS) return s; } },
+    open: (hand) => hand.slice().sort((a, b) => L.isTarokk(b) - L.isTarokk(a) || (L.isTarokk(a) ? b - a : a - b)).map((c) => (L.isTarokk(c) ? D.ROMAN[c] : `<i${L.suit(c) % 2 ? ' class="red"' : ''}>${'♠♥♣♦'[L.suit(c)]}${short(c)}</i>`)).join(' '),
+    advise(s, m, name) {
+      const hand = s.hands[0];
+      const tarokks = hand.filter(L.isTarokk).length;
+      if (bidding(s)) return m === L.PASS ? `${tarokks} tarokks. I’d leave it and pass.` : `You have ${tarokks} tarokks${hand.includes(L.SKIZ) ? ' and the skíz' : ''}. I’d bid ${PRICE[m - L.BID].toLowerCase()}!`;
+      if (s.phase === 'away') return !s.room[0] ? 'You take nothing, so there is nothing to put away.' : m === L.READY ? 'That’s what I’d put away, too. Press the button.' : `Put away what leaves a suit empty. I’d take ${the(m)}.`;
+      if (s.phase === 'call') return `Who holds ${the(m)} will help you. Look around, this time you can see it!`;
+      if (s.phase === 'kontra') return m === L.KONTRA ? 'I don’t think they can do it. Say kontra, that doubles the game!' : hand.includes(s.called) ? 'You have the called card. You play with the caller!' : 'Kontra doubles everything. I’d rather not today.';
+      const can = L.allowed(hand, s.trick);
+      if (!s.trick.length) {
+        if (L.KINGS.includes(m)) return `You begin. I’d play ${the(m)} now, while everybody still has that suit.`;
+        return L.isTarokk(m) ? `You begin. I’d play ${the(m)}: whoever has a tarokk must give one.` : `You begin. I’d try ${the(m)}, it doesn’t cost much.`;
+      }
+      const top = L.winning(s.trick);
+      const friend = L.bond(s, 0, top.seat);
+      const lies = s.trick.reduce((n, t) => n + L.worth(t.card), 0);
+      if (can.length === 1) return `No choice here: it has to be ${the(m)}.`;
+      if (L.beats(m, top.card)) return friend > 0 ? `${name(top.seat)} is with you, but I’d make it safe with ${the(m)}.` : `${lies} ${lies === 1 ? 'point lies' : 'points lie'} there. I’d take it with ${the(m)}.`;
+      return friend > 0 ? `${name(top.seat)} is on your side and wins this. Give some points: ${the(m)}.` : `${name(top.seat)} seems to get this one. Give little: ${the(m)}.`;
+    },
+    remark(before, m, after, seat, name) {
+      const who = name(seat);
+      if (before.phase === 'bid') return !seat ? '' : m === L.PASS ? '' : `${who} bids ${PRICE[m - L.BID].toLowerCase()} and wants fewer cards than you.`;
+      if (before.phase === 'call') { const p = L.partnerOf(after); return p < 0 || p === seat ? '' : p ? `${who} called ${the(m)}. ${name(p)} holds it, so ${seat ? 'those two play together' : 'you two play together'}.` : `${who} called ${the(m)}, and you have it. You play together!`; }
+      if (before.phase !== 'play') return '';
+      const trickNow = before.trick.concat({ seat, card: m });
+      if (trickNow.length === 4) {
+        const best = L.winning(trickNow);
+        const worth = trickNow.reduce((n, t) => n + L.worth(t.card), 0);
+        const caught = best.card === L.SKIZ && trickNow.some((t) => t.card === L.XXI);
+        return `${name(best.seat)} ${does(best.seat, 'takes', 'take')} ${worth} points with ${the(best.card)}${caught ? '. The skíz caught the XXI!' : best.seat && L.bond(after, 0, best.seat) > 0 ? '. Good for you, too!' : '.'}`;
+      }
+      if (!seat) return '';
+      if (m === before.called) return `There is ${the(m)}! Now everybody knows who plays with whom.`;
+      if (before.trick.length && L.suit(m) !== L.suit(before.trick[0].card)) { const led = L.suit(before.trick[0].card); return L.isTarokk(m) ? `${who} has no ${D.FRENCH[led]}, so ${the(m)} trumps.` : led === 4 ? `${who} has no tarokks left.` : `${who} has no ${D.FRENCH[led]} and no tarokk.`; }
+      return '';
+    },
+  };
+  let fresh = true; // never played before
+  try { fresh = !localStorage.getItem('tarokk-v1'); } catch (e) { /* private mode */ }
+
   window.Table = window.createCardTable({
+    school,
     store: 'tarokk-v1',
     aim: `An evening has ${L.DEALS} deals`,
     unit: ['point', 'points'],
@@ -126,4 +175,13 @@
     },
     advice: (s, m) => (bidding(s) ? (m === L.PASS ? 'I’d pass' : `I’d bid ${PRICE[m - L.BID].toLowerCase()}`) : s.phase === 'away' ? (m === L.READY ? 'I’d put these away' : `I’d put away the ${card(m)}`) : s.phase === 'call' ? `I’d call the ${D.ROMAN[m]}` : m === L.PASS ? 'I’d go on' : m === L.KONTRA ? 'I’d dare it' : `I’d play the ${card(m)}`),
   });
+
+  /* ---------- Learning it ---------- */
+
+  const lessons = window.createSchool({
+    store: 'tarokk', teacher: 'hedgehog', question: 'New to Tarokk?', invite: 'It’s my favourite, and a little strange at first. Seven short lessons, and you can play. Shall we?',
+    lessons: window.TarokkLessons(L), face: (c) => (L.isTarokk(c) ? D.tarokk(c + 1) : D.french(L.suit(c), short(c))), name: card, playName: 'Your first deal, with open cards', play: () => window.Table.learn(),
+  });
+  document.getElementById('open-school').addEventListener('click', () => { document.getElementById('help').close(); lessons.open(); });
+  if (fresh) lessons.offer();
 })();
