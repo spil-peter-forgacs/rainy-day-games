@@ -11,3 +11,4 @@ section ul { margin: 0 0 10px; padding-left: 1.2em; list-style: disc; display: b
 section li { margin: 0 0 8px; }
 section a { color: inherit; font-weight: 700; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .small { color: var(--muted); font-size: .95rem; }
+main strong { display: inline; font-size: inherit; letter-spacing: 0; }
