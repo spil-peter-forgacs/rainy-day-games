@@ -1,0 +1,13 @@
+main { max-width: 620px; font-size: 1.08rem; line-height: 1.5; }
+header { justify-content: space-between; }
+#back { display: grid; place-items: center; min-height: 44px; padding: 0 18px; border-radius: 14px; background: var(--ink); color: var(--bg); font-weight: 700; text-decoration: none; }
+#view { overflow: hidden; height: 190px; border-radius: 22px; }
+#view img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; }
+.lead { margin: 20px 0 0; font-size: 1.35rem; line-height: 1.35; }
+section { margin-top: 30px; }
+section h2 { margin: 0 0 8px; font-size: 1.4rem; line-height: 1.2; }
+section p { margin: 0 0 10px; }
+section ul { margin: 0 0 10px; padding-left: 1.2em; list-style: disc; display: block; }
+section li { margin: 0 0 8px; }
+section a { color: inherit; font-weight: 700; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.small { color: var(--muted); font-size: .95rem; }

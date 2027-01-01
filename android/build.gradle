@@ -33,7 +33,7 @@ android {
 // The app shows the very same files as the website.
 def copyGames = tasks.register('copyGames', Sync) {
     from('..') {
-        include 'index.html', 'games.js', 'css/**', 'shared/**', 'games/**', 'icons/icon.svg'
+        include 'index.html', 'about.html', 'games.js', 'css/**', 'shared/**', 'games/**', 'icons/icon.svg'
         exclude '**/tests/**'
     }
     into layout.buildDirectory.dir('games')

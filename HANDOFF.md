@@ -44,6 +44,7 @@ Decisions that hold everything together:
   A new card game needs its rules and a quick way to play a card. The family also plays Dominoes.
 - **Spider and Free Cells** share `shared/patience.js`. Their `DEALS` are deals that were solved beforehand, and the hint
   comes from a solver, too.
+- **`about.html`** holds the privacy policy, too. Keep it true: whoever adds anything that leaves the device has to change it.
 - **The name of the game** stands in its header by itself: `shell.js` takes it from the `<title>` of the page.
 - **Little Garden** grows with every finished level of any game. `shell.js` counts them under `rainy-day-games-seeds`; Water Sort
   and 2048, which don't use the shell, count for themselves.
@@ -98,7 +99,11 @@ Nothing here is promised; the owner decides.
 - **Google Play.** Account, app id, name check and a closed test, see RELEASING.md.
 - **Other shops.** itch.io and the Microsoft Store take the website nearly as it is; Steam needs a Windows program round
   it, a fee per app, and a note about pictures and texts made with AI.
-- **Optional:** feedback and votes from players, an About page, a puzzle of the day, special levels made by hand.
+- **Optional:** feedback and votes from players, a puzzle of the day, special levels made by hand.
+- **Optional new games:** the real Mahjong for four, with lessons (the owner never learned its rules); a robot that is given commands
+  (go, turn, repeat, if wall, recipes) to find the way out; a game of small proofs with equations; laying or mending the track or
+  the pipe just before the train or the water comes; shooting in a maze at enemies that each move in their own way, some
+  invisible for a while; pushing bombs in a maze until one is left. And lessons for the harder card and board games.
 - **Optional, trains:** Whistle Stop with trains that can also go backwards, slowly and only from a standstill, with some levels made for
   shunting. And a new, calm game on a much bigger table, perhaps in 3D, where one lays the tracks, bridges and tunnels oneself.
   Try laying tracks with a finger on one small table first.

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>About Rainy Day Games</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Who makes Rainy Day Games, how, and what happens with your data: nothing.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/about.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>About</h1>
+      <a id="back" href="index.html">All games</a>
+    </header>
+    <div id="view" aria-hidden="true"><img src="shared/village-wide.svg" alt=""></div>
+
+    <p class="lead"><strong id="count">Many</strong> small games for a rainy day. They are free, they have no ads, and they work without internet.</p>
+
+    <section>
+      <h2>How it began</h2>
+      <p>It started with one game about sorting coloured water. Then came a second one, and the rain did not stop.</p>
+      <p>The games are meant for short breaks. Stop whenever you like: each one remembers where you were. If you get stuck, ask for a hint or go on to the next level.</p>
+    </section>
+
+    <section>
+      <h2>Who makes it</h2>
+      <p>Péter has the ideas, decides what gets made, and tries the games out. Claude, an AI made by Anthropic, writes the code and draws the pictures. The sounds are made by the code while you play.</p>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy policy</h2>
+      <p><strong>We don’t collect anything about you.</strong> There is no account, no advertising and no counting of visitors.</p>
+      <ul>
+        <li>Your levels, scores and settings are saved on your own device. To remove them, delete the data of this website in your browser, or uninstall the app.</li>
+        <li>A photo you choose for the jigsaw stays on your device, too.</li>
+        <li>The Android app has no permission to use the internet. The only thing it may do is vibrate. If your phone makes backups, they can contain your saved games.</li>
+        <li>The website is stored at GitHub. Like every web host, GitHub sees the internet address of those who open it. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement of GitHub</a>.</li>
+      </ul>
+      <p class="small">Last changed on 2 January 2027.</p>
+    </section>
+
+    <section>
+      <h2>Found a mistake? Have an idea?</h2>
+      <p>Please <a href="https://github.com/spil-peter-forgacs/rainy-day-games/issues">write it down on GitHub</a>. You need a GitHub account for that, and everybody can read it. The code of all games is <a href="https://github.com/spil-peter-forgacs/rainy-day-games">there</a> as well.</p>
+    </section>
+
+    <section>
+      <h2>Thank you</h2>
+      <ul>
+        <li>To all the people who invented chess, Go, mahjong, Tarokk, solitaire and the other old games in here. Most of their names are long forgotten.</li>
+        <li>To Gabriele Cirulli, who made the first 2048 in 2014. The one in here is written anew.</li>
+        <li>To the makers of the letters you are reading: <a href="https://github.com/ateliertriay/bricolage">Bricolage Grotesque</a>, free under the <a href="shared/fonts/OFL.txt">SIL Open Font License</a>.</li>
+      </ul>
+      <p class="small">Rainy Day Games has nothing to do with the shops and publishers of the same name.</p>
+    </section>
+  </main>
+  <script src="games.js"></script>
+  <script>document.getElementById('count').textContent = window.GAMES.length;</script>
+</body>
+</html>

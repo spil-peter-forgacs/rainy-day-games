@@ -49,6 +49,12 @@ test('sw.js caches every file the games need, and nothing that is gone', () => {
   }
 });
 
+test('the page about the games is in the menu, offline and in the app', () => {
+  assert.match(read('index.html'), /href="about\.html"/);
+  assert.match(read('sw.js'), /'about\.html'[^]*'css\/about\.css'/);
+  assert.match(read('android/build.gradle'), /'about\.html'/);
+});
+
 test('README.md lists every game', () => {
   const text = read('README.md');
   assert.ok(text.includes(`**${ids.length} games**`), 'run tools/readme.py');

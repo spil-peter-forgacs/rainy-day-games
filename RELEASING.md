@@ -69,7 +69,7 @@ Expect about four weeks, mostly waiting.
        paid app later.
 3. [ ] **Store page:** short and full description, icon of 512 × 512, feature graphic of 1024 × 500, and
        phone screenshots.
-4. [ ] **Forms:** privacy policy (a public web page), data safety, age rating, target audience, ads.
+4. [ ] **Forms:** privacy policy (`about.html#privacy` on the website), data safety, age rating, target audience, ads.
        Today the app collects nothing, has no ads and has no internet permission.
 5. [ ] **Internal test:** upload the `.aab` and install it on your own phone through the store.
 6. [ ] **Closed test:** new personal accounts need at least 12 testers who stay in for 14 days in a row.
