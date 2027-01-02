@@ -1,0 +1,51 @@
+#stage { display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); gap: 8px; width: 100%; max-width: 620px; margin: 0 auto; }
+#facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+#facts { grid-row: 1; } #paper { grid-row: 2; } #goal { grid-row: 3; } #steps { grid-row: 4; }
+#facts:empty { display: none; }
+#facts .fact { display: flex; align-items: center; gap: 5px; min-height: 38px; padding: 3px 10px; border-radius: 13px; background: var(--panel); font-weight: 600; }
+#paper { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px; border-radius: 20px 20px 6px 6px; background: #fffdf5; color: #12323b; touch-action: pan-y; }
+#lines { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+#lines li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 6px; align-items: center; min-height: 40px; color: #5f7378; }
+#lines li > i, #goal > i { font-style: normal; font-size: 1.35rem; font-weight: 700; text-align: center; }
+#lines small { max-width: 62px; font-size: .84rem; line-height: 1.1; text-align: right; color: #5f7378; }
+#lines .now { padding: 6px 0; border-radius: 14px; background: #fff1c4; color: #12323b; }
+#goal { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 6px; align-items: center; min-height: 54px; padding: 6px 12px; border-radius: 6px 6px 20px 20px; background: #e9e3cf; color: #12323b; transition: background .4s; }
+#goal small { color: #4a5f64; font-size: .9rem; font-weight: 700; }
+#goal.there { background: #b9e3a4; }
+.ex { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 3px; font-size: 1.32rem; font-weight: 600; line-height: 1.15; }
+.ex em { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; font-size: 1.12em; }
+.ex sup { font-size: .62em; line-height: 0; }
+.ex .op { padding: 0 2px; }
+.ex .part { display: inline-flex; align-items: center; border-radius: 9px; }
+.now .part { min-width: 34px; min-height: 40px; justify-content: center; padding: 0 5px; background: rgba(255, 255, 255, .75); cursor: pointer; }
+.now .part .part { min-height: 34px; min-width: 28px; background: #ffe08a; }
+.now .part .part .part { background: #fff; }
+.now .part.chosen { box-shadow: 0 0 0 3px #d6336c; }
+.now .part.hinted { box-shadow: 0 0 0 3px #e09c00; }
+.ex svg { width: 34px; height: 38px; stroke: none; }
+.ex .tile { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: #fff; font-weight: 800; }
+.ex .tile svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; }
+.tile.a { background: #c9413c; } .tile.b { background: #2b6fb8; } .tile.c { background: #3c7d3a; } .tile.L { background: #7a4fb0; } .tile.R { background: #b0562b; }
+.ex .none { padding: 4px 9px; border: 2px dashed currentColor; border-radius: 9px; font-size: .95rem; }
+#facts .ex, #steps .ex { font-size: 1.1rem; }
+#facts .ex svg, #steps .ex svg { width: 25px; height: 28px; }
+#facts .tile, #steps .tile { width: 26px; height: 26px; border-radius: 7px; font-size: .95rem; }
+#facts .tile svg, #steps .tile svg { width: 20px; height: 20px; }
+#steps { display: flex; flex-direction: column; gap: 6px; height: 168px; overflow-y: auto; overscroll-behavior: contain; }
+#steps button { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 48px; padding: 5px 12px; border-radius: 15px; background: var(--panel); text-align: left; }
+#steps button > span { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; }
+#steps button small { color: var(--muted); font-size: .88rem; font-weight: 600; }
+#steps .arrow { color: var(--accent); font-weight: 800; }
+#steps .hinted { box-shadow: inset 0 0 0 3px #ffc93c; }
+#steps p { margin: 0; padding: 18px 12px; color: var(--muted); text-align: center; }
+@media (max-height: 620px) { #stage { gap: 5px; } #steps { height: 108px; } #goal { min-height: 46px; padding: 3px 12px; } #facts { gap: 4px; } #facts .fact { min-height: 26px; padding: 0 8px; } #facts .ex svg { width: 20px; height: 22px; } #facts .tile { width: 21px; height: 21px; } #facts .none { padding: 1px 6px; font-size: .84rem; } .ex { font-size: 1.15rem; } .ex svg { width: 28px; height: 32px; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  #stage { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.1fr) minmax(0, 1fr); gap: 5px 10px; max-width: 900px; }
+  #paper { grid-column: 1; grid-row: 1 / 3; }
+  #goal { grid-column: 1; grid-row: 3; }
+  #facts { grid-column: 2; grid-row: 1; }
+  #steps { grid-column: 2; grid-row: 2 / 4; height: auto; }
+  #facts .fact { min-height: 28px; padding: 1px 6px; }
+  #facts .ex svg { width: 20px; height: 22px; } #facts .tile { width: 21px; height: 21px; } #facts .none { padding: 1px 6px; font-size: .84rem; }
+  #lines small, #steps button small { display: none; }
+}

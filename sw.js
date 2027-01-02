@@ -765,6 +765,13 @@ const FILES = [
   'games/dusty-attic/js/main.js',
   'games/dusty-attic/icons/icon.svg',
   'games/dusty-attic/icons/picture.webp',
+  'games/fruit-proofs/index.html',
+  'games/fruit-proofs/css/style.css',
+  'games/fruit-proofs/js/logic.js',
+  'games/fruit-proofs/js/render.js',
+  'games/fruit-proofs/js/main.js',
+  'games/fruit-proofs/icons/icon.svg',
+  'games/fruit-proofs/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

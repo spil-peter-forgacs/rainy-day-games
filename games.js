@@ -105,4 +105,5 @@ window.GAMES = [
   { id: 'rails-ahead', group: 'balls', name: 'Rails Ahead', about: 'Lay the track before the train comes', like: 'train tracks pipes railway lay time passengers' },
   { id: 'puffball-push', group: 'balls', name: 'Puffball Push', about: 'Push puffballs, be the last one left', like: 'maze bombs explode mushrooms rivals battle sneeze' },
   { id: 'dusty-attic', group: 'balls', name: 'Dusty Attic', about: 'Blow soap bubbles at the dust in a maze', like: 'maze shooting shooter enemies invisible monsters mouse' },
+  { id: 'fruit-proofs', group: 'logic', name: 'Fruit Proofs', about: 'Show step by step that two sides are equal', like: 'mathematics math maths algebra equation proof theorem' },
 ];

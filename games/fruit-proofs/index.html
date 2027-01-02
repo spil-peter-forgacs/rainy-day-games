@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fruit Proofs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A game of small proofs, mobile-friendly: show step by step that two sides are equal, first with fruit, then with real algebra.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage">
+      <div id="facts"></div>
+      <div id="paper"><ol id="lines"></ol></div>
+      <div id="goal"></div>
+      <div id="steps" role="group" aria-label="Possible steps"></div>
+    </div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg>Undo</button>
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true" style="stroke:none"><rect x="4" y="2" width="124" height="68" rx="10" fill="#fffdf5"/><g transform="translate(24 25) scale(0.17)"><path d="M0-52Q-16-64-32-50-44-28-24-6-12 4 0-3 12 4 24-6 44-28 32-50 16-64 0-52z" fill="#e23b3f"/><path d="M0-52q0-14 8-20" fill="none" stroke="#7b5330" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="19" cy="-68" rx="15" ry="7" fill="#57ad55" transform="rotate(-24 19 -68)"/><path d="M-24-40q2-8 9-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><g transform="translate(42 25) scale(0.17)"><path d="M0-52Q-16-64-32-50-44-28-24-6-12 4 0-3 12 4 24-6 44-28 32-50 16-64 0-52z" fill="#e23b3f"/><path d="M0-52q0-14 8-20" fill="none" stroke="#7b5330" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="19" cy="-68" rx="15" ry="7" fill="#57ad55" transform="rotate(-24 19 -68)"/><path d="M-24-40q2-8 9-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><g transform="translate(60 25) scale(0.17)"><path d="M0-52Q-16-64-32-50-44-28-24-6-12 4 0-3 12 4 24-6 44-28 32-50 16-64 0-52z" fill="#e23b3f"/><path d="M0-52q0-14 8-20" fill="none" stroke="#7b5330" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="19" cy="-68" rx="15" ry="7" fill="#57ad55" transform="rotate(-24 19 -68)"/><path d="M-24-40q2-8 9-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><g transform="translate(78 25) scale(0.17)"><path d="M0-52Q-16-64-32-50-44-28-24-6-12 4 0-3 12 4 24-6 44-28 32-50 16-64 0-52z" fill="#e23b3f"/><path d="M0-52q0-14 8-20" fill="none" stroke="#7b5330" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="19" cy="-68" rx="15" ry="7" fill="#57ad55" transform="rotate(-24 19 -68)"/><path d="M-24-40q2-8 9-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><rect x="8" y="37" width="116" height="25" rx="7" fill="#fff1c4"/><text x="16" y="55" font-size="15" font-weight="800" fill="#12323b" text-anchor="middle">=</text><g transform="translate(36 58) scale(0.19)"><path d="M0-80q14 0 15 18 2 14 14 24 12 14 4 28-9 13-33 13T-33-10q-8-14 4-28 12-10 14-24 1-18 15-18z" fill="#c9d644"/><path d="M0-80q0-10 7-15" fill="none" stroke="#7b5330" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="17" cy="-88" rx="13" ry="6" fill="#57ad55" transform="rotate(-20 17 -88)"/><path d="M-20-24q0-8 6-13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><g transform="translate(56 58) scale(0.17)"><path d="M0-52Q-16-64-32-50-44-28-24-6-12 4 0-3 12 4 24-6 44-28 32-50 16-64 0-52z" fill="#e23b3f"/><path d="M0-52q0-14 8-20" fill="none" stroke="#7b5330" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="19" cy="-68" rx="15" ry="7" fill="#57ad55" transform="rotate(-24 19 -68)"/><path d="M-24-40q2-8 9-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><g transform="translate(74 58) scale(0.17)"><path d="M0-52Q-16-64-32-50-44-28-24-6-12 4 0-3 12 4 24-6 44-28 32-50 16-64 0-52z" fill="#e23b3f"/><path d="M0-52q0-14 8-20" fill="none" stroke="#7b5330" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="19" cy="-68" rx="15" ry="7" fill="#57ad55" transform="rotate(-24 19 -68)"/><path d="M-24-40q2-8 9-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><rect x="46" y="39" width="38" height="21" rx="6" fill="none" stroke="#d6336c" stroke-width="2.5"/></svg><p>Tap a part of the yellow line. Below you see what can become of it, and a tap writes the next line.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true" style="stroke:none"><rect x="4" y="2" width="124" height="68" rx="10" fill="#fffdf5"/><text x="66" y="28" font-size="17" font-weight="800" fill="#12323b" text-anchor="middle">2(a + 3)</text><text x="66" y="58" font-size="17" font-weight="800" fill="#12323b" text-anchor="middle">= 2a + 6</text><path d="M22 30Q12 42 20 52M15 47l5 6 4-6" fill="none" stroke="#d6336c" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Fruit changes by the facts at the top. Letters stand for any number, and change by the laws: multiply out, add up, take out.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true" style="stroke:none"><rect x="4" y="2" width="124" height="68" rx="10" fill="#fffdf5"/><text x="18" y="26" font-size="15" font-weight="800" fill="#12323b" text-anchor="middle">=</text><g transform="translate(38 29) scale(0.19)"><ellipse cx="-20" cy="-28" rx="22" ry="28" fill="#e87a1e"/><ellipse cx="20" cy="-28" rx="22" ry="28" fill="#e87a1e"/><ellipse cx="0" cy="-28" rx="22" ry="30" fill="#f7922e"/><path d="M0-56q-2-12 8-16" fill="none" stroke="#57803a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-10-44q1-6 5-8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><rect x="4" y="38" width="124" height="32" rx="10" fill="#b9e3a4"/><text x="18" y="60" font-size="15" font-weight="800" fill="#12323b" text-anchor="middle">=</text><g transform="translate(38 63) scale(0.19)"><ellipse cx="-20" cy="-28" rx="22" ry="28" fill="#e87a1e"/><ellipse cx="20" cy="-28" rx="22" ry="28" fill="#e87a1e"/><ellipse cx="0" cy="-28" rx="22" ry="30" fill="#f7922e"/><path d="M0-56q-2-12 8-16" fill="none" stroke="#57803a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-10-44q1-6 5-8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></g><path d="M88 54l8 8 16-18" fill="none" stroke="#2f8a5b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Go on until the line at the bottom stands there. Then it is proved, not only for one number but for all!</p></li>
+      </ol>
+      <p class="note">Every line has to be equal to the one before, so the first equals the last: that is a proof. Undo takes lines away again. The number beside your score is the shortest proof there is.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="../../shared/scenery.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

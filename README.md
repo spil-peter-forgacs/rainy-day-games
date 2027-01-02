@@ -35,7 +35,7 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
-**97 games** in 4 groups.
+**98 games** in 4 groups.
 
 ### Easy going
 
@@ -85,6 +85,7 @@ favourites and what you played last.
 | [Word Search](https://spil-peter-forgacs.github.io/rainy-day-games/games/word-search/) | Find the words hidden among the letters |
 | [Merchant Road](https://spil-peter-forgacs.github.io/rainy-day-games/games/merchant-road/) | Buy cheap, sell dear, mind the robbers |
 | [Tin Gardener](https://spil-peter-forgacs.github.io/rainy-day-games/games/tin-gardener/) | Give a clockwork robot commands and recipes |
+| [Fruit Proofs](https://spil-peter-forgacs.github.io/rainy-day-games/games/fruit-proofs/) | Show step by step that two sides are equal |
 
 ### Quick hands
 
