@@ -106,4 +106,5 @@ window.GAMES = [
   { id: 'puffball-push', group: 'balls', name: 'Puffball Push', about: 'Push puffballs, be the last one left', like: 'maze bombs explode mushrooms rivals battle sneeze' },
   { id: 'dusty-attic', group: 'balls', name: 'Dusty Attic', about: 'Blow soap bubbles at the dust in a maze', like: 'maze shooting shooter enemies invisible monsters mouse' },
   { id: 'fruit-proofs', group: 'logic', name: 'Fruit Proofs', about: 'Show step by step that two sides are equal', like: 'mathematics math maths algebra equation proof theorem' },
+  { id: 'mahjong-four', group: 'cards', name: 'Mahjong for Four', about: 'The real one, with lessons', like: 'mah jong majong tiles pung chow kong family lessons tutorial', names: true },
 ];

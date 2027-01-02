@@ -35,7 +35,7 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
-**98 games** in 4 groups.
+**99 games** in 4 groups.
 
 ### Easy going
 
@@ -154,6 +154,7 @@ favourites and what you played last.
 | [Dice Garden](https://spil-peter-forgacs.github.io/rainy-day-games/games/dice-garden/) | Five dice and a card to fill |
 | [Race Home](https://spil-peter-forgacs.github.io/rainy-day-games/games/race-home/) | Throw the die, bring four animals home |
 | [Amoeba](https://spil-peter-forgacs.github.io/rainy-day-games/games/amoeba/) | Five X or O in a line, on squared paper |
+| [Mahjong for Four](https://spil-peter-forgacs.github.io/rainy-day-games/games/mahjong-four/) | The real one, with lessons |
 <!-- /games -->
 
 The games in 3D need a browser with WebGL 2, which every current one has.

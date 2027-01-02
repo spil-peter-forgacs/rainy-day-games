@@ -772,6 +772,14 @@ const FILES = [
   'games/fruit-proofs/js/main.js',
   'games/fruit-proofs/icons/icon.svg',
   'games/fruit-proofs/icons/picture.webp',
+  'games/mahjong-four/index.html',
+  'games/mahjong-four/css/style.css',
+  'games/mahjong-four/js/logic.js',
+  'games/mahjong-four/js/tiles.js',
+  'games/mahjong-four/js/lessons.js',
+  'games/mahjong-four/js/main.js',
+  'games/mahjong-four/icons/icon.svg',
+  'games/mahjong-four/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
