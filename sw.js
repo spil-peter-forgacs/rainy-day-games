@@ -744,6 +744,13 @@ const FILES = [
   'games/tin-gardener/js/main.js',
   'games/tin-gardener/icons/icon.svg',
   'games/tin-gardener/icons/picture.webp',
+  'games/rails-ahead/index.html',
+  'games/rails-ahead/css/style.css',
+  'games/rails-ahead/js/logic.js',
+  'games/rails-ahead/js/render.js',
+  'games/rails-ahead/js/main.js',
+  'games/rails-ahead/icons/icon.svg',
+  'games/rails-ahead/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

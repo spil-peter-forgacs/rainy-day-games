@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rails Ahead</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A railway game against the clock, mobile-friendly: lay the track before the train comes, and pick up everybody on the way.">
+  <meta name="theme-color" content="#e4edeb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f242a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rainy Day Games">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main id="app">
+    <header>
+      <h1><button type="button" id="level" title="Choose a level">Level 1</button></h1>
+      <p id="status"></p>
+      <a href="../../index.html" id="home" class="icon-button" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </a>
+      <button type="button" id="open-help" class="icon-button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.1.8-1.1 1.5M12 16.1v.1"/></svg>
+      </button>
+      <button type="button" id="open-settings" class="icon-button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </header>
+
+    <div id="stage">
+      <div id="land"><svg id="board" role="application" tabindex="0" aria-label="The land. Arrow keys move, Enter lays the piece, 1 to 3 choose one, 0 puts it away"></svg></div>
+      <div id="desk"><div id="hand" role="group" aria-label="Your pieces"></div><div id="soon" aria-hidden="true"></div><button type="button" id="away" aria-label="Put the chosen piece away"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM4 13.500h16M8 4.500l8 0"/></svg>Away</button></div>
+    </div>
+
+    <footer>
+      <div id="tools">
+        <button type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.6 10A7.5 7.5 0 1 0 19.5 13"/></svg>Restart</button>
+        <button type="button" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a6.5 6.5 0 1 1 6 0V19H9zM10 21.5h4"/></svg>Hint</button>
+        <button type="button" id="fast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l7 6-7 6zM12.500 6l7 6-7 6z"/></svg>Full steam</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="live" aria-live="polite"></div>
+
+  <section id="done" aria-labelledby="result" hidden>
+    <h2 id="result"></h2>
+    <p id="target"></p>
+    <h3>Your top scores</h3>
+    <ol id="scores"></ol>
+    <div class="done-buttons">
+      <button type="button" id="again">Play again</button>
+      <button type="button" id="next">Next level</button>
+    </div>
+  </section>
+
+  <dialog id="levels" aria-labelledby="levels-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="levels-title">Levels</h2><button type="button" class="close">Close</button></div>
+      <div id="level-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="close">Close</button></div>
+      <ol>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true" class="pic"><clipPath id="h1"><rect x="4" y="2" width="124" height="68" rx="10"/></clipPath><g clip-path="url(#h1)"><rect x="4" y="2" width="124" height="68" fill="#a9da85"/><g transform="translate(4 8) scale(0.3)"><g transform="rotate(90 50 50)"><path d="M50 0V100" fill="none" stroke="#d9cba6" stroke-width="50" /><path d="M50 5V100" fill="none" stroke="#8a5a35" stroke-width="46" stroke-dasharray="8 12"/><path d="M36 0V100M64 0V100" fill="none" stroke="#5b6a72" stroke-width="6" /><path d="M35 0V100M63 0V100" fill="none" stroke="#c3ccd1" stroke-width="2" /></g></g><rect x="35" y="9" width="28" height="28" rx="5" fill="none" stroke="#ffc93c" stroke-width="2.5"/><rect x="63" y="45" width="19" height="19" rx="5" fill="#f6faf9" stroke="#12323b" stroke-width="2"/><g transform="translate(64.5 46.5) scale(0.16)"><g transform="rotate(90 50 50)"><path d="M50 0V100" fill="none" stroke="#d9cba6" stroke-width="50" /><path d="M50 5V100" fill="none" stroke="#8a5a35" stroke-width="46" stroke-dasharray="8 12"/><path d="M36 0V100M64 0V100" fill="none" stroke="#5b6a72" stroke-width="6" /><path d="M35 0V100M63 0V100" fill="none" stroke="#c3ccd1" stroke-width="2" /></g></g><rect x="84" y="45" width="19" height="19" rx="5" fill="#f6faf9" /><g transform="translate(85.5 46.5) scale(0.16)"><g transform="rotate(180 50 50)"><path d="M50 0A50 50 0 0 0 100 50" fill="none" stroke="#d9cba6" stroke-width="50" /><path d="M50 0A50 50 0 0 0 100 50" fill="none" stroke="#8a5a35" stroke-width="46" stroke-dasharray="7 12.600" stroke-dashoffset="-4"/><path d="M36 0A64 64 0 0 0 100 64M64 0A36 36 0 0 0 100 36" fill="none" stroke="#5b6a72" stroke-width="6" /><path d="M35 0A65 65 0 0 0 100 65M63 0A37 37 0 0 0 100 37" fill="none" stroke="#c3ccd1" stroke-width="2" /></g></g><rect x="105" y="45" width="19" height="19" rx="5" fill="#f6faf9" /><g transform="translate(106.5 46.5) scale(0.16)"><path d="M50 0V100" fill="none" stroke="#d9cba6" stroke-width="50" /><path d="M50 5V100" fill="none" stroke="#8a5a35" stroke-width="46" stroke-dasharray="8 12"/><path d="M36 0V100M64 0V100" fill="none" stroke="#5b6a72" stroke-width="6" /><path d="M35 0V100M63 0V100" fill="none" stroke="#c3ccd1" stroke-width="2" /></g><path d="M66 44Q60 36 54 28" fill="none" stroke="#d6336c" stroke-width="3" stroke-linecap="round" marker-end=""/><path d="M52.500 34l.5-8 7 3.500" fill="none" stroke="#d6336c" stroke-width="3" stroke-linecap="round"/></g></svg><p>Choose one of your three pieces and tap where it goes, or drag it there. Pieces can’t be turned. The small ones come next. None fits? Put one away.</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true" class="pic"><clipPath id="h2"><rect x="4" y="2" width="124" height="68" rx="10"/></clipPath><g clip-path="url(#h2)"><rect x="4" y="2" width="124" height="68" fill="#a9da85"/><g transform="translate(4 20) scale(0.3)"><g transform="rotate(90 50 50)"><path d="M50 0V100" fill="none" stroke="#d9cba6" stroke-width="50" /><path d="M50 5V100" fill="none" stroke="#8a5a35" stroke-width="46" stroke-dasharray="8 12"/><path d="M36 0V100M64 0V100" fill="none" stroke="#5b6a72" stroke-width="6" /><path d="M35 0V100M63 0V100" fill="none" stroke="#c3ccd1" stroke-width="2" /></g></g><g transform="translate(34 20) scale(0.3)"><g transform="rotate(90 50 50)"><path d="M50 0V100" fill="none" stroke="#d9cba6" stroke-width="50" /><path d="M50 5V100" fill="none" stroke="#8a5a35" stroke-width="46" stroke-dasharray="8 12"/><path d="M36 0V100M64 0V100" fill="none" stroke="#5b6a72" stroke-width="6" /><path d="M35 0V100M63 0V100" fill="none" stroke="#c3ccd1" stroke-width="2" /></g></g><g transform="translate(64 20) scale(0.3)"><g transform="rotate(180 50 50)"><path d="M50 0A50 50 0 0 0 100 50" fill="none" stroke="#d9cba6" stroke-width="50" /><path d="M50 0A50 50 0 0 0 100 50" fill="none" stroke="#8a5a35" stroke-width="46" stroke-dasharray="7 12.600" stroke-dashoffset="-4"/><path d="M36 0A64 64 0 0 0 100 64M64 0A36 36 0 0 0 100 36" fill="none" stroke="#5b6a72" stroke-width="6" /><path d="M35 0A65 65 0 0 0 100 65M63 0A37 37 0 0 0 100 37" fill="none" stroke="#c3ccd1" stroke-width="2" /></g></g><g transform="translate(64 50) scale(0.3)"><path d="M50 0V100" fill="none" stroke="#d9cba6" stroke-width="50" /><path d="M50 5V100" fill="none" stroke="#8a5a35" stroke-width="46" stroke-dasharray="8 12"/><path d="M36 0V100M64 0V100" fill="none" stroke="#5b6a72" stroke-width="6" /><path d="M35 0V100M63 0V100" fill="none" stroke="#c3ccd1" stroke-width="2" /></g><g transform="translate(79 35) scale(0.34)"><g class="waits" data-stop="0"><circle cx="0" cy="6" r="31" fill="#12323b" opacity=".16"/><circle r="33" fill="#fffdf5" stroke="#d6336c" stroke-width="5"/><circle cx="0" cy="0" r="25" fill="#ffd034" /><circle cx="-9" cy="-5" r="3.8" fill="#12323b" /><circle cx="9" cy="-5" r="3.8" fill="#12323b" /><ellipse cx="0" cy="6" rx="11" ry="6.500" fill="#f07f23"/><path d="M-4-24q4-9 8 0z" fill="#f0a90c" /></g></g><g transform="translate(50 35) scale(0.3) rotate(90)"><path d="M-31-26h7v52h-7zM24-26h7v52h-7z" fill="#2f4650"/><rect x="-26" y="-44" width="52" height="84" rx="13" fill="#d4383f"/><rect x="-19" y="-38" width="38" height="44" rx="12" fill="#e9565c"/><rect x="-28" y="8" width="56" height="34" rx="8" fill="#a8272f"/><rect x="-20" y="14" width="40" height="22" rx="5" fill="#ffd9a0"/><circle cx="0" cy="-22" r="12" fill="#12323b" /><circle cx="0" cy="-22" r="7" fill="#55717c" /><circle cx="-15" cy="-42" r="5" fill="#ffe27a" /><circle cx="15" cy="-42" r="5" fill="#ffe27a" /></g><g transform="translate(23 35) scale(0.3) rotate(90)"><path d="M-31-26h7v52h-7zM24-26h7v52h-7z" fill="#2f4650"/><path d="M0-44V-36" stroke="#12323b" stroke-width="7"/><rect x="-27" y="-37" width="54" height="74" rx="11" fill="#2b6fb8"/><rect x="-20" y="-30" width="40" height="60" rx="8" fill="#8fc1ee"/></g><g transform="translate(108 36) scale(0.3)"><g class="waits" data-stop="1"><circle cx="0" cy="6" r="31" fill="#12323b" opacity=".16"/><circle r="33" fill="#fffdf5" stroke="#d6336c" stroke-width="5"/><circle cx="-17" cy="-19" r="11" fill="#b4bac5" /><circle cx="17" cy="-19" r="11" fill="#b4bac5" /><circle cx="-17" cy="-19" r="6" fill="#f3b6c6" /><circle cx="17" cy="-19" r="6" fill="#f3b6c6" /><circle cx="0" cy="2" r="23" fill="#c6ccd6" /><circle cx="-9" cy="-3" r="3.8" fill="#12323b" /><circle cx="9" cy="-3" r="3.8" fill="#12323b" /><circle cx="0" cy="9" r="4.5" fill="#e46a8b" /></g></g></g></svg><p>Lead the train to the pink tunnel, and past everybody who waits on the way. Nobody may be left behind!</p></li>
+        <li><svg viewBox="0 0 132 72" aria-hidden="true" class="pic"><clipPath id="h3"><rect x="4" y="2" width="124" height="68" rx="10"/></clipPath><g clip-path="url(#h3)"><rect x="4" y="2" width="124" height="68" fill="#a9da85"/><g transform="translate(-6 20) scale(0.3)"><g transform="rotate(90 50 50)"><path d="M50 0V100" fill="none" stroke="#d9cba6" stroke-width="50" /><path d="M50 5V100" fill="none" stroke="#8a5a35" stroke-width="46" stroke-dasharray="8 12"/><path d="M36 0V100M64 0V100" fill="none" stroke="#5b6a72" stroke-width="6" /><path d="M35 0V100M63 0V100" fill="none" stroke="#c3ccd1" stroke-width="2" /></g></g><g transform="translate(24 20) scale(0.3)"><circle cx="50" cy="56" r="42" fill="#5b3a22" opacity=".25"/><circle cx="50" cy="50" r="43" fill="#a9774a" /><circle cx="50" cy="50" r="33" fill="#8a5a35" /><circle cx="50" cy="50" r="27" fill="#2b1c12" /><circle cx="50" cy="58" r="15" fill="#6d5a55" /><circle cx="44" cy="54" r="2.8" fill="#fff" /><circle cx="56" cy="54" r="2.8" fill="#fff" /><circle cx="50" cy="61" r="5" fill="#f3a0b0" /></g><g transform="translate(84 20) scale(0.3)"><circle cx="50" cy="56" r="42" fill="#5b3a22" opacity=".25"/><circle cx="50" cy="50" r="43" fill="#a9774a" /><circle cx="50" cy="50" r="33" fill="#8a5a35" /><circle cx="50" cy="50" r="27" fill="#2b1c12" /><circle cx="50" cy="58" r="15" fill="#6d5a55" /><circle cx="44" cy="54" r="2.8" fill="#fff" /><circle cx="56" cy="54" r="2.8" fill="#fff" /><circle cx="50" cy="61" r="5" fill="#f3a0b0" /></g><g transform="translate(114 20) scale(0.3)"><g transform="rotate(90 50 50)"><path d="M50 0V100" fill="none" stroke="#d9cba6" stroke-width="50" /><path d="M50 5V100" fill="none" stroke="#8a5a35" stroke-width="46" stroke-dasharray="8 12"/><path d="M36 0V100M64 0V100" fill="none" stroke="#5b6a72" stroke-width="6" /><path d="M35 0V100M63 0V100" fill="none" stroke="#c3ccd1" stroke-width="2" /></g></g><path d="M44 14Q69-2 92 13" fill="none" stroke="#d6336c" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/><g transform="translate(54 42) scale(0.24)"><circle cx="50" cy="54" r="40" fill="#2c7d8d" opacity=".25"/><path d="M50 12C80 10 92 34 88 56S70 90 46 88 8 74 11 48 26 13 50 12z" fill="#58b7e6" /><path d="M28 42q8-7 16 0t16 0M40 63q8-7 16 0t16 0" fill="none" stroke="#dff3fb" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(70 44) scale(0.22)"><path d="M12 78L26 34 52 18 82 36 90 76 52 90z" fill="#8d979c" /><path d="M26 34L52 18 82 36 56 48z" fill="#b9c1c4" /><path d="M12 78L26 34 56 48 52 90z" fill="#a1abaf" /></g></g></svg><p>Trees, stones and ponds are in the way. What goes into one molehill comes out of the other, in the same direction. Old track can be used, but not taken away.</p></li>
+      </ol>
+      <p class="note">The clock only starts with your first piece, so look around first. You can lay a piece over another one until the train is there. On a crossing the train goes straight on. Every piece counts, also those you put away. Keys: arrows, Enter, 1 to 3, and 0 for away.</p>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="close">Close</button></div>
+      <label><span>Sound</span><input type="checkbox" role="switch" id="set-sound"></label>
+      <label><span>Vibration</span><input type="checkbox" role="switch" id="set-vibration"></label>
+    </div>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script src="js/logic.js"></script>
+  <script src="js/render.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/shell.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -35,7 +35,7 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
-**94 games** in 4 groups.
+**95 games** in 4 groups.
 
 ### Easy going
 
@@ -120,6 +120,7 @@ favourites and what you played last.
 | [Garden Guard](https://spil-peter-forgacs.github.io/rainy-day-games/games/garden-guard/) | Your hedges and flowers are the maze |
 | [Mole Crew](https://spil-peter-forgacs.github.io/rainy-day-games/games/mole-crew/) | Give every mole a job and bring them home |
 | [Marble Maze 3D](https://spil-peter-forgacs.github.io/rainy-day-games/games/marble-maze/) | Tilt the board, roll past the holes |
+| [Rails Ahead](https://spil-peter-forgacs.github.io/rainy-day-games/games/rails-ahead/) | Lay the track before the train comes |
 
 ### Cards and stones
 
