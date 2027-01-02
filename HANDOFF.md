@@ -48,6 +48,8 @@ Decisions that hold everything together:
 - **Tin Gardener** lets a random program lay its own garden (`grow`). `tools/gardens.js` keeps the gardens in which the solver finds no shorter
   program (`PICKS`); the solver writes a program only as far as the robot gets, otherwise there would be far too many.
 - **Rails Ahead**: the stationmaster (`plan`, `advise`) plays every level at the speed of a person before anybody gets to see it, and gives the hints.
+- **Puffball Push**: everybody in the maze thinks with the same `think`, only `skill` differs; it also leads the player in the tests. After `HURRY`
+  seconds the clouds grow, so that no round goes on for ever.
 - **Spider and Free Cells** share `shared/patience.js`. Their `DEALS` are deals that were solved beforehand, and the hint
   comes from a solver, too.
 - **`about.html`** holds the privacy policy, too. Keep it true: whoever adds anything that leaves the device has to change it.
@@ -107,7 +109,7 @@ Nothing here is promised; the owner decides.
   it, a fee per app, and a note about pictures and texts made with AI.
 - **Optional:** feedback and votes from players, a puzzle of the day, special levels made by hand.
 - **Optional new games:** the real Mahjong for four, with lessons (the owner never learned its rules); a game of small proofs with equations; shooting in a maze at enemies that each move in their own way, some
-  invisible for a while; pushing bombs in a maze until one is left. And lessons for the harder card and board games.
+  invisible for a while. And lessons for the harder card and board games.
 - **Optional, trains:** Whistle Stop with trains that can also go backwards, slowly and only from a standstill, with some levels made for
   shunting. And a new, calm game on a much bigger table, perhaps in 3D, where one lays the tracks, bridges and tunnels oneself.
   Try laying tracks with a finger on one small table first.

@@ -103,4 +103,5 @@ window.GAMES = [
   { id: 'amoeba', group: 'cards', name: 'Amoeba', about: 'Five X or O in a line, on squared paper', like: 'gomoku five in a row noughts crosses tic tac toe two players', names: true },
   { id: 'tin-gardener', group: 'logic', name: 'Tin Gardener', about: 'Give a clockwork robot commands and recipes', like: 'robot program programming commands coding functions loops' },
   { id: 'rails-ahead', group: 'balls', name: 'Rails Ahead', about: 'Lay the track before the train comes', like: 'train tracks pipes railway lay time passengers' },
+  { id: 'puffball-push', group: 'balls', name: 'Puffball Push', about: 'Push puffballs, be the last one left', like: 'maze bombs explode mushrooms rivals battle sneeze' },
 ];

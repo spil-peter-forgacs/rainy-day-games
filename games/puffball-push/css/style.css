@@ -1,0 +1,30 @@
+#stage { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 8px; width: 100%; max-width: 760px; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+#people { display: flex; justify-content: center; gap: 8px; }
+#people div { display: flex; align-items: center; gap: 4px; height: 42px; padding: 2px 9px 2px 5px; border-radius: 14px; background: var(--panel); }
+#people svg { width: 36px; height: 36px; stroke: none; }
+#people .you { box-shadow: inset 0 0 0 3px #ffc93c; }
+#people .cloth { width: 15px; height: 18px; }
+#people .out { opacity: .4; }
+#land { position: relative; min-height: 0; overflow: hidden; border-radius: 22px; background: #7fbf62; }
+#board { position: absolute; inset: 0; width: 100%; height: 100%; stroke: none; }
+.pic { stroke: none; }
+.ball.up { animation: up .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes up { from { transform: scale(0); } }
+.ball.hot .cap { animation: hot .28s ease-in-out infinite alternate; }
+@keyframes hot { from { fill: #fff6e4; } to { fill: #ff9f8a; transform: scale(1.14); } }
+.cap { transform-box: fill-box; transform-origin: center; }
+.puff { transform-box: fill-box; transform-origin: center; animation: puff .55s ease-out forwards; }
+@keyframes puff { from { transform: scale(.2); opacity: 1; } 55% { transform: scale(1.1); opacity: .95; } to { transform: scale(1.25); opacity: 0; } }
+.who .in { transform-box: fill-box; transform-origin: 50% 100%; }
+.who.walks .in { animation: walks .22s ease-in-out infinite alternate; }
+@keyframes walks { from { transform: rotate(-5deg) translateY(0); } to { transform: rotate(5deg) translateY(-7px); } }
+.who.sneeze .in { animation: sneeze .5s ease-in-out 2; }
+@keyframes sneeze { 30% { transform: rotate(-16deg) scaleY(1.12); } 60% { transform: rotate(20deg) scaleY(.82); } }
+.who.safe { opacity: .6; }
+.who.out { opacity: 0; transition: opacity .9s .7s; }
+.word { font: 800 44px 'Bricolage Grotesque', system-ui, sans-serif; text-anchor: middle; fill: #12323b; stroke: #fff; stroke-width: 9px; paint-order: stroke; animation: word 1.3s ease-out forwards; }
+@keyframes word { from { transform: translateY(20px) scale(.5); } 20% { transform: none; } 75% { opacity: 1; } to { opacity: 0; transform: translateY(-30px); } }
+@media (max-height: 620px) { #people div { height: 32px; } #people svg { width: 27px; height: 27px; } #people .cloth { width: 12px; height: 15px; } #stage { gap: 5px; } }
+@media (orientation: landscape) and (max-height: 520px) { #stage { grid-template: minmax(0, 1fr) / auto minmax(0, 1fr); } #people { flex-direction: column; } }
+@media (prefers-color-scheme: dark) { #land { background: #3c6a3b; } #ground { filter: brightness(.74); } }
+@media (prefers-reduced-motion: reduce) { .ball.up, .who.walks .in, .who.sneeze .in, .word, .ball.hot .cap { animation: none; } .ball.hot .cap { fill: #ff9f8a; } .puff { animation-timing-function: steps(1); } }

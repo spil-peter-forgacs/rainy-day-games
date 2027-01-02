@@ -751,6 +751,13 @@ const FILES = [
   'games/rails-ahead/js/main.js',
   'games/rails-ahead/icons/icon.svg',
   'games/rails-ahead/icons/picture.webp',
+  'games/puffball-push/index.html',
+  'games/puffball-push/css/style.css',
+  'games/puffball-push/js/logic.js',
+  'games/puffball-push/js/render.js',
+  'games/puffball-push/js/main.js',
+  'games/puffball-push/icons/icon.svg',
+  'games/puffball-push/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
