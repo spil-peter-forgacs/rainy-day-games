@@ -1,0 +1,33 @@
+#stage { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 8px; width: 100%; max-width: 760px; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+#counts { display: flex; justify-content: center; align-items: center; gap: 4px; min-height: 30px; }
+#counts svg { width: 27px; height: 27px; stroke: none; }
+#counts .heart { margin: 0 1px; }
+#counts .heart.gone { opacity: .22; }
+#counts i { width: 12px; }
+#land { position: relative; min-height: 0; overflow: hidden; border-radius: 22px; background: #5f432f; }
+#board { position: absolute; inset: 0; width: 100%; height: 100%; stroke: none; }
+.pic { stroke: none; }
+.dust { transition: opacity .35s; }
+.dust .in { transform-box: fill-box; transform-origin: 50% 90%; animation: wobble .34s ease-in-out infinite alternate; }
+@keyframes wobble { from { transform: scale(1.06, .94) rotate(-3deg); } to { transform: scale(.95, 1.06) rotate(3deg); } }
+.dust.waits .in { animation-duration: .9s; }
+.dust.hidden { opacity: 0; }
+.dust.hidden.near { opacity: .22; }
+.track { animation: track 1.6s linear forwards; }
+@keyframes track { from { opacity: .8; } to { opacity: 0; } }
+#me .in { transform-box: fill-box; transform-origin: 50% 100%; }
+#me.walks .in { animation: walks .18s ease-in-out infinite alternate; }
+@keyframes walks { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-6px); } }
+#me.safe { animation: safe .24s linear infinite alternate; }
+@keyframes safe { to { opacity: .35; } }
+#me .foam { opacity: 0; }
+#me.foams .foam { opacity: 1; }
+.pop { transform-box: fill-box; transform-origin: center; animation: pop .45s ease-out forwards; }
+@keyframes pop { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.soap { animation: soap .7s ease-in-out infinite alternate; }
+@keyframes soap { to { transform: translateY(-8px); } }
+#tools #blow { background: var(--ink); color: var(--bg); }
+@media (max-height: 620px) { #stage { gap: 5px; } #counts { min-height: 24px; } #counts svg { width: 22px; height: 22px; } }
+@media (orientation: landscape) and (max-height: 520px) { #stage { grid-template: minmax(0, 1fr) / 40px minmax(0, 1fr); } #counts { flex-direction: column; } #counts i { height: 8px; } }
+@media (prefers-color-scheme: dark) { #floor { filter: brightness(.66); } #land { background: #33241a; } }
+@media (prefers-reduced-motion: reduce) { .dust .in, #me.walks .in, #me.safe, .soap { animation: none; } #me.safe { opacity: .55; } }

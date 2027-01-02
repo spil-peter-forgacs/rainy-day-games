@@ -35,7 +35,7 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
-**96 games** in 4 groups.
+**97 games** in 4 groups.
 
 ### Easy going
 
@@ -122,6 +122,7 @@ favourites and what you played last.
 | [Marble Maze 3D](https://spil-peter-forgacs.github.io/rainy-day-games/games/marble-maze/) | Tilt the board, roll past the holes |
 | [Rails Ahead](https://spil-peter-forgacs.github.io/rainy-day-games/games/rails-ahead/) | Lay the track before the train comes |
 | [Puffball Push](https://spil-peter-forgacs.github.io/rainy-day-games/games/puffball-push/) | Push puffballs, be the last one left |
+| [Dusty Attic](https://spil-peter-forgacs.github.io/rainy-day-games/games/dusty-attic/) | Blow soap bubbles at the dust in a maze |
 
 ### Cards and stones
 

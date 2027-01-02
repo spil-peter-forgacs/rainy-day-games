@@ -758,6 +758,13 @@ const FILES = [
   'games/puffball-push/js/main.js',
   'games/puffball-push/icons/icon.svg',
   'games/puffball-push/icons/picture.webp',
+  'games/dusty-attic/index.html',
+  'games/dusty-attic/css/style.css',
+  'games/dusty-attic/js/logic.js',
+  'games/dusty-attic/js/render.js',
+  'games/dusty-attic/js/main.js',
+  'games/dusty-attic/icons/icon.svg',
+  'games/dusty-attic/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {
