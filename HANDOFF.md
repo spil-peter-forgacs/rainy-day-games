@@ -45,6 +45,8 @@ Decisions that hold everything together:
 - **Lessons**: `shared/lessons.js` is a small school for one game: somebody of the family explains, asks, and the player answers with a card or
   a button. Tarokk has one (`games/tarokk/js/lessons.js` holds only the steps, a test proves that each can be solved and keeps to the rules).
   `school` in `createCardTable` adds a first deal with open cards and advice; it is not saved and not counted.
+- **Tin Gardener** lets a random program lay its own garden (`grow`). `tools/gardens.js` keeps the gardens in which the solver finds no shorter
+  program (`PICKS`); the solver writes a program only as far as the robot gets, otherwise there would be far too many.
 - **Spider and Free Cells** share `shared/patience.js`. Their `DEALS` are deals that were solved beforehand, and the hint
   comes from a solver, too.
 - **`about.html`** holds the privacy policy, too. Keep it true: whoever adds anything that leaves the device has to change it.
@@ -103,8 +105,7 @@ Nothing here is promised; the owner decides.
 - **Other shops.** itch.io and the Microsoft Store take the website nearly as it is; Steam needs a Windows program round
   it, a fee per app, and a note about pictures and texts made with AI.
 - **Optional:** feedback and votes from players, a puzzle of the day, special levels made by hand.
-- **Optional new games:** the real Mahjong for four, with lessons (the owner never learned its rules); a robot that is given commands
-  (go, turn, repeat, if wall, recipes) to find the way out; a game of small proofs with equations; laying or mending the track or
+- **Optional new games:** the real Mahjong for four, with lessons (the owner never learned its rules); a game of small proofs with equations; laying or mending the track or
   the pipe just before the train or the water comes; shooting in a maze at enemies that each move in their own way, some
   invisible for a while; pushing bombs in a maze until one is left. And lessons for the harder card and board games.
 - **Optional, trains:** Whistle Stop with trains that can also go backwards, slowly and only from a standstill, with some levels made for

@@ -737,6 +737,13 @@ const FILES = [
   'games/amoeba/js/main.js',
   'games/amoeba/icons/icon.svg',
   'games/amoeba/icons/picture.webp',
+  'games/tin-gardener/index.html',
+  'games/tin-gardener/css/style.css',
+  'games/tin-gardener/js/logic.js',
+  'games/tin-gardener/js/render.js',
+  'games/tin-gardener/js/main.js',
+  'games/tin-gardener/icons/icon.svg',
+  'games/tin-gardener/icons/picture.webp',
 ];
 
 self.addEventListener('install', (event) => {

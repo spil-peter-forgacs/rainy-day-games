@@ -1,0 +1,57 @@
+#stage { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 10px; width: 100%; max-width: 760px; margin: 0 auto; user-select: none; -webkit-user-select: none; }
+#garden { position: relative; display: grid; min-height: 0; overflow: hidden; border-radius: 22px; background: #7fbf62; }
+#board { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); overflow: visible; stroke: none; }
+#robot { transition: transform var(--pace, .3s) ease-in-out; }
+#robot.still { transition: none; }
+#robot .key { transform-origin: 0 31px; }
+#robot.runs .key { animation: wind .7s steps(8) infinite; }
+@keyframes wind { to { transform: scaleX(-1); } }
+#robot.bump .body { animation: bump .4s; }
+@keyframes bump { 25% { transform: translateY(-9px); } 55% { transform: translateY(5px) rotate(5deg); } 80% { transform: rotate(-4deg); } }
+.plant .bloom { transform: scale(0); transition: transform .45s cubic-bezier(.3, 1.7, .5, 1); }
+.plant.wet .bloom { transform: none; }
+.plant .dry { transition: opacity .2s; }
+.plant.wet .dry { opacity: 0; }
+.drop { animation: drop .5s ease-out forwards; }
+@keyframes drop { to { transform: translate(var(--x), var(--y)); opacity: 0; } }
+#speed { position: absolute; right: 8px; bottom: 8px; min-width: 48px; height: 44px; border-radius: 14px; background: var(--panel); font-weight: 700; }
+
+#desk { display: grid; gap: 8px; width: 100%; max-width: 460px; margin: 0 auto; }
+#rows { display: grid; gap: 6px; }
+.row { display: grid; grid-template-columns: 30px repeat(var(--n), minmax(0, 52px)); gap: 5px; align-items: center; }
+.row > b { display: grid; place-items: center; height: 30px; border-radius: 9px; font-size: 1.1rem; }
+.row > b svg { width: 24px; height: 24px; }
+.row.A > b, .word.A, .slot .A { color: #fff; background: #7a4fb0; }
+.row.B > b, .word.B, .slot .B { color: #fff; background: #b0562b; }
+.slot, .word, .when { position: relative; display: grid; place-items: center; height: 44px; border-radius: 12px; background: var(--panel); font-size: 1.25rem; font-weight: 800; }
+.slot { border: 2px solid var(--line); }
+.slot.full { background: var(--shelf); border-color: var(--shelf); color: #f6faf9; }
+.slot svg, .word svg, .when svg { width: 26px; height: 26px; }
+.slot svg path, .word svg path { stroke-width: 2.6; }
+.slot .A, .slot .B { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 8px; font-size: 1.05rem; }
+.slot.r { background: #c9413c; border-color: #c9413c; }
+.slot.b { background: #2b6fb8; border-color: #2b6fb8; }
+.slot.w, .slot.o { background: #3c7d3a; border-color: #3c7d3a; }
+.slot .mark { position: absolute; right: -3px; top: -6px; width: 19px; height: 19px; }
+.slot.chosen { outline: 3px solid var(--accent); outline-offset: 1px; }
+.slot.now { box-shadow: 0 0 0 4px #ffc93c; }
+.slot.skip { opacity: .55; }
+.slot.wrong { box-shadow: 0 0 0 4px #e23b3f; animation: shake .3s; }
+@keyframes shake { 30% { transform: translateX(-4px); } 70% { transform: translateX(4px); } }
+#words, #whens { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+#whens .when { height: 42px; border: 3px solid transparent; }
+#whens .when[aria-pressed="true"] { border-color: var(--ink); }
+#desk button:disabled { opacity: .4; }
+#tools #go { background: var(--ink); color: var(--bg); }
+#tools #go svg { fill: currentColor; stroke: none; }
+.pic { stroke: none; }
+.pic .line { fill: none; }
+
+@media (max-height: 620px) { .slot, .word { height: 38px; } #whens .when { height: 36px; } #desk, #stage { gap: 6px; } #rows { gap: 5px; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  #stage { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 212px); }
+  #desk { align-content: center; }
+  .row { grid-template-columns: 24px repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
+}
+@media (prefers-color-scheme: dark) { #garden { background: #3c6a3b; } .hedge { filter: brightness(.72); } .stone { filter: brightness(.86); } .slot.full:not(.r, .b, .w, .o) { background: #4b6d74; border-color: #4b6d74; } }
+@media (prefers-reduced-motion: reduce) { #robot, .plant .bloom { transition: none; } #robot.runs .key, .slot.wrong, #robot.bump .body { animation: none; } }

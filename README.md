@@ -35,7 +35,7 @@ favourites and what you played last.
 ## The games
 
 <!-- games -->
-**93 games** in 4 groups.
+**94 games** in 4 groups.
 
 ### Easy going
 
@@ -84,6 +84,7 @@ favourites and what you played last.
 | [Light Beam](https://spil-peter-forgacs.github.io/rainy-day-games/games/light-beam/) | Turn mirrors, bring light to the flowers |
 | [Word Search](https://spil-peter-forgacs.github.io/rainy-day-games/games/word-search/) | Find the words hidden among the letters |
 | [Merchant Road](https://spil-peter-forgacs.github.io/rainy-day-games/games/merchant-road/) | Buy cheap, sell dear, mind the robbers |
+| [Tin Gardener](https://spil-peter-forgacs.github.io/rainy-day-games/games/tin-gardener/) | Give a clockwork robot commands and recipes |
 
 ### Quick hands
 
